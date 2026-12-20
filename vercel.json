@@ -1,15 +1,18 @@
 {
   "version": 2,
-  "builds": [
+  "outputDirectory": "public",
+  "headers": [
     {
-      "src": "config/server.js",
-      "use": "@vercel/node"
-    }
-  ],
-  "routes": [
+      "source": "/marvel/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    },
     {
-      "src": "/(.*)",
-      "dest": "config/server.js"
+      "source": "/uploads/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
     }
   ]
 }
