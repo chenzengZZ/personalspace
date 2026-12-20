@@ -449,7 +449,7 @@ function peopleSection(){
   const q = state.query.trim().toLowerCase();
   const scopePool = DB.people;
   const filtered = scopePool.filter(p => {
-    if (state.group !== 'all' && p.group !== state.group) return false;
+    if (!q && state.group !== 'all' && p.group !== state.group) return false;
     if (!q) return true;
     const hay = [p.name, p.real, p.en, p.groupLabel, p.tagline, p.quote, ...p.arc.map(a=>a.title+a.film), ...p.gear.map(g=>g.stage)].join(' ').toLowerCase();
     return hay.includes(q);
@@ -531,9 +531,9 @@ function timelineSection(){
   document.documentElement.style.setProperty('--tone', '#4287f5');
   const q = state.query.trim().toLowerCase();
   const items = DB.timeline.filter(t => {
-    if (state.tlSaga !== 'all' && t.saga !== state.tlSaga) return false;
+    if (!q && state.tlSaga !== 'all' && t.saga !== state.tlSaga) return false;
     if (!q) return true;
-    return [t.year, t.title, t.works, t.summary, t.sagaLabel].join(' ').toLowerCase().includes(q);
+    return [t.year, t.title, t.works, t.summary, t.sagaLabel, ...t.people.map(pid => by(pid)?.name || '')].join(' ').toLowerCase().includes(q);
   });
 
   return `<div class="layout-1">
@@ -582,7 +582,19 @@ function casesSection(){
     const hay = [c.code, c.title, c.film, c.summary, c.nextReason, ...c.perspectives.map(x=>x.stance)].join(' ').toLowerCase();
     return hay.includes(q);
   });
-  let cur = vis.find(c => c.id === state.caseId) || vis[vis.length - 1] || DB.cases[0];
+  if (!vis.length) {
+    return `<div class="layout-2">
+      <aside class="sidebar">
+        <div class="filter-box">
+          <div class="filter-sec-label"><span>宇宙级因果案卷</span><span>0 / ${DB.cases.length}</span></div>
+          <div class="sub" style="font-size:12px">按阵营对峙复盘每一次危机如何引爆下一场灾难。</div>
+        </div>
+        <div class="sub pad">没有匹配的案卷</div>
+      </aside>
+      <main class="stack"><div class="card pad sub">未找到与「${state.query.replace(/</g,'&lt;')}」匹配的案卷，可清空搜索词或调整时间线范围。</div></main>
+    </div>`;
+  }
+  let cur = vis.find(c => c.id === state.caseId) || vis[vis.length - 1];
   state.caseId = cur.id;
   const nextC = cur.nextCase ? DB.cases.find(c => c.id === cur.nextCase) : null;
   const relLore = DB.lore.filter(l => l.cases.includes(cur.id));
@@ -673,7 +685,7 @@ function loreSection(){
   document.documentElement.style.setProperty('--tone', '#5ca0ff');
   const q = state.query.trim().toLowerCase();
   const list = DB.lore.filter(item => {
-    if (state.loreCat !== 'all' && item.cat !== state.loreCat) return false;
+    if (!q && state.loreCat !== 'all' && item.cat !== state.loreCat) return false;
     if (!q) return true;
     const hay = [item.name, item.en, item.catLabel, item.tagline, item.mechanism, item.history].join(' ').toLowerCase();
     return hay.includes(q);
@@ -799,14 +811,11 @@ function compareSection(){
   </div>`;
 }
 
-function render(){
-  const visCasesCount = DB.cases.filter(c => c.cutoff <= state.cutoff).length;
-  const searchPh = state.section === 'people' ? '搜角色 / 装备 / 电影 / 台词...'
-                 : state.section === 'timeline' ? '搜年份 / 电影 / 大事件...'
-                 : state.section === 'cases' ? '搜案卷 / 阵营 / 立场...'
-                 : state.section === 'lore' ? '搜神器 / 组织 / 宇宙法则...'
-                 : '切换模块后可全局检索...';
+let shellMounted = false;
+let isComposing = false;
 
+function mountShell(){
+  if (shellMounted) return;
   document.querySelector('#app').innerHTML = `
     <header>
       <div class="brand-wrap">
@@ -815,29 +824,25 @@ function render(){
       </div>
 
       <nav class="top-nav" aria-label="主模块导航">
-        <button class="${state.section==='people'?'active':''}" data-act="section" data-val="people">人物档案 <span class="cnt">${DB.people.length}</span></button>
-        <button class="${state.section==='timeline'?'active':''}" data-act="section" data-val="timeline">全局年表 <span class="cnt">${DB.timeline.length}</span></button>
-        <button class="${state.section==='cases'?'active':''}" data-act="section" data-val="cases">重大案卷 <span class="cnt">${visCasesCount}</span></button>
-        <button class="${state.section==='lore'?'active':''}" data-act="section" data-val="lore">世界观设定 <span class="cnt">${DB.lore.length}</span></button>
-        <button class="${state.section==='compare'?'active':''}" data-act="section" data-val="compare">双人对比</button>
+        <button data-act="section" data-val="people">人物档案 <span class="cnt">${DB.people.length}</span></button>
+        <button data-act="section" data-val="timeline">全局年表 <span class="cnt">${DB.timeline.length}</span></button>
+        <button data-act="section" data-val="cases">重大案卷 <span class="cnt" id="visCasesCnt">${DB.cases.length}</span></button>
+        <button data-act="section" data-val="lore">世界观设定 <span class="cnt">${DB.lore.length}</span></button>
+        <button data-act="section" data-val="compare">双人对比</button>
       </nav>
 
       <div class="controls">
-        <input id="searchInput" class="search" type="search" placeholder="${searchPh}" value="${state.query.replace(/"/g,'&quot;')}">
+        <input id="searchInput" class="search" type="search" autocomplete="off" spellcheck="false" placeholder="搜角色 / 装备 / 电影 / 台词...">
         <select id="cutoffSelect" aria-label="时间线范围">
-          <option value="2026" ${state.cutoff===2026?'selected':''}>全时间线（至《复联5》）</option>
-          <option value="2022" ${state.cutoff===2022?'selected':''}>截至多元宇宙初期</option>
-          <option value="2019" ${state.cutoff===2019?'selected':''}>截至《复联4：终局之战》</option>
-          <option value="2016" ${state.cutoff===2016?'selected':''}>截至《美队3：内战》</option>
+          <option value="2026">全时间线（至《复联5》）</option>
+          <option value="2022">截至多元宇宙初期</option>
+          <option value="2019">截至《复联4：终局之战》</option>
+          <option value="2016">截至《美队3：内战》</option>
         </select>
       </div>
     </header>
 
-    ${state.section==='people' ? peopleSection()
-      : state.section==='timeline' ? timelineSection()
-      : state.section==='cases' ? casesSection()
-      : state.section==='lore' ? loreSection()
-      : compareSection()}
+    <div id="viewRoot"></div>
 
     <footer>
       <span>漫威宇宙档案馆 · 收录 ${DB.people.length} 位人物、${DB.timeline.length} 个纪元年表、${DB.cases.length} 起阵营对峙案卷、${DB.lore.length} 条世界观设定与 ${DB.relations.length} 组演变关系</span>
@@ -846,10 +851,51 @@ function render(){
   `;
 
   const si = document.querySelector('#searchInput');
-  if (si && document.activeElement?.id !== 'searchInput' && state._focusSearch) {
-    si.focus(); si.setSelectionRange(si.value.length, si.value.length);
+  const applySearch = val => {
+    state.query = val;
+    if (val.trim() && state.section === 'compare') state.section = 'people';
+    render();
+  };
+  si.addEventListener('compositionstart', () => { isComposing = true; });
+  si.addEventListener('compositionend', e => {
+    isComposing = false;
+    applySearch(e.target.value);
+  });
+  si.addEventListener('input', e => {
+    if (isComposing || e.isComposing) return;
+    applySearch(e.target.value);
+  });
+  shellMounted = true;
+}
+
+function render(){
+  mountShell();
+  const visCasesCount = DB.cases.filter(c => c.cutoff <= state.cutoff).length;
+  const searchPh = state.section === 'people' ? '搜角色 / 装备 / 电影 / 台词...'
+                 : state.section === 'timeline' ? '搜年份 / 电影 / 人物 / 大事件...'
+                 : state.section === 'cases' ? '搜案卷 / 阵营 / 立场...'
+                 : state.section === 'lore' ? '搜神器 / 组织 / 宇宙法则...'
+                 : '搜角色直达人物档案...';
+
+  document.querySelectorAll('.top-nav button[data-act="section"]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.val === state.section);
+  });
+  const vc = document.querySelector('#visCasesCnt');
+  if (vc) vc.textContent = visCasesCount;
+  const cs = document.querySelector('#cutoffSelect');
+  if (cs && +cs.value !== state.cutoff) cs.value = String(state.cutoff);
+  const si = document.querySelector('#searchInput');
+  if (si) {
+    si.placeholder = searchPh;
+    if (document.activeElement !== si && si.value !== state.query) si.value = state.query;
   }
-  state._focusSearch = false;
+
+  document.querySelector('#viewRoot').innerHTML =
+    state.section==='people' ? peopleSection()
+    : state.section==='timeline' ? timelineSection()
+    : state.section==='cases' ? casesSection()
+    : state.section==='lore' ? loreSection()
+    : compareSection();
 
   syncHash();
   if (state._scrollRoster) {
@@ -936,13 +982,7 @@ document.addEventListener('change', e => {
   else if (e.target.id === 'cmpRightSelect') { state.cmpRight = e.target.value; render(); }
 });
 
-document.addEventListener('input', e => {
-  if (e.target.id === 'searchInput') {
-    state.query = e.target.value;
-    state._focusSearch = true;
-    render();
-  }
-});
+
 
 
 function syncHash(){
