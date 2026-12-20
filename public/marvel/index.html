@@ -7,9 +7,16 @@
 <style>
 *{box-sizing:border-box}
 :root{
+  color-scheme:dark;
   --bg:#0c0e13;--panel:#141821;--panel2:#1b202c;--panel3:#222838;--line:#282e3e;--line2:#384056;
   --text:#f3f1ec;--muted:#98a0b3;--red:#ff5c48;--gold:#f5b942;--tone:#ef5945;
 }
+*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.28)}
+::-webkit-scrollbar-button{display:none}
 body{margin:0;background:var(--bg);color:var(--text);font:14.5px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
 button,select,input{font:inherit;color:inherit;background:none;border:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button,select{cursor:pointer}
