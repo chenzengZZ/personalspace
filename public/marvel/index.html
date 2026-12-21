@@ -982,6 +982,9 @@ function render(){
     if (document.activeElement !== si && si.value !== state.query) si.value = state.query;
   }
 
+  const prevRoster = document.querySelector('#rosterList');
+  const savedRosterScroll = prevRoster ? { top: prevRoster.scrollTop, left: prevRoster.scrollLeft } : null;
+
   document.querySelector('#viewRoot').innerHTML =
     state.section==='people' ? peopleSection()
     : state.section==='timeline' ? timelineSection()
@@ -989,10 +992,29 @@ function render(){
     : state.section==='lore' ? loreSection()
     : compareSection();
 
+  const nextRoster = document.querySelector('#rosterList');
+  if (nextRoster && savedRosterScroll) {
+    nextRoster.scrollTop = savedRosterScroll.top;
+    nextRoster.scrollLeft = savedRosterScroll.left;
+  }
+
   syncHash();
   if (state._scrollRoster) {
-    document.querySelector('#rosterList .unit.on')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     state._scrollRoster = false;
+    const activeUnit = nextRoster?.querySelector('.unit.on');
+    if (nextRoster && activeUnit) {
+      const rRect = nextRoster.getBoundingClientRect();
+      const uRect = activeUnit.getBoundingClientRect();
+      const outY = nextRoster.scrollHeight > nextRoster.clientHeight + 1 && (uRect.top < rRect.top - 1 || uRect.bottom > rRect.bottom + 1);
+      const outX = nextRoster.scrollWidth > nextRoster.clientWidth + 1 && (uRect.left < rRect.left - 1 || uRect.right > rRect.right + 1);
+      if (outY || outX) {
+        nextRoster.scrollTo({
+          top: outY ? Math.max(0, nextRoster.scrollTop + (uRect.top - rRect.top) - (rRect.height - uRect.height) / 2) : nextRoster.scrollTop,
+          left: outX ? Math.max(0, nextRoster.scrollLeft + (uRect.left - rRect.left) - (rRect.width - uRect.width) / 2) : nextRoster.scrollLeft,
+          behavior: 'smooth'
+        });
+      }
+    }
   }
 }
 
@@ -1002,9 +1024,8 @@ document.addEventListener('click', e => {
   const { act, val } = btn.dataset;
   if (act === 'section') { state.section = val; state.query = ''; window.scrollTo({top:0, behavior:'smooth'}); }
   else if (act === 'selectPerson') {
-    // Clicking inside sidebar: NEVER reset scope/group/query!
+    // Clicking inside sidebar: NEVER reset scope/group/query or trigger roster scroll!
     state.id = val;
-    state._scrollRoster = true;
     window.scrollTo({top:0, behavior:'smooth'});
   }
   else if (act === 'toggleFilter') { state.filterOpen = !state.filterOpen; }
