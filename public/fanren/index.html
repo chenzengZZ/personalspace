@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>凡人修仙传宇宙档案馆 · XIANXIA CODEX</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  color-scheme:dark;
+  --bg:#080c0b;--panel:#101715;--panel2:#16201d;--panel3:#1d2a26;--line:#23332e;--line2:#334a43;
+  --text:#eef2ee;--muted:#93a69d;--jade:#34c78e;--gold:#dfb054;--moon:#7aa8d8;--tone:#34c78e;
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+}
+*{scrollbar-width:thin;scrollbar-color:rgba(52,199,142,.24) transparent}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(52,199,142,.22);border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:rgba(52,199,142,.42)}
+::-webkit-scrollbar-button{display:none}
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse 75% 42% at 50% -10%,rgba(52,199,142,.10),transparent 65%),
+    radial-gradient(ellipse 50% 35% at 88% 12%,rgba(223,176,84,.05),transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font:14.5px/1.68 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,select,input{font:inherit;color:inherit;background:none;border:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
+#app{max-width:1440px;margin:0 auto;padding:0 20px 44px}
+
+/* Top Header + 5-Module Navigation */
+header{
+  position:sticky;top:0;z-index:30;
+  background:rgba(8,12,11,.94);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  padding:10px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+}
+.brand-wrap{display:flex;align-items:center;gap:11px}
+.brand{font-family:var(--serif);font-weight:800;letter-spacing:2.4px;font-size:17px;line-height:1.2;color:#f2f7f4}
+.brand small{display:block;font:600 9.5px ui-monospace,Consolas,monospace;color:var(--jade);letter-spacing:2px;margin-top:2px}
+.top-nav{display:flex;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px;overflow-x:auto}
+.top-nav button{padding:6px 12px;border-radius:6px;font-size:13px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:5px;transition:.15s;white-space:nowrap}
+.top-nav button:hover{color:#fff}
+.top-nav button.active{background:var(--panel3);color:#f3faf6;box-shadow:inset 0 0 0 1px rgba(52,199,142,.4)}
+
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.search{background:var(--panel2);border:1px solid var(--line2);border-radius:7px;padding:6px 11px;width:204px;font-size:13px;color:var(--text)}
+.search::placeholder{color:var(--muted)}
+select,.chip{background:var(--panel2);border:1px solid var(--line2);border-radius:7px;padding:6px 10px;font-size:13px;transition:.14s}
+.chip:hover{border-color:var(--tone);color:#fff}
+
+/* Layouts */
+.layout-3{display:grid;grid-template-columns:264px minmax(0,1fr) 316px;gap:20px;margin-top:18px;align-items:start}
+.layout-2{display:grid;grid-template-columns:292px minmax(0,1fr);gap:20px;margin-top:18px;align-items:start}
+.layout-1{margin-top:18px}
+
+/* Orthogonal Sidebar Filters */
+.sidebar{position:sticky;top:72px;max-height:calc(100dvh - 88px);display:flex;flex-direction:column;gap:10px;min-width:0}
+.filter-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 11px;display:grid;gap:8px;min-width:0;max-width:100%}
+.filter-toggle{display:none;font-size:12px;font-weight:600;color:#b8f3da;background:#142822;border:1px solid rgba(52,199,142,.48);border-radius:999px;padding:3px 10px}
+.filter-sec-label{font:700 10.5px ui-monospace,Consolas,monospace;color:var(--muted);letter-spacing:1.3px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.group-list{display:grid;gap:2px}
+.group-btn{display:flex;align-items:center;justify-content:space-between;padding:5px 9px;border-radius:6px;font-size:12.5px;color:var(--muted);text-align:left;transition:.12s}
+.group-btn:hover{background:var(--panel2);color:#eef2ee}
+.group-btn.on{background:var(--panel2);color:#f3faf6;font-weight:600;box-shadow:inset 2.5px 0 var(--jade)}
+
+.roster{display:grid;gap:5px;overflow-y:auto;padding-right:4px;min-width:0}
+.unit{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:8px;border:1px solid transparent;text-align:left;transition:.15s}
+.unit:hover{background:var(--panel)}
+.unit.on{background:var(--panel2);border-color:var(--line2);box-shadow:inset 3px 0 var(--tone)}
+.unit b{display:flex;align-items:center;gap:5px;font-size:13.5px;line-height:1.25;color:#f1f6f3}
+.unit small{display:block;font:600 10px ui-monospace,Consolas,monospace;color:var(--muted);letter-spacing:.5px;margin-top:2px}
+.pic{width:38px;height:38px;border-radius:50%;flex:none;display:block;background:#121b18;border:1px solid rgba(52,199,142,.2)}
+
+/* Cards & Typography */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pad{padding:18px 20px}
+.stack>*+*{margin-top:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hero{
+  position:relative;padding:24px 26px 20px;
+  background:
+    linear-gradient(112deg,#101715 50%,transparent),
+    radial-gradient(circle at 86% 30%,color-mix(in srgb,var(--tone) 28%,#101715),#101715 68%);
+}
+.hero-content{width:72%;position:relative;z-index:2}
+.hero-art{position:absolute;right:18px;top:18px;width:166px;height:166px;opacity:.92;pointer-events:none}
+.dossier-grid{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(52,199,142,.15)}
+.dossier-item{background:rgba(8,12,11,.62);border:1px solid rgba(52,199,142,.12);border-radius:7px;padding:8px 11px;min-width:0}
+.dossier-k{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.6px;line-height:1.2}
+.dossier-v{display:block;font-size:13px;font-weight:600;color:#f1f6f3;margin-top:3px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eyebrow{font:700 10.5px ui-monospace,Consolas,monospace;letter-spacing:1.6px;color:var(--tone);text-transform:uppercase}
+h1{margin:6px 0 4px;font-family:var(--serif);font-size:clamp(26px,3vw,40px);line-height:1.15;letter-spacing:1px;color:#f5faf7}
+h2{margin:0;font-family:var(--serif);font-size:17.5px;letter-spacing:.5px;color:#f1f6f3}
+h3{margin:0;font-size:15px;color:#eef4f1}
+.sub{color:var(--muted);font-size:13px}
+.tagline{margin:10px 0 12px;font-size:14.5px;color:#dde7e2}
+.quote-bar{padding:10px 14px;border-left:3px solid var(--tone);background:rgba(52,199,142,.05);border-radius:0 6px 6px 0;font-size:13.5px;color:#cfece0;margin:10px 0 14px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.badge{font-size:11.5px;padding:2px 9px;border-radius:4px;background:var(--panel2);border:1px solid var(--line2);color:#c3d4cc}
+.badge-accent{background:color-mix(in srgb,var(--tone) 20%,#121c19);border-color:color-mix(in srgb,var(--tone) 60%,#2c443c);color:#fff}
+
+/* Sub-tabs */
+.subnav{display:flex;gap:8px;border-bottom:1px solid var(--line);margin:14px 0 16px;overflow-x:auto}
+.subnav button{padding:9px 14px;border-bottom:2.5px solid transparent;color:var(--muted);font-weight:600;white-space:nowrap}
+.subnav button.active{color:#f5faf7;border-color:var(--jade)}
+
+/* Timeline, Boxes, Lists */
+.timeline{position:relative;padding-left:18px;margin-top:14px;display:grid;gap:14px}
+.timeline:before{content:'';position:absolute;left:5px;top:6px;bottom:6px;width:1.5px;background:var(--line2)}
+.tl-item{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.tl-item:before{content:'';position:absolute;left:-17px;top:16px;width:9px;height:9px;border-radius:50%;background:var(--tone);border:2px solid var(--bg)}
+.tl-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.tl-year{font:700 11.5px ui-monospace,Consolas,monospace;color:var(--tone)}
+.tl-story{font-size:13.5px;color:#d8e3dd;line-height:1.74;margin-top:4px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.box{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.box ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px;font-size:13.5px;color:#d8e3dd}
+.gear-list{display:grid;gap:10px;margin-top:12px}
+.gear-item{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:11px 14px}
+.gear-item b{color:var(--tone);display:block;margin-bottom:3px}
+.peer-list{display:grid;gap:10px;margin-top:12px}
+.peer-card{background:var(--panel2);border-left:2px solid var(--line2);padding:10px 12px;border-radius:0 6px 6px 0;font-size:13.5px;color:#d8e3dd}
+.peer-card strong{color:#f0cc7c;font-size:12.5px;display:block;margin-bottom:3px}
+.rel-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.rel-mini{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--peer-tone,var(--tone));border-radius:8px;padding:11px 13px;transition:.14s;width:100%}
+.rel-mini:hover{border-color:var(--line2);border-left-color:var(--peer-tone,var(--tone));background:var(--panel3);transform:translateY(-1px)}
+.rel-mini-head{display:flex;align-items:center;gap:9px;min-width:0}
+.rel-mini-head .pic{width:30px;height:30px}
+.rel-mini-head b{display:block;font-size:14px;color:#f1f6f3;line-height:1.2}
+.rel-mini-head span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rel-mini-quote{font-size:12.8px;color:#d8e3dd;line-height:1.55}
+.rel-mini-tag{font-size:11px;padding:2px 7px;border-radius:4px;background:rgba(52,199,142,.09);border:1px solid rgba(52,199,142,.3);color:#b9ebd5;white-space:nowrap;margin-left:auto;flex:none}
+
+/* Right Rail */
+.rail{position:sticky;top:72px;display:grid;gap:14px}
+.radar{width:100%;max-width:274px;margin:4px auto;display:block}
+.score-big{font:700 26px ui-monospace,Consolas,monospace;color:var(--tone)}
+.align-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:10px 0}
+.align-grid span{text-align:center;font-size:11.5px;padding:6px 2px;border-radius:4px;background:var(--panel2);color:var(--muted)}
+.align-grid .hit{background:var(--tone);color:#08120e;font-weight:800}
+.spirit-note{border-top:3px solid var(--gold);background:#151a17}
+.spirit-note p{margin:8px 0 0;font-size:13.5px;color:#e5e2d3}
+
+/* Pills & Links */
+.links-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.link-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 6px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:13px;transition:.12s}
+.link-pill:hover{border-color:var(--tone)}
+.link-pill .pic{width:24px;height:24px}
+.link-pill.on{background:#162b24;border-color:var(--jade);color:#b9f2da}
+
+/* Master Timeline View */
+.master-tl{position:relative;padding-left:28px;display:grid;gap:16px;margin-top:14px}
+.master-tl:before{content:'';position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--jade),var(--moon),var(--gold))}
+.mtl-card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+.mtl-card:before{content:'';position:absolute;left:-25px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--tone);border:2.5px solid var(--bg)}
+.mtl-year{font:800 13px ui-monospace,Consolas,monospace;color:var(--tone)}
+
+/* Cases Faction Standoff Grid */
+.case-nav-item{display:block;width:100%;text-align:left;padding:12px 13px;border-radius:8px;background:var(--panel);border:1px solid var(--line);transition:.15s}
+.case-nav-item:hover{border-color:var(--line2);background:var(--panel2)}
+.case-nav-item.on{background:#14231e;border-color:var(--jade);box-shadow:inset 3px 0 var(--jade)}
+.case-nav-item .c-code{font:700 11px ui-monospace,Consolas,monospace;color:var(--jade);display:flex;justify-content:space-between}
+.case-nav-item .c-title{font-weight:700;font-size:14px;margin-top:3px;line-height:1.35;color:#f1f6f3}
+.case-nav-item .c-film{font-size:12px;color:var(--muted);margin-top:2px}
+.standoff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
+.side-card{background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--tone);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.side-title{font-weight:700;font-size:13.5px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.side-member{display:flex;align-items:flex-start;gap:9px;padding:6px 8px;border-radius:6px;background:rgba(255,255,255,.025);border:1px solid transparent;text-align:left;transition:.12s;width:100%}
+.side-member:hover{background:var(--panel3);border-color:var(--line2)}
+.side-member .pic{width:28px;height:28px;margin-top:1px}
+.side-member b{display:block;font-size:13px;color:#f1f6f3;line-height:1.2}
+.side-member span{display:block;font-size:12px;color:var(--muted);line-height:1.45;margin-top:2px}
+
+.causal{margin-top:16px;padding:14px 16px;border-radius:8px;background:#121d1a;border:1px solid rgba(52,199,142,.35);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.matrix{margin-top:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.m-head,.m-row{display:grid;grid-template-columns:84px 1fr 1fr;gap:8px;padding:10px 12px;font-size:13px;border-bottom:1px solid var(--line)}
+.m-head{background:#182420;color:var(--muted);font-weight:600}
+.m-row:last-child{border-bottom:none}
+.m-row{background:var(--panel2)}
+.m-note{grid-column:1/-1;color:var(--muted);font-size:12.5px;padding-top:4px;border-top:1px dashed var(--line)}
+
+/* Lore Codex View */
+.lore-cats{display:flex;gap:6px;flex-wrap:wrap}
+.lore-cats button{padding:7px 14px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
+.lore-cats button.on{background:var(--panel3);border-color:var(--jade);color:#f3faf6}
+.lore-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+.lore-card{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--tone);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.lore-card h3{font-family:var(--serif);font-size:17.5px;margin:2px 0 0}
+.lore-block{background:var(--panel2);border-radius:6px;padding:9px 11px;font-size:13.2px;color:#d8e3dd}
+.lore-block b{display:block;font-size:11px;color:var(--gold);margin-bottom:3px;letter-spacing:.6px}
+
+/* Compare Standalone View */
+.cmp-bar{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:16px}
+.cmp-bar select{width:100%;padding:9px 12px;font-weight:600}
+.cmp-vs{font:800 13px ui-monospace,Consolas,monospace;color:var(--gold);padding:4px 10px;border-radius:4px;background:rgba(223,176,84,.14);border:1px solid rgba(223,176,84,.42)}
+.cmp-table{display:grid;grid-template-columns:72px 1fr 1fr;gap:1px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:12px}
+.cmp-table>*{background:var(--panel2);padding:8px 10px;font-size:13px}
+
+.btn-accent{color:#7ae0b4;font-weight:600;font-size:13px;padding:4px 0}
+.btn-solid{background:var(--jade);color:#06140f;padding:7px 14px;border-radius:6px;font-size:13px;font-weight:700}
+.btn-solid:hover{filter:brightness(1.08)}
+footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:12.5px}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:10px;width:min(540px,92vw);max-height:84dvh;overflow:auto;padding:20px}
+dialog::backdrop{background:rgba(4,8,7,.82)}
+.mobile-only{display:none}
+@media(max-width:1120px){
+  .layout-3{grid-template-columns:236px minmax(0,1fr)}
+  .rail{display:none}
+  .mobile-only{display:block}
+}
+.star-svg{width:100%;max-width:580px;margin:8px auto 0;display:block}
+.fab-top{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:40;width:40px;height:40px;border-radius:50%;background:rgba(16,23,21,.94);border:1px solid var(--line2);color:#cef5e4;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.55);opacity:0;pointer-events:none;transform:translateY(8px);transition:.18s}
+.fab-top.show{opacity:1;pointer-events:auto;transform:none}
+.fab-top:hover{border-color:var(--jade);background:var(--panel3)}
+@media(max-width:820px){
+  html,body{overflow-x:hidden}
+  #app{padding:0 12px calc(36px + env(safe-area-inset-bottom,0px))}
+  header{position:static;padding:10px 0 8px;gap:8px}
+  .brand{font-size:15.5px}
+  .top-nav{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-right:10px}
+  .top-nav::-webkit-scrollbar{display:none}
+  .top-nav button{padding:6px 10px;font-size:13px}
+  .controls{width:100%;display:grid;grid-template-columns:1fr auto;gap:6px}
+  .search,select{font-size:16px}
+  .search{width:100%;min-width:0;padding:7px 11px}
+  select{max-width:100%;padding:7px 8px}
+  .layout-3,.layout-2{display:block;margin-top:10px}
+  .sidebar{position:static;max-height:none;margin-bottom:12px;gap:8px}
+  .filter-box{padding:8px 10px;gap:6px}
+  .filter-toggle{display:inline-flex;align-items:center;gap:4px}
+  .group-list{display:none;flex-wrap:wrap;gap:6px;padding-top:4px}
+  .group-list.open{display:flex}
+  .group-btn{flex:none;white-space:nowrap;padding:6px 11px;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;font-size:12.5px}
+  .group-btn.on{border-color:var(--jade);box-shadow:none;background:#142822;color:#b8f3da}
+  .roster{display:flex;overflow-x:auto;gap:6px;padding:2px 16px 6px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+  .roster::-webkit-scrollbar{display:none}
+  .unit{flex:none;flex-direction:column;width:76px;padding:7px 4px;text-align:center;gap:4px}
+  .unit b{justify-content:center;font-size:12px;max-width:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .unit small{display:none}
+  .unit.on{box-shadow:inset 0 -3px var(--tone)}
+  .case-roster .case-nav-item{flex:none;width:214px;padding:10px 11px}
+  .hero{padding:16px 14px}
+  .hero-content{width:100%}
+  .hero-art{width:88px;height:88px;top:12px;right:10px;opacity:.24}
+  .dossier-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px;padding-top:12px}
+  .dossier-item{padding:7px 9px}
+  .dossier-v{font-size:12.5px}
+  .pad{padding:14px}
+  .star-svg{width:calc(100% + 12px);margin:6px -6px 0}
+  .two-col,.cmp-bar,.rel-preview-grid{grid-template-columns:1fr}
+  .cmp-vs{justify-self:center}
+  .lore-grid,.standoff-grid{grid-template-columns:1fr}
+  .m-head,.m-row{grid-template-columns:58px 1fr 1fr;gap:6px;padding:8px;font-size:12px}
+  .cmp-table{grid-template-columns:56px 1fr 1fr}
+  .cmp-table>*{padding:7px 6px;font-size:12px}
+  .master-tl{padding-left:20px}
+  .mtl-card{padding:14px}
+  .mtl-card:before{left:-19px;width:10px;height:10px}
+  footer{font-size:11.5px;gap:8px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<button id="fabTop" class="fab-top" data-act="scrollTop" aria-label="回到顶部" title="回到顶部">↑</button>
+<dialog id="modal"></dialog>
+<script>
+const DB = {"meta": {"updated": "2026-12-22", "coverage": "忘语《凡人修仙传》人界篇（天南、乱星海）至灵界篇、飞升真仙界全卷核心人物与体系", "methodology": ["全库定位为「凡人修仙传宇宙档案馆（Xianxia Codex // Fanren）」，按修士玉简（24人）、仙途编年（10个纪元）、重大案卷（7起修仙界博弈）、修仙法典（20条·5大维度）与双人对比五大模块组织。", "支持右上角「卷帙防剧透范围」按剧情进度切换：初入仙途（至血色禁地）、乱星海卷（至虚天殿）、人界终章（至化神飞升）与全卷（至飞升真仙界）。", "人物 6 格玉简栏中的 MBTI 为结合原著行事风格整理的道友共识侧写，辅助观察人物心性与决策习惯。", "六维修为（功法、法宝、神识、遁速、心机、机缘）采用 1–7 级同阶/跨界相对锚点评估，随境界时期动态演化，直观呈现各路修士的杀手锏与短板。"]}, "dims": ["功法", "法宝", "神识", "遁速", "心机", "机缘"], "anchors": ["1 江湖杂学 · 4 宗门核心传承 · 7 灵界顶尖大乘/真仙秘典", "1 寻常法器 · 4 本命古宝/成套飞剑 · 7 玄天之宝/仙器重宝", "1 寻常凡人 · 4 结丹元婴神念 · 7 大衍决大成/大乘真仙神识", "1 寻常轻功 · 4 血影遁/风雷翅 · 7 空间神通/跨洲瞬移", "1 耿直易算 · 4 老成持重 · 7 韩老魔/大衍神君级步步为营", "1 凡俗平庸 · 4 宗门奇遇 · 7 掌天瓶级逆天大道气运"], "alignments": ["守序善良", "中立善良", "混乱善良", "守序中立", "绝对中立", "混乱中立", "守序邪恶", "中立邪恶", "混乱邪恶"], "groupMeta": [{"id": "all", "label": "全部界域", "desc": "全库收录 24 位核心修士与灵物"}, {"id": "tiannan", "label": "天南故人", "desc": "七玄门、黄枫谷、落云宗与天南正魔两道"}, {"id": "star_sea", "label": "乱星海风云", "desc": "星宫、妙音门、逆星盟与虚天殿豪强"}, {"id": "companions", "label": "器灵与灵宠", "desc": "伴随韩立横跨人灵两界的器灵、傀儡与真灵"}, {"id": "spirit_realm", "label": "灵界大乘", "desc": "人妖两族大乘老祖与飞升同行者"}, {"id": "demon_realm", "label": "魔祖与真仙", "desc": "圣界始祖、魔劫统帅与下界真仙大敌"}], "loreCategories": [{"id": "all", "label": "全部法典"}, {"id": "cultivation", "label": "境界与功法"}, {"id": "treasures", "label": "法宝与神通"}, {"id": "realms", "label": "界域与格局"}, {"id": "alchemy", "label": "丹阵与傀儡"}, {"id": "laws", "label": "法则与劫数"}], "xutianMatrix": {"claims": ["知道韩立身上藏有玄骨暗棋与噬金虫", "真正意在独吞虚天鼎而非只取补天丹"], "stages": [{"id": "before", "label": "入殿前夕", "scene": "乱星海三百年一开的虚天殿现世，极阴、万天明、星宫长老各怀鬼胎，韩立被极阴胁迫充当炮灰探路。", "rows": [{"person": "hanli", "a": "暗握玄骨交易与海量噬金虫", "b": "原本只想保命捞点丹药", "note": "韩立修为不过结丹初期，表面任极阴摆布，暗中早已把退路与灵虫安排妥当。"}, {"person": "jiyin", "a": "完全不知（只把韩立当替死鬼）", "b": "势在必得（苦心筹备血玉蜘蛛）", "note": "极阴为了拉出虚天鼎筹划数百年，唯独算漏了身旁的小辈和鬼修玄骨。"}, {"person": "yuanyao", "a": "略知韩立深藏不露", "b": "只求养魂木救师姐", "note": "与韩立结成临时互助，成为虚天殿中少数未曾背后捅刀的盟友。"}]}, {"id": "pulling", "label": "冰火道取鼎", "scene": "内殿寒潭大乱，极阴驱使血玉蜘蛛拉鼎，正魔元婴老怪混战一团，乾蓝冰焰四散肆虐。", "rows": [{"person": "hanli", "a": "亮出噬金虫吞噬冰焰、强夺虚天鼎", "b": "当机立断虎口拔牙", "note": "趁元婴老怪两败俱伤，韩立借助啼魂与噬金虫收走虚天鼎与乾蓝冰焰，惊呆全场。"}, {"person": "jiyin", "a": "直到被阴才惊觉中计", "b": "功亏一篑、怒极攻心", "note": "数百年谋划替韩立做了嫁衣，当场气得元神震荡，发誓不死不休。"}, {"person": "lingyuling", "a": "震惊于韩立手段之狠辣果决", "b": "星宫无力独吞只能旁观", "note": "自此记住这位神秘结丹散修，为日后星宫与韩立的渊源埋下伏笔。"}]}, {"id": "escape", "label": "传送遁逃", "scene": "虚天鼎易主后正魔老怪联手封杀，韩立凭古传送阵与海量底牌在绝境中金蝉脱壳。", "rows": [{"person": "hanli", "a": "全身而退并悄然远遁外星海", "b": "坐拥通天灵宝与补天丹", "note": "自此开启外星海猎妖闭关之路，为日后结婴奠定最雄厚底蕴。"}, {"person": "jiyin", "a": "追踪数十年仍一无所获", "b": "道心受损、终生遗憾", "note": "乱星海魔道巨头惨成背景板，彻底成就“韩跑跑”威名。"}, {"person": "yuanyao", "a": "顺利取得养魂木并与韩立分别", "b": "达成所愿", "note": "两人虽各奔东西，却在数百年后的灵界再度重逢。"}]}]}, "people": [{"id": "hanli", "name": "韩立", "real": "韩立（韩跑跑 / 青元剑尊）", "en": "HAN LI", "group": "tiannan", "groups": ["tiannan", "star_sea", "spirit_realm"], "groupLabel": "黄枫谷 · 落云宗 · 天渊城", "realm": "人界天南 → 乱星海 → 灵界 → 真仙界", "root": "四属性伪灵根（金木水火）", "sect": "七玄门 / 黄枫谷 / 落云宗 / 天渊城", "cultivation": "大乘巅峰 / 飞升真仙", "mbti": "ISTJ", "shortStatus": "飞升真仙", "debut": "《凡人修仙传》第一卷", "color": "#34c78e", "tagline": "皮肤微黑、相貌平平的山村少年，靠一只小绿瓶、三成算计七成谨慎，硬生生熬死了满天骄子，走出了一条大道独行路。", "quote": "“仙路崎岖，唯有谨慎二字，方能走得长远。” / “在下厉飞雨。”", "align": 4, "alignDesc": "利己却有底线，绝不充大头也不滥杀无辜；打得过就布阵围殴、打不过立刻踩传送阵跑路，是修仙界最务实的求道者。", "spiritNote": "主人的储物袋永远比嘴上说的厚十倍——每次他说“韩某只是侥幸保命”，对面那位道友多半已经连骨灰都不剩了。", "peerNotes": [{"by": "南宫婉", "text": "“这冤家嘴上总说大道无情，可真到了危难关头，留给我的护身底牌比他自己还多。”"}, {"by": "极阴祖师", "text": "“韩老魔！老夫筹划数百年的虚天鼎，竟被你这结丹小辈连锅端了！”"}], "arc": [{"era": "炼气—筑基", "volume": "七玄门与天南卷", "title": "山村伪灵根与密室反杀", "story": "出身青牛镇贫寒农家，身负最下等四伪灵根入七玄门拜师墨居仁。偶然拾得掌天瓶后隐忍苦修，在密室绝地反杀企图夺舍的墨大夫，凭升仙令入黄枫谷。血色禁地偶遇南宫婉并靠海量自炼筑基丹破境，魔道入侵越国时果断借古传送阵远遁乱星海。"}, {"era": "结丹—化神", "volume": "乱星海与重返天南", "title": "虚天夺鼎、元婴大成与偷渡灵界", "story": "在乱星海苦修《青元剑诀》与《大衍决》，炼成七十二口青竹蜂云剑并培育亿万噬金虫，于虚天殿虎口拔牙独吞虚天鼎。外星海斩杀温天仁、收服银月后重返天南凝结元婴，救回南宫婉并在昆吾山力压古魔，稳居人界第一大修士，终在化神圆满后联手冰凤强闯空间节点飞升灵界。"}, {"era": "炼虚—真仙", "volume": "灵界篇与终章", "title": "进阶大乘、平魔劫与逆伐真仙", "story": "飞升灵界后从天渊城青冥卫起步，补全完整剑典、收服天魔魔光并唤醒伪仙傀儡蟹道人，渡劫成就人族大乘。万年魔劫中击溃血光圣祖，终章更联合宝花与灵界群雄以玄天斩灵剑逆伐下界真仙马良。尘埃落定后辞别故人，独自迎着接引仙光踏入真仙界。"}], "gear": [{"stage": "掌天瓶（玄天时间至宝）", "desc": "凝聚催熟灵药的神秘绿液，抹平伪灵根资源鸿沟，终局更显露时间法则真威。"}, {"stage": "青竹蜂云剑 × 大庚剑阵", "desc": "七十二口掺入庚精与辟邪神雷的本命飞剑，攻防一体、克尽天下魔头鬼魅。"}, {"stage": "虚天鼎、玄天斩灵剑与噬金虫军团", "desc": "镇压古魔的通天灵宝、斩灭法则的玄天残刃，配以数十万进化噬金虫与蟹道人，身家冠绝灵界。"}], "feats": ["以四属性伪灵根之躯在血色禁地满载而归并强行砸开筑基大门", "结丹初期在虚天殿从一众元婴老怪眼皮底下虎口拔牙夺走虚天鼎", "化神圆满联手冰凤强闯空间节点，九死一生偷渡灵界成功", "大乘巅峰以玄天斩灵剑与掌天瓶时间之力逆伐下界真仙马良"], "weaknesses": ["早年受限于四属性伪灵根资质，每次破境均需海量高阶丹药与漫长苦修", "行事极度谨慎慢热，感情上寡言克制，屡屡因大道奔波与挚爱久别"], "eras": [{"stage": 100, "label": "筑基期 · 黄枫谷", "scores": [4, 4, 4, 4, 6, 7], "summary": "手握掌天瓶与颠倒五行阵，同阶少有敌手，随时准备跑路。"}, {"stage": 200, "label": "结丹期 · 虚天夺鼎", "scores": [5, 6, 5, 5, 7, 7], "summary": "青竹蜂云剑、噬金虫与虚天鼎集齐，结丹境便敢戏耍元婴老怪。"}, {"stage": 300, "label": "化神圆满 · 人界第一", "scores": [6, 7, 6, 6, 7, 7], "summary": "大庚剑阵大成、法体双修，横扫昆吾山后强闯空间节点飞升。"}, {"stage": 400, "label": "大乘巅峰 · 斩仙飞升", "scores": [7, 7, 7, 7, 7, 7], "summary": "灵界第一大乘，身怀玄天斩灵剑与蟹道人，逆伐真仙后飞升上界。"}]}, {"id": "nangong", "name": "南宫婉", "real": "南宫婉", "en": "NANGONG WAN", "group": "tiannan", "groups": ["tiannan", "spirit_realm"], "groupLabel": "掩月宗 · 道侣", "realm": "人界天南 → 灵界", "root": "水木双灵根（上佳资质）", "sect": "掩月宗 / 落云宗", "cultivation": "合体期（灵界重逢）", "mbti": "ENFJ", "shortStatus": "灵界重逢", "debut": "《凡人修仙传》第二卷", "color": "#7aa8d8", "tagline": "她是高不可攀的掩月宗长老，也是韩立漫漫两千年孤寂仙途里，唯一明媒正娶、始终牵挂的道侣。", "quote": "“你若敢负我，我便追到天涯海角，也要斩了你这负心人。”", "align": 1, "alignDesc": "外柔内刚、重情重义的世家仙子；既能在宗门大局前独当一面，也愿为韩立静守百年光阴。", "spiritNote": "主母大人是这世上唯一能让主人手足无措的人——哪怕主人已成灵界第一大乘，在她面前也还是当年那个血色禁地里的小子。", "peerNotes": [{"by": "韩立", "text": "“无论人界还是灵界，只要我还活着，就一定会把你接回身边。”"}, {"by": "紫灵", "text": "“能得韩道友如此倾心相待，南宫姐姐确是这修仙界最幸运的女子。”"}], "arc": [{"era": "血色禁地", "volume": "天南初遇", "title": "墨蛟奇毒与宿命纠葛", "story": "本是掩月宗高高在上的结丹长老，因修炼《素女轮回功》跌落境界进入血色禁地，与炼气期的韩立合力斩杀墨蛟后意外中了淫囊奇毒，一夜荒唐令清冷仙子与不起眼的伪灵根少年结下不解之缘。"}, {"era": "元婴—灵界", "volume": "落云宗与灵界重逢", "title": "封印获救、结为道侣与跨界相守", "story": "韩立元婴大成重返天南后，不惜奔走大晋寻得解封之法救醒被暗算沉睡的南宫婉，二人正式结为道侣。韩立偷渡灵界后，南宫婉在人界苦修化神并最终成功飞升灵界，历经波折终于与大乘境的韩立重逢，相伴走过飞升真仙界前最安宁的岁月。"}], "gear": [{"stage": "朱雀环与素女轮回功", "desc": "掩月宗镇派双修与轮回奇功，配以火属性顶级法宝朱雀环，攻势凌厉华美。"}, {"stage": "韩立留赠护身重宝", "desc": "囊括高阶灵丹、保命灵宝与完整化神法门，护她一路平安飞升灵界。"}], "feats": ["年纪轻轻便凭《素女轮回功》跻身天南元婴女修前列", "在人界苦修突破化神并成功跨越空间节点飞升灵界", "跨越千年时光在灵界与韩立重逢，稳坐道侣正位"], "weaknesses": ["修炼《素女轮回功》散功重修阶段极易陷入虚弱期", "曾在人界遭阴谋暗算陷入长期法力封印沉睡"], "eras": [{"stage": 100, "label": "结丹长老 · 血色禁地", "scores": [5, 5, 4, 4, 4, 5], "summary": "掩月宗天骄长老，英姿飒爽。"}, {"stage": 300, "label": "元婴道侣 · 落云宗", "scores": [6, 5, 5, 5, 5, 6], "summary": "与韩立正式结为道侣，天南名宿。"}, {"stage": 400, "label": "灵界合体 · 跨界重逢", "scores": [6, 6, 6, 6, 5, 6], "summary": "飞升灵界后修为精进，终与韩立再续前缘。"}]}, {"id": "mojuren", "name": "墨居仁", "real": "墨居仁（墨大夫）", "en": "MO JUREN", "group": "tiannan", "groups": ["tiannan"], "groupLabel": "七玄门 · 惊蛟会", "realm": "人界越国（世俗江湖）", "root": "无灵根（借余子童秘术）", "sect": "七玄门神手谷 / 惊蛟会", "cultivation": "江湖绝顶 / 炼气借术", "mbti": "INTJ", "shortStatus": "夺舍反杀", "debut": "《凡人修仙传》第一卷", "color": "#8a7a68", "tagline": "他既是把韩立领进修仙大门的启蒙恩师，也是用一场生死夺舍教会韩立“人心险恶”的第一堂残酷课。", "quote": "“这世上没有白给的机缘，你今天所受的苦，都是为了给我做嫁衣！”", "align": 6, "alignDesc": "老谋深算、不择手段的乱世枭雄；明知自己无灵根却不甘向寿元低头，终究栽在亲手调教出的徒弟手里。", "spiritNote": "墨老头若是泉下有知，看到当年那个被他算计的穷小子后来斩了真仙，不知该气还是该笑。", "peerNotes": [{"by": "韩立", "text": "“没有墨大夫，我可能一辈子只是青牛镇的农夫；也正因有他，我这辈子再也没轻信过任何人。”"}], "arc": [{"era": "七玄门", "volume": "第一卷", "title": "神手谷布道与密室夺舍败亡", "story": "原为岚州惊蛟会主，遭修仙者暗算重伤后偶获余子童残魂与《长春功》，遂隐居七玄门神手谷寻找身具灵根的少年作为夺舍容器。他悉心传授韩立医术、毒理与《长春功》，却在收网之夜被早已察觉杀机、暗中凭掌天瓶修成高阶炼气的韩立反杀，临终托付韩立照拂墨府家眷。"}], "gear": [{"stage": "神手谷毒理医术与血炼傀儡术", "desc": "将张铁炼制成不死不痛的傀儡曲魂，成为其密室最后杀招。"}], "feats": ["以凡人之躯反杀重伤修仙者余子童并夺得修仙法门", "亲手为韩立打下医道、辨毒与极度谨慎的生存底色"], "weaknesses": ["自身无灵根无法真正修仙，全凭残魂秘术与算计强撑", "低估了韩立的隐忍心机与掌天瓶带来的修为跃升"], "eras": [{"stage": 100, "label": "神手谷主 · 七玄门", "scores": [2, 3, 2, 2, 6, 3], "summary": "凡俗心机天花板，韩立仙途真正的启蒙者与磨刀石。"}]}, {"id": "lifeiyu", "name": "厉飞雨", "real": "厉飞雨", "en": "LI FEIYU", "group": "tiannan", "groups": ["tiannan"], "groupLabel": "七玄门故友", "realm": "人界越国（世俗江湖）", "root": "无灵根（凡人武者）", "sect": "七玄门", "cultivation": "凡俗武道一流", "mbti": "ESTP", "shortStatus": "凡尘终老", "debut": "《凡人修仙传》第一卷", "color": "#c85a4a", "tagline": "他一辈子没踏进修仙界一步，名字却被韩立借去闯荡人灵两界，响彻了整整两千年。", "quote": "“韩师弟，你若真能成仙，可得替我多看几眼天上的风景。”", "align": 1, "alignDesc": "重情义、讲义气、敢拿命透支换前程的铁血江湖汉子，是韩立一生极少数不带任何利益算计的挚友。", "spiritNote": "主人在外面惹了大祸就自报“在下厉飞雨”，厉公子在九泉之下怕是每天都在打喷嚏。", "peerNotes": [{"by": "韩立", "text": "“杀人放火厉飞雨，万人敬仰韩天尊——厉兄，借你大名一用，莫怪。”"}], "arc": [{"era": "七玄门", "volume": "第一卷", "title": "抽髓丸之痛与生死之交", "story": "七玄门外刃堂弟子，为突破武道瓶颈不惜服用透支寿元的抽髓丸，幸得韩立以灵药调理续命。二人并肩闯过七玄门内乱，情同手足。韩立踏入修仙界后，厉飞雨留在凡尘终老，却成了韩立行走修仙界两千年最常用的化名，替故友看遍了乱星海、灵界与真仙风光。"}], "gear": [{"stage": "眨眼剑法与七玄门武学", "desc": "凡俗江湖中的顶级快剑与搏命打法。"}], "feats": ["在七玄门危难之际屡次仗义护住尚在弱冠的韩立", "凭借韩立的“借名”成为人灵两界威名赫赫的传奇代号"], "weaknesses": ["身无灵根，注定止步凡俗寿元"], "eras": [{"stage": 100, "label": "七玄门挚友 · 凡俗", "scores": [1, 2, 1, 2, 3, 2], "summary": "虽为凡人武者，却是韩立心中最纯粹的一抹人间旧情。"}]}, {"id": "luhuayuan", "name": "李化元", "real": "李化元", "en": "LI HUAYUAN", "group": "tiannan", "groups": ["tiannan"], "groupLabel": "黄枫谷恩师", "realm": "人界天南", "root": "火木双灵根", "sect": "黄枫谷", "cultivation": "结丹中期", "mbti": "ESFJ", "shortStatus": "战死魔劫", "debut": "《凡人修仙传》第二卷", "color": "#58b2a0", "tagline": "他曾是让韩立吃过亏的精明师尊，却在魔道压境、宗门抛弃弟子时，成了少数真正拼死护徒的硬骨头。", "quote": "“既入我李化元门下，只要为师还有一口气，便容不得魔道欺辱！”", "align": 0, "alignDesc": "平时爱占点小便宜、好面子的宗门长老，大节上却极有担当，最终战死在抵御魔道入侵的沙场。", "spiritNote": "修仙界多的是表面慈眉善目、转身卖徒求荣的老怪，李师叔这样刀子嘴豆腐心的反倒稀罕。", "peerNotes": [{"by": "韩立", "text": "“李师虽也曾拿我当过棋子，但越国一战，他确对得起师父二字。”"}], "arc": [{"era": "越国七派", "volume": "第二—三卷", "title": "血色赌局收徒与越国死战", "story": "黄枫谷结丹期长老，因血色禁地赌局大胜且看中韩立沉稳机敏，收其为记名弟子并传授基础功法与丹阵门径。魔道六宗大举攻打越国时，李化元并未像令狐老祖般弃宗而逃，而是率门人浴血奋战，最终在与魔道强敌交锋中力竭陨落。"}], "gear": [{"stage": "银甲角蟒与红线遁光针", "desc": "黄枫谷结丹长老招牌灵兽与飞针法宝，实战经验丰富。"}], "feats": ["慧眼识珠将四伪灵根的韩立收入门下，给予其筑基后的宗门庇护", "魔道入侵越国时身先士卒，力战陨落守住正道气节"], "weaknesses": ["受限于天南结丹修为，在魔道元婴大能与大军围攻下无力回天"], "eras": [{"stage": 100, "label": "黄枫谷结丹 · 越国", "scores": [4, 4, 4, 4, 4, 4], "summary": "黄枫谷中坚长老，重情重义的引路师尊。"}]}, {"id": "xiangzhili", "name": "向之礼", "real": "向之礼（向老鬼）", "en": "XIANG ZHILI", "group": "tiannan", "groups": ["tiannan", "spirit_realm"], "groupLabel": "天南化神老怪", "realm": "人界天南 → 灵界", "root": "上等灵根", "sect": "黄枫谷（化名潜伏） / 灵界散修", "cultivation": "化神后期 → 炼虚期", "mbti": "INTP", "shortStatus": "飞升灵界", "debut": "《凡人修仙传》第二卷", "color": "#9ab0c4", "tagline": "扮成炼气老头混在低阶弟子堆里晒太阳，实则是横行天南数千年的化神老怪——修仙界“扮猪吃老虎”的鼻祖。", "quote": "“小友不必拘礼，老夫不过是个想找条路去灵界的老朽罢了。”", "align": 4, "alignDesc": "随性洒脱、深藏不露的万年老狐狸；只求寻得空间节点飞升灵界，对世俗宗门争斗兴致缺缺。", "spiritNote": "主人的“低调藏拙”若是排第二，人界大概只有这位向老前辈敢排第一。", "peerNotes": [{"by": "韩立", "text": "“当年在黄枫谷山门外擦肩而过的炼气老头，谁能想到竟是一位活了数千年的化神老祖。”"}], "arc": [{"era": "人界—灵界", "volume": "天南至灵界篇", "title": "潜伏红尘、昆吾显圣与跨界重逢", "story": "早年便已修成化神，却因人界灵气枯竭、通天之路断绝，常年压制修为化名低阶弟子游历各大宗门古迹，只为寻找稳定的空间节点。昆吾山古魔出世时，他不再隐藏，显露化神神威与韩立并肩封魔，并大方共享飞升秘辛。后成功偷渡灵界，在灵界亦与韩立再续前缘。"}], "gear": [{"stage": "乾坤古宝与化神敛息术", "desc": "敛息功法出神入化，连元婴老怪都看不破其炼气伪装。"}], "feats": ["常年扮成炼气期老弟子混迹黄枫谷等大派，无人识破真身", "昆吾山一战力压古魔分魂，为韩立指明空间节点飞升之路", "成功偷渡灵界并在高阶位面站稳脚跟"], "weaknesses": ["早年在人界受限于灵气枯竭，不敢轻易动用化神本源法力以免折损寿元"], "eras": [{"stage": 300, "label": "化神老怪 · 昆吾山", "scores": [6, 5, 6, 6, 7, 6], "summary": "人界顶级老怪物，隐忍与阅历皆臻化境。"}]}, {"id": "dayan", "name": "大衍神君", "real": "大衍神君", "en": "DAYAN SHENJUN", "group": "tiannan", "groups": ["tiannan"], "groupLabel": "千竹教祖师", "realm": "人界天南", "root": "绝世神识奇才", "sect": "千竹教（创派祖师）", "cultivation": "元婴后期大修士（残魂寄灵）", "mbti": "INTP", "shortStatus": "功成坐化", "debut": "《凡人修仙传》第七卷", "color": "#7b96c4", "tagline": "他创出横绝人界的《大衍决》与元婴傀儡术，临死前甘愿寄身韩立身边，只为亲眼看着自己的绝学登顶巅峰。", "quote": "“老夫一生痴迷傀儡与神识，如今托付于你，也算不负此生了。”", "align": 4, "alignDesc": "痴迷道法与机关术的孤傲奇才；从最初与韩立互相防备的交易，最终化作亦师亦友的忘年托付。", "spiritNote": "老神君虽只剩一缕残魂，可单论算计与见识，连灵界不少炼虚修士都未必比得过他。", "peerNotes": [{"by": "韩立", "text": "“神君之恩，韩某铭记在心——大衍决与傀儡之道，必不会在我手中埋没。”"}], "arc": [{"era": "元婴后期", "volume": "天南与昆吾山卷", "title": "残魂寄养、倾囊相授与含笑坐化", "story": "千竹教创派祖师，惊才绝艳却因寿元耗尽只剩一缕元神寄居在养魂木中。落入韩立之手后，二人最初各怀戒心、以功法换庇护；但在并肩闯过阴罗宗与昆吾山生死险境后，大衍神君折服于韩立的道心与机缘，倾囊相授完整《大衍决》与顶阶傀儡炼制之法，最终见证元婴傀儡大成后无憾魂散。"}], "gear": [{"stage": "完整《大衍决》与千竹教傀儡图谱", "desc": "人界第一神识秘典与最高阶机关傀儡炼制传承。"}], "feats": ["独创《大衍决》，为韩立奠定横跨两界的恐怖神识根基", "以残魂之躯多次在绝境中为韩立出谋划策、化险为夷", "临终前助韩立炼成足以媲美元婴后期的顶阶傀儡"], "weaknesses": ["早年肉身已毁，仅凭残魂存世，终究难逃魂力枯竭坐化之局"], "eras": [{"stage": 300, "label": "千竹祖师 · 残魂智囊", "scores": [7, 4, 7, 3, 7, 5], "summary": "人界神识与傀儡宗师，韩立元婴期最重要的幕后导师。"}]}, {"id": "wangchan", "name": "王蝉", "real": "王蝉（鬼灵门少主）", "en": "WANG CHAN", "group": "tiannan", "groups": ["tiannan"], "groupLabel": "魔道六宗", "realm": "人界天南", "root": "暗灵根（变异灵根）", "sect": "鬼灵门", "cultivation": "元婴初期", "mbti": "ENTJ", "shortStatus": "黯然失色", "debut": "《凡人修仙传》第三卷", "color": "#b35978", "tagline": "天南魔道最耀眼的变异灵根天骄，早年追杀得筑基韩立亡命天涯，两百年后再见却只能仰望韩老魔背影。", "quote": "“区区一个黄枫谷筑基杂役，也敢屡次坏我鬼灵门大事！”", "align": 6, "alignDesc": "心高气傲、狠辣果决的魔道少主；天资远胜韩立，却终究败给了岁月沉淀与心性差距。", "spiritNote": "当年追着主人满越国跑的鬼灵门少主，后来见到主人连大气都不敢喘，真是三十年河东三十年河西。", "peerNotes": [{"by": "韩立", "text": "“变异暗灵根确实惊艳，可惜魔道功法终究走了捷径。”"}], "arc": [{"era": "筑基—元婴", "volume": "魔道入侵至重返天南", "title": "越国追杀与两百年后的云泥之别", "story": "鬼灵门门主之子，身具罕见暗灵根与血灵大法，在魔道入侵越国时意气风发，屡次围堵筑基期的韩立并逼得韩立舍弃一切传送逃往乱星海。两百年后，韩立元婴大成归来，王蝉虽也勉强结婴，在韩立面前却已彻底沦为二流人物，昔日死敌再无交手资格。"}], "gear": [{"stage": "血灵大法与鬼灵门暗影法宝", "desc": "以暗灵根催动的诡异血雾与噬魂魔器，筑基期堪称同阶噩梦。"}], "feats": ["以变异暗灵根之姿成为魔道六宗年轻一代领军人物", "在越国大战中一度将筑基期的韩立逼至绝境"], "weaknesses": ["仗着家世与变异灵根心生傲慢，后期修为进境远逊韩立"], "eras": [{"stage": 100, "label": "鬼灵少主 · 筑基天骄", "scores": [5, 5, 4, 5, 5, 5], "summary": "越国篇令韩立如芒在背的魔道头号劲敌。"}, {"stage": 300, "label": "魔道元婴 · 昔日劲敌", "scores": [5, 5, 4, 4, 5, 4], "summary": "结婴后在韩立面前已不复当年威势。"}]}, {"id": "ziling", "name": "紫灵仙子", "real": "紫灵（汪凝）", "en": "ZI LING // WANG NING", "group": "star_sea", "groups": ["star_sea", "spirit_realm"], "groupLabel": "妙音门 · 魔界", "realm": "乱星海 → 天南 → 魔界圣域", "root": "上等灵根", "sect": "妙音门（门主） / 圣界六极门", "cultivation": "合体期（魔界）", "mbti": "INFJ", "shortStatus": "圣界静候", "debut": "《凡人修仙传》第四卷", "color": "#b07cd4", "tagline": "乱星海第一绝色、妙音门少主：她曾是韩立心中最难忘的红颜知己，最终远赴魔界只为寻一条追上他的长生路。", "quote": "“韩兄既已走在前头，汪凝又岂敢留在原地老去？”", "align": 4, "alignDesc": "冰雪聪明、极有主见的绝色女修；不甘依附强者当花瓶，哪怕远走危机四伏的魔界也要拼出自己的大道。", "spiritNote": "紫灵姑娘是主人这辈子极少数真心动过念头的红颜，可惜仙途漫漫，有缘无分者居多。", "peerNotes": [{"by": "韩立", "text": "“紫灵道友聪慧果决，此去圣界虽险，以她心性必能逢凶化吉。”"}], "arc": [{"era": "乱星海—天南", "volume": "乱星海与大晋卷", "title": "魁星岛初遇与两界红颜", "story": "本名汪凝，乱星海妙音门门主，容貌冠绝修仙界。与韩立在魁星岛相识，历经乱星海波折后远赴天南，因遭魔道胁迫再得韩立相救，二人曾有过一段刻骨铭心的共处时光。"}, {"era": "飞升魔界", "volume": "灵界与魔界篇", "title": "毅然入魔界与圣祖重逢", "story": "为求更高境界与自保，紫灵毅然借助魔界通道飞升圣界，拜入六极门苦修进阶合体。韩立深入魔界探险时与她惊喜重逢，虽因各自大道终难长相厮守，却成了彼此仙途里最温柔的一段旧梦。"}], "gear": [{"stage": "妙音门音律秘宝与魔界高阶魔器", "desc": "擅长迷幻音攻与灵巧身法，后期更习得圣界高阶魔功。"}], "feats": ["以弱冠女修之身执掌乱星海妙音门周旋于各大势力之间", "凭果决魄力独自飞升圣界并在残酷魔界修至合体期"], "weaknesses": ["早年因倾城容貌屡遭高阶老怪觊觎，身陷险境"], "eras": [{"stage": 200, "label": "妙音门主 · 乱星海", "scores": [4, 4, 4, 4, 5, 5], "summary": "乱星海第一美人，聪慧敏锐、进退有度。"}, {"stage": 400, "label": "魔界合体 · 圣界重逢", "scores": [6, 5, 5, 5, 6, 6], "summary": "在圣界闯出一片天地的坚韧女修。"}]}, {"id": "yuanyao", "name": "元瑶", "real": "元瑶", "en": "YUAN YAO", "group": "star_sea", "groups": ["star_sea", "spirit_realm"], "groupLabel": "魁星岛 · 灵界", "realm": "乱星海 → 灵界青罗宗", "root": "特殊鬼道体质", "sect": "魁星岛散修 / 灵界青罗宗", "cultivation": "合体期（灵界）", "mbti": "INFP", "shortStatus": "灵界重逢", "debut": "《凡人修仙传》第四卷", "color": "#6aa69c", "tagline": "为了救回师姐妍丽，她孤身闯虚天殿、冒死逆天还魂；患难中与韩立结下过命交情，千年后终在灵界青罗宗重逢。", "quote": "“韩兄大恩，元瑶纵然粉身碎骨也不敢相忘。”", "align": 1, "alignDesc": "外表温婉柔弱、骨子里却倔强执拗的痴情女修；对师姐与韩立皆赤诚相待，是乱星海里少有的干净灵魂。", "spiritNote": "元瑶姑娘是主人极少数真正放心把后背交出去的道友，哪怕隔了界域也从未变过。", "peerNotes": [{"by": "韩立", "text": "“元瑶姑娘重情重义，当年若非她与妍丽，我也很难在虚天殿全身而退。”"}], "arc": [{"era": "乱星海", "volume": "虚天殿与还魂卷", "title": "共闯虚天殿与鬼雾失散", "story": "魁星岛女修，为寻养魂木救活师姐妍丽与韩立结伴进入虚天殿，并在险象环生的内殿彼此照应。后在施行逆天还魂大法时请韩立护法，不料遭鬼雾吞噬意外失散，反而阴差阳错凭鬼道奇遇率先进入灵界。"}, {"era": "灵界篇", "volume": "青罗宗重逢", "title": "青罗宗执事与跨界相认", "story": "流落灵界后拜入青罗宗苦修，凭过人机缘进阶合体期。数百年后与飞升灵界的韩立意外重逢，昔日患难故人把酒叙旧，成了韩立在灵界最安心的挚友之一。"}], "gear": [{"stage": "养魂木、鬼罗幡与青阳魔火", "desc": "集鬼道还魂奇珍与高阶幽冥魔火于一身，诡异莫测。"}], "feats": ["以结丹修为勇闯虚天殿并成功夺得稀世珍宝养魂木", "历经鬼雾劫难大难不死，反借机踏入灵界修成合体大能"], "weaknesses": ["早年修为偏低，多次因救师姐涉险而险象环生"], "eras": [{"stage": 200, "label": "魁星女修 · 虚天殿", "scores": [4, 4, 4, 4, 4, 6], "summary": "重情重义、机缘深厚的乱星海故人。"}, {"stage": 400, "label": "青罗合体 · 灵界重逢", "scores": [6, 5, 5, 5, 5, 6], "summary": "灵界青罗宗高阶修士，与韩立再续百年友情。"}]}, {"id": "lingyuling", "name": "凌玉灵", "real": "凌玉灵（天星少主）", "en": "LING YULING", "group": "star_sea", "groups": ["star_sea"], "groupLabel": "天星城星宫", "realm": "人界乱星海", "root": "双圣血脉 / 上等灵根", "sect": "星宫（少宫主 → 宫主）", "cultivation": "元婴后期", "mbti": "ENTJ", "shortStatus": "镇守星宫", "debut": "《凡人修仙传》第五卷", "color": "#dfb054", "tagline": "天星双圣之女、女扮男装的星宫少主：她独自扛起风雨飘摇的天星城，唯独在韩立面前卸下过片刻防备。", "quote": "“星宫可以退一步，但绝不会向逆星盟低头。”", "align": 3, "alignDesc": "大气端庄、胸怀全局的宗门掌舵人；既懂权衡利弊拉拢韩立，也守得住星宫数千年的基业与骄傲。", "spiritNote": "这位星宫女少主眼光毒辣得很，早在虚天殿就看出主人不是池中之物，只可惜星宫留不住真龙。", "peerNotes": [{"by": "韩立", "text": "“凌道友巾帼不让须眉，乱星海有她坐镇，星宫倒不了。”"}], "arc": [{"era": "结丹—元婴", "volume": "乱星海卷", "title": "女扮男装历练与独撑星宫大局", "story": "天星双圣独女，常年女扮男装以“凌少主”身份行走乱星海，在虚天殿外与韩立结识并屡次示好拉拢。天星双圣因修炼元磁神光被困圣山后，凌玉灵临危受命接掌星宫，顶住逆星盟六道极圣的疯狂反扑，并在韩立重返乱星海时借其威势彻底稳住星宫基业。"}], "gear": [{"stage": "星宫元磁神光传承与阵盘", "desc": "执掌天星城护城大阵与星宫历代重宝，底蕴冠绝乱星海。"}], "feats": ["在天星双圣闭关危机中临危不乱，独力稳住庞大星宫统治", "慧眼结交韩立，为星宫赢得关键外援与元磁神山续命契机"], "weaknesses": ["身负整个星宫存亡重担，难以像散修般随心所欲追寻飞升大道"], "eras": [{"stage": 200, "label": "星宫少主 · 虚天殿", "scores": [5, 5, 4, 4, 6, 5], "summary": "气度不凡的星宫继承人，精明干练。"}, {"stage": 300, "label": "星宫宫主 · 乱星海", "scores": [6, 5, 5, 5, 6, 5], "summary": "力挽狂澜镇守乱星海的一代女豪杰。"}]}, {"id": "jiyin", "name": "极阴祖师", "real": "极阴祖师", "en": "ANCESTOR JIYIN", "group": "star_sea", "groups": ["star_sea"], "groupLabel": "乱星海魔道", "realm": "人界乱星海", "root": "阴寒魔道灵根", "sect": "极阴岛（岛主）", "cultivation": "元婴初期（后止步）", "mbti": "ESTJ", "shortStatus": "道心受损", "debut": "《凡人修仙传》第五卷", "color": "#8e527a", "tagline": "乱星海凶名赫赫的魔道巨擘，筹划数百年拉取虚天鼎，却被自己顺手抓来的结丹炮灰韩立气得道心崩裂。", "quote": "“竖子安敢夺我虚天鼎！天涯海角，老夫必将你抽魂炼魄！”", "align": 8, "alignDesc": "阴险毒辣、唯利是图的魔道老怪；连亲传弟子与同门玄骨都照坑不误，最终栽在自己最看不起的小辈手里。", "spiritNote": "极阴老怪大概是整部修仙史里最倒霉的元婴祖师——出钱出力养蜘蛛，最后全给主人当了免费苦力。", "peerNotes": [{"by": "韩立", "text": "“极阴前辈的血玉蜘蛛确实好用，韩某就先替您收着虚天鼎了。”"}], "arc": [{"era": "乱星海", "volume": "虚天殿卷", "title": "百年谋鼎与一败涂地", "story": "乱星海魔道三大巨擘之一，修炼《天都尸火》与寒冰魔功，为夺取虚天鼎耗费数百年培育血玉蜘蛛，并暗算昔日师父玄骨。入殿前他强迫结丹初期的韩立随行当炮灰，不料韩立暗中与玄骨达成交易并在冰火道放出噬金虫强夺虚天鼎，令极阴数百年心血付诸东流，沦为乱星海笑柄。"}], "gear": [{"stage": "天都尸火、血玉蜘蛛与黑魔骨幡", "desc": "魔威滔天的炼尸与阴火秘宝，寻常结丹触之即死。"}], "feats": ["纵横乱星海数百年，令无数正魔修士闻风丧胆", "成功推演出利用血玉蜘蛛从寒潭拉起虚天鼎的绝密之法"], "weaknesses": ["生性多疑刻薄、树敌无数，连身边人都随时准备反咬一口", "极度轻视结丹期的韩立，痛失虚天鼎后道心彻底失衡"], "eras": [{"stage": 200, "label": "极阴岛主 · 虚天殿", "scores": [5, 5, 5, 4, 5, 3], "summary": "乱星海魔道老怪，百年谋划尽数成全韩立。"}]}, {"id": "wentianren", "name": "温天仁", "real": "温天仁（六道传人）", "en": "WEN TIANREN", "group": "star_sea", "groups": ["star_sea"], "groupLabel": "逆星盟天骄", "realm": "人界乱星海", "root": "顶级魔道资质", "sect": "逆星盟 / 六道极圣传人", "cultivation": "结丹后期大圆满", "mbti": "ENTP", "shortStatus": "陨落外海", "debut": "《凡人修仙传》第五卷", "color": "#a85d78", "tagline": "乱星海结丹期第一狂傲天骄，手握六极真魔功与紫罗极火，却偏偏撞上了手握辟邪神雷与无数底牌的韩立。", "quote": "“在乱星海同阶之中，能接我六极真魔功三招者屈指可数！”", "align": 7, "alignDesc": "张狂霸道、战意滔天的魔道奇才；实力确实堪称结丹巅峰，唯独运气太差遇到了韩立。", "spiritNote": "温公子本是难得一见的魔道奇才，只可惜他那一身至阴魔功，正好撞在主人的金雷竹辟邪神雷枪口上。", "peerNotes": [{"by": "韩立", "text": "“结丹期里，温天仁算是我交手过最难缠的对手——幸好我有辟邪神雷。”"}], "arc": [{"era": "乱星海", "volume": "外星海卷", "title": "傲视同阶与陨落鬼雾之畔", "story": "逆星盟魁首六道极圣的亲传弟子，主修《六极真魔功》，心高气傲、觊觎紫灵仙子。因屡次与韩立结怨，双方在外星海暴风山与鬼雾边缘爆发巅峰结丹死斗。温天仁魔相尽出、威势惊人，却被韩立以青竹蜂云剑辟邪神雷死死克制，最终被韩立斩杀并收走了珍贵的六极真魔功残篇与法宝。"}], "gear": [{"stage": "六极真魔功与紫罗极火", "desc": "人界顶尖魔道真功，施展魔相后力敌元婴初期亦不落下风。"}], "feats": ["身为六道极圣传人，稳居乱星海结丹期战力第一梯队", "与韩立在外星海展开堪称全书最精彩的结丹巅峰对决"], "weaknesses": ["功法至阴至邪，被韩立的辟邪神雷天生克制", "性格自负狂傲，多次轻敌落入韩立算计"], "eras": [{"stage": 200, "label": "结丹巅峰 · 逆星盟", "scores": [6, 5, 4, 5, 4, 4], "summary": "乱星海结丹第一魔道奇才，终成韩立磨剑石。"}]}, {"id": "quhun", "name": "曲魂", "real": "曲魂（张铁 / 血炼傀儡）", "en": "QU HUN", "group": "tiannan", "groups": ["tiannan", "star_sea"], "groupLabel": "七玄门 · 炼尸傀儡", "realm": "人界天南 → 乱星海", "root": "无灵根（血炼神光秘术）", "sect": "七玄门 / 韩立座下战傀", "cultivation": "炼体结丹战力", "mbti": "ISTJ", "shortStatus": "魂归虚无", "debut": "《凡人修仙传》第一卷", "color": "#6f8a80", "tagline": "原本是青牛镇一同进七玄门的憨厚发小张铁，被墨居仁炼成无痛无惧的血炼傀儡，陪着韩立杀出无数绝境。", "quote": "“张铁……终究还是走到了这一步。”", "align": 4, "alignDesc": "已无自主意识的绝对忠犬战傀，却是韩立早年修仙路上最沉重也最可靠的一道背影。", "spiritNote": "曲魂虽是傀儡，可主人待他总比寻常机关兽多几分念旧——毕竟那是他离开青牛镇前最后的发小。", "peerNotes": [{"by": "韩立", "text": "“当年在神手谷一起练象甲功的傻小子，没想到竟陪我走过了天南和乱星海。”"}], "arc": [{"era": "炼气—结丹", "volume": "七玄门至乱星海卷", "title": "憨厚发小化傀儡与血战护主", "story": "本名张铁，与韩立同拜墨居仁门下，因无灵根被墨大夫暗中以残忍秘术炼成不死不痛的傀儡“曲魂”。墨府反杀后归韩立驱使，此后无论是血色禁地外围、越国魔道大战还是乱星海恶斗，曲魂始终冲在韩立身前硬扛杀招，甚至一度承载韩立分魂假扮结丹修士震慑强敌，最终在乱星海损毁落幕。"}], "gear": [{"stage": "象甲功铁躯与血炼煞体", "desc": "刀枪不入、不畏剧毒与神识威压，早年堪称低阶修士噩梦。"}], "feats": ["越国大战与乱星海多次替韩立硬接致命杀招并反杀强敌", "承载韩立神念分魂助其以假乱真、震慑乱星海宵小"], "weaknesses": ["缺乏自主灵智，面对元婴以上高阶法则与灵宝攻击终究难以为继"], "eras": [{"stage": 100, "label": "血炼战傀 · 天南", "scores": [3, 4, 1, 3, 2, 2], "summary": "韩立早期最忠实、最耐打的贴身肉盾。"}, {"stage": 200, "label": "结丹煞傀 · 乱星海", "scores": [4, 5, 2, 4, 2, 2], "summary": "经煞丹淬炼后战力大涨，助韩立度过乱星海早期险关。"}]}, {"id": "yinyue", "name": "银月", "real": "银月（天奎狼王妖妃 · 珑梦）", "en": "YIN YUE // LONG MENG", "group": "companions", "groups": ["companions", "tiannan", "spirit_realm"], "groupLabel": "识海器灵 · 灵界妖妃", "realm": "灵界 → 人界器灵 → 灵界重塑", "root": "天奎银狼真灵血脉", "sect": "韩立本命器灵 / 灵界妖族天奎狼族", "cultivation": "合体期（记忆复苏）", "mbti": "INFJ", "shortStatus": "灵界重逢", "debut": "《凡人修仙传》第六卷", "color": "#a6c8e8", "tagline": "寄居在韩立识海与法宝中数百年的雪白狐影：她曾一声声唤着“主人”，找回妖妃记忆后却依然舍不得那段人界岁月。", "quote": "“无论我是银月还是珑梦，在人界陪主人走过的那几百年，永远是真的。”", "align": 1, "alignDesc": "聪慧温婉、亦仆亦友的贴心器灵；既有灵界妖妃的见识与傲气，又对韩立怀着最深沉细腻的眷恋。", "spiritNote": "咳……写到我自己可不好太自夸，但若没有本器灵一路指点古魔秘辛，主人早就在坠魔谷吃大亏了。", "peerNotes": [{"by": "韩立", "text": "“银月陪我走过人界最艰难的几百年，哪怕回到灵界，她也是我最牵挂的故人。”"}], "arc": [{"era": "人界器灵", "volume": "乱星海至昆吾山卷", "title": "残魂认主与识海相伴", "story": "本是灵界天奎狼族大能敖啸老祖的孙女“珑梦”，遭奸人暗算魂魄分裂坠落人界，失忆后化作雪灵水月剑器灵“银月”。被韩立收服后，她数百年如一日陪伴韩立征战天南、大晋与昆吾山，既是识海智囊也是战时助力。"}, {"era": "灵界重逢", "volume": "灵界篇", "title": "元神合一与再续主仆情缘", "story": "人界大劫尾声，银月借空间通道返回灵界与本体融合恢复记忆，重登妖族尊位。多年后韩立飞升灵界、历经千险终与她重逢，哪怕身份天差地别，银月仍倾尽全族之力助韩立度过劫难。"}], "gear": [{"stage": "雪灵水月与天奎银狼真血", "desc": "精通幻术、神念辅助与妖族高阶空间秘术，见识远超人界老怪。"}], "feats": ["在人界屡次凭借灵界残存记忆识破古魔与上古阵法陷阱", "返归灵界重塑合体真身并在关键时刻力挺飞升后的韩立"], "weaknesses": ["人界时期仅余半缕元神，无法独立对抗元婴后期以上强敌"], "eras": [{"stage": 300, "label": "识海器灵 · 人界", "scores": [5, 4, 6, 5, 6, 6], "summary": "韩立人界篇最默契的贴身器灵与智囊。"}, {"stage": 400, "label": "妖妃珑梦 · 灵界", "scores": [6, 6, 6, 6, 6, 6], "summary": "恢复灵界天奎狼族身份，仍是韩立最温暖的牵挂。"}]}, {"id": "xiedaoren", "name": "蟹道人", "real": "蟹道人（真仙界伪仙傀儡）", "en": "DAOIST XIE", "group": "companions", "groups": ["companions", "spirit_realm"], "groupLabel": "伪仙傀儡 · 大乘王牌", "realm": "真仙界流落 → 灵界", "root": "上古真仙界金雷战傀", "sect": "韩立座下护道战傀", "cultivation": "大乘巅峰 / 伪仙战力", "mbti": "ISTP", "shortStatus": "伴飞仙界", "debut": "《凡人修仙传》灵界篇", "color": "#dfb054", "tagline": "平时顶着一副面无表情的冷酷金甲模样，一旦出手便是惊天动地的真仙级雷霆法则——韩立在灵界最横的底牌。", "quote": "“此人交给我来拦住，你去准备那一剑。”", "align": 4, "alignDesc": "寡言少语、绝对冷静的战斗机器；虽受制于韩立却又保有独立灵智，越到绝境越显无敌霸气。", "spiritNote": "蟹兄往那儿一站，连魔界圣祖和灵界大乘都得先掂量掂量自己扛不扛得住他那一道金雷。", "peerNotes": [{"by": "韩立", "text": "“若无蟹道友助阵，灵界魔劫与斩杀马良两战绝难如此顺利。”"}], "arc": [{"era": "灵界篇", "volume": "灵界至终章", "title": "秘境唤醒、硬撼圣祖与逆伐马良", "story": "本是真仙界大能遗落灵界的顶级伪仙傀儡，拥有堪比大乘巅峰甚至触及真仙门槛的恐怖雷属性战力。被韩立在险境中机缘唤醒并掌控后，蟹道人一路随韩立横扫灵界魔劫、正面压制血光圣祖，更在终局斩仙之战中死死拖住下界真仙马良的仙器，为韩立创造必杀一击。"}], "gear": [{"stage": "伪仙雷甲与天外金雷神通", "desc": "肉身堪比极品玄天之宝，挥手间雷海倾泻，寻常大乘难以近身。"}], "feats": ["灵界魔劫中正面硬撼圣界魔祖，威震风元大陆", "斩仙之战爆发伪仙极限战力，死死牵制真仙马良仙器", "陪伴韩立走完灵界全篇并一同踏入真仙界新征程"], "weaknesses": ["启动与维持巅峰战力极度消耗高阶仙元石与本源灵力"], "eras": [{"stage": 400, "label": "伪仙战傀 · 灵界巅峰", "scores": [6, 7, 6, 6, 5, 6], "summary": "韩立座下最强战力支柱，硬撼真仙不落下风。"}]}, {"id": "moguang", "name": "魔光", "real": "魔光（天外魔头）", "en": "MO GUANG", "group": "companions", "groups": ["companions", "spirit_realm"], "groupLabel": "域外天魔 · 识海智囊", "realm": "域外天魔界 → 灵界", "root": "高阶域外天魔", "sect": "韩立座下天魔契约者", "cultivation": "合体—大乘级神魂战力", "mbti": "ENTP", "shortStatus": "伴随韩立", "debut": "《凡人修仙传》灵界篇", "color": "#9a7de0", "tagline": "原本趁韩立渡劫潜入识海想夺舍吃肉，反被韩老魔用辟邪神雷与炼神术收拾得服服帖帖，沦为毒舌贴身参谋。", "quote": "“韩小子，你这身神识和金雷简直比天魔还像魔头，本座认栽！”", "align": 5, "alignDesc": "狡黠圆滑、见识广博的域外天魔；嘴上从不饶人，真遇险境却总能甩出令大乘老祖都头疼的刁钻妙计。", "spiritNote": "这头域外天魔虽然满肚子坏水，但用来给主人出阴招、破心魔幻境倒是顺手得很。", "peerNotes": [{"by": "韩立", "text": "“天魔不可尽信，但只要捏住它的命门，魔光的见识比十座藏经阁都管用。”"}], "arc": [{"era": "灵界篇", "volume": "灵界中后期", "title": "夺舍反被拿捏与签下天魔契约", "story": "高阶域外天魔，趁韩立突破境界时潜入识海企图夺舍，却踢到了修炼《大衍决》《炼神术》且身怀辟邪神雷的铁板。在被韩立狠狠炮制后被迫立下主仆契约，此后化身韩立识海里的毒舌智囊，凭借横跨诸界的天魔秘闻屡次助韩立识破真仙与魔祖阴谋。"}], "gear": [{"stage": "天魔幻相与诸界秘闻记忆", "desc": "专攻元神破绽，熟知灵界、魔界乃至真仙界的隐秘禁忌。"}], "feats": ["多次以天魔秘法帮韩立化解心魔劫与元神暗算", "凭借渊博见识为韩立指点灵界秘境与斩仙破局之法"], "weaknesses": ["天生惧怕至刚至阳的辟邪神雷与高阶炼神秘术"], "eras": [{"stage": 400, "label": "契约天魔 · 灵界", "scores": [6, 4, 7, 6, 7, 5], "summary": "神魂诡谲、满腹智计的域外天魔参谋。"}]}, {"id": "tiqi", "name": "啼魂兽", "real": "啼魂（刑兽真灵）", "en": "TIQI BEAST", "group": "companions", "groups": ["companions", "star_sea", "spirit_realm"], "groupLabel": "灵宠 · 刑兽血脉", "realm": "乱星海 → 灵界", "root": "上古刑兽真灵血脉", "sect": "韩立本命灵宠", "cultivation": "大乘期真灵战力", "mbti": "ISFP", "shortStatus": "威震灵界", "debut": "《凡人修仙传》第五卷", "color": "#5cc4a0", "tagline": "从乱星海一只贪吃鬼魂的小毛猴，一路吞噬阴煞进化成令圣界魔祖闻风丧胆的上古刑兽。", "quote": "“吼——！”（一口吞尽漫天阴魂煞气）", "align": 2, "alignDesc": "对韩立极度依恋忠诚、见了鬼魂魔头就两眼放光的超级吃货灵兽，专克世间一切阴邪。", "spiritNote": "别看啼魂平时傻乎乎地抱着主人肩膀打盹，真张开嘴吸魂的时候，连魔光都得躲得远远的。", "peerNotes": [{"by": "韩立", "text": "“当初在乱星海随手买下的奇兽，谁料竟身负上古刑兽真灵血脉。”"}], "arc": [{"era": "乱星海—灵界", "volume": "虚天殿至灵界魔劫", "title": "吞鬼进化与觉醒上古刑兽真身", "story": "韩立在乱星海偶得的奇异灵兽，天生以鬼魅阴魂与魔气为食。虚天殿中便曾助韩立扫平鬼修障碍；飞升灵界后，啼魂在冥河与魔劫战场上大快朵颐，彻底觉醒上古真灵“刑兽”血脉，一声咆哮可撕裂魔祖神魂，成为韩立对抗魔界大军的绝杀奇兵。"}], "gear": [{"stage": "刑兽吸魂神通与破煞金光", "desc": "对鬼道、阴魂、魔气与域外天魔具备绝对血脉压制。"}], "feats": ["虚天殿内殿吞噬阴魂煞气，助韩立顺利夺取虚天鼎", "灵界魔劫中觉醒刑兽真灵血脉，正面重创魔界高阶魔祖"], "weaknesses": ["面对纯粹物理炼体或刚猛剑修时血脉克制优势减弱"], "eras": [{"stage": 200, "label": "吞鬼灵兽 · 乱星海", "scores": [4, 4, 5, 4, 2, 6], "summary": "虚天殿夺宝奇兵，阴魂鬼修克星。"}, {"stage": 400, "label": "上古刑兽 · 灵界", "scores": [6, 6, 7, 6, 3, 7], "summary": "血脉彻底觉醒的大乘级真灵护法。"}]}, {"id": "qingyuanzi", "name": "青元子", "real": "青元子（青元剑宗祖师）", "en": "QINGYUANZI", "group": "spirit_realm", "groups": ["spirit_realm"], "groupLabel": "灵界人族大乘", "realm": "灵界风元大陆", "root": "木属性剑道奇才", "sect": "青元剑宗（创派祖师）", "cultivation": "大乘期", "mbti": "INTJ", "shortStatus": "飞升陨落", "debut": "《凡人修仙传》灵界篇", "color": "#2ebd85", "tagline": "自创《青元剑诀》与《大庚剑阵》的一代剑道大乘——他虽遗憾未能功成飞升，却给韩立留下了一条直通巅峰的剑修通天路。", "quote": "“吾道不孤，后世若有人修成大庚剑阵，便算承了老夫半个衣钵。”", "align": 3, "alignDesc": "孤高傲世、一心问剑的灵界大乘前辈；虽与韩立未曾真正并肩，却以一套剑诀串联起两界奇缘。", "spiritNote": "青元老祖若知道后世有个伪灵根小子把他的剑诀练到了斩杀真仙的地步，定会抚须大笑。", "peerNotes": [{"by": "韩立", "text": "“韩某一路修至大乘，《青元剑诀》居功至伟，前辈之恩没齿难忘。”"}], "arc": [{"era": "灵界上古", "volume": "灵界篇", "title": "创法立宗与遗泽传人", "story": "灵界人族赫赫有名的剑道大乘，创出《青元剑诀》与威震灵界的《大庚剑阵》，早年游历遗落半部功法于下界，机缘巧合被韩立在太南谷购得。韩立飞升灵界后一路寻访青元子遗迹，终于补全完整剑典与剑阵真意，将青元剑道发扬至超越前人的高度。"}], "gear": [{"stage": "完整《青元剑诀》与青元剑阵", "desc": "以木生雷、以阵御剑，堪称灵界人族最具杀伐威能的剑修传承之一。"}], "feats": ["独创《青元剑诀》与《大庚剑阵》，威震灵界人妖两族", "其下界遗泽直接造就了后来灵界第一大乘韩立"], "weaknesses": ["最终止步于飞升天劫与上界门槛，未能亲踏真仙界"], "eras": [{"stage": 400, "label": "剑道大乘 · 灵界", "scores": [7, 7, 6, 6, 6, 5], "summary": "灵界一代剑修传奇，韩立功法体系的源头宗师。"}]}, {"id": "bingfeng", "name": "冰凤", "real": "冰凤仙子", "en": "ICE PHOENIX", "group": "spirit_realm", "groups": ["tiannan", "spirit_realm"], "groupLabel": "妖族化形 · 飞升同行", "realm": "人界大晋 → 灵界", "root": "冰凤真灵稀薄血脉", "sect": "人界妖族 → 灵界天凤族", "cultivation": "炼虚—合体期", "mbti": "INTJ", "shortStatus": "灵界立足", "debut": "《凡人修仙传》第八卷", "color": "#8ad2f5", "tagline": "傲气凌霜的十级化形冰凤：在昆吾山与韩立险些生死相搏，最终却成了同闯空间节点、九死一生的飞升同伴。", "quote": "“韩立，若非为了偷渡灵界，本宫绝不会与你这狡猾人族同行！”", "align": 4, "alignDesc": "清冷高傲、极重血脉尊严的妖族女修；嘴上对韩立满腹戒备，危急关头却守得住盟约底线。", "spiritNote": "冰凤姐姐每次被主人气得咬牙切齿，可真要闯空间风暴时，还是觉得站在主人身边最踏实。", "peerNotes": [{"by": "韩立", "text": "“冰凤道友精通空间神通，当年若非彼此联手，谁也未必能活着走出空间节点。”"}], "arc": [{"era": "化神—灵界", "volume": "人界终章至灵界篇", "title": "不打不相识与共闯空间风暴", "story": "人界罕见的十级化形妖王，身怀冰凤真灵血脉与空间天赋。早年与韩立因昆吾山与妖族秘境多有交锋，彼此忌惮；直至人界寿元压力迫近，二人放下前嫌联手强闯空间节点。在几乎将化神修士撕碎的空间风暴中，二人同舟共济杀出一条血路坠入灵界，此后各自在灵界闯出一片天地。"}], "gear": [{"stage": "寒冰真焰与天赋空间神通", "desc": "冰封万里且对空间裂缝极其敏锐，是偷渡灵界不可或缺的天然向导。"}], "feats": ["以妖族之身修至人界顶峰并与韩立联手强闯空间节点成功飞升", "踏入灵界后激发更深层冰凤血脉，顺利在天凤族站稳脚跟"], "weaknesses": ["性情清冷孤傲，初入灵界时孤立无援，屡遭险境"], "eras": [{"stage": 300, "label": "十级妖王 · 偷渡飞升", "scores": [6, 6, 5, 6, 5, 6], "summary": "人界妖族顶尖强者，韩立飞升灵界的过命同伴。"}, {"stage": 400, "label": "灵界冰凤 · 血脉精进", "scores": [6, 6, 6, 6, 5, 6], "summary": "回归灵界妖族体系，修为突飞猛进。"}]}, {"id": "mojianli", "name": "莫简离", "real": "莫简离（人族大乘）", "en": "MO JIANLI", "group": "spirit_realm", "groups": ["spirit_realm"], "groupLabel": "天渊城大乘", "realm": "灵界风元大陆", "root": "上等灵根", "sect": "人族天渊城（大长老）", "cultivation": "大乘期", "mbti": "ESTJ", "shortStatus": "镇守人族", "debut": "《凡人修仙传》灵界篇", "color": "#6c9ec4", "tagline": "镇守灵界人族气运的定海神针——他慧眼提携尚在弱势的韩立，并肩熬过了灵界最黑暗的魔劫与斩仙之战。", "quote": "“人族能出韩道友这等人物，实乃天佑我族！”", "align": 0, "alignDesc": "胸怀大局、公允厚道的人族大乘老祖；在万族倾轧的灵界里，是少数真正把种族存亡放在私利之上的前辈。", "spiritNote": "在灵界这个吃人不吐骨头的地方，莫前辈算是最照顾主人、也最值得敬重的一位老祖了。", "peerNotes": [{"by": "韩立", "text": "“莫前辈一生为人族奔走，韩某能安稳进阶大乘，多亏前辈数次暗中照拂。”"}], "arc": [{"era": "灵界篇", "volume": "灵界至终章", "title": "提携后辈、死守魔劫与协防斩仙", "story": "灵界人族为数不多的大乘存在，常年坐镇天渊城维系人妖两族脆弱的生存空间。敏锐察觉下界飞升者韩立的惊人潜力后，他多次在暗中给予资源与庇护。魔劫爆发与真仙马良降临两场灭顶之灾中，莫简离倾尽人族底蕴与韩立并肩死战，最终亲眼见证韩立斩仙飞升，继续扛起守护人族的重担。"}], "gear": [{"stage": "天渊城护族大阵与大乘本命灵宝", "desc": "集人族数万年积累而成的防御与镇压重器。"}], "feats": ["独撑人族天渊城数千年，在灵界万族夹缝中保住人族香火", "慧眼识珠大力扶持韩立，助人族诞生灵界第一大乘", "魔劫与斩仙之战中倾力协防，力挽狂澜"], "weaknesses": ["身系全族安危，战力在大乘圈层中偏重守成，正面攻坚不及韩立与宝花"], "eras": [{"stage": 400, "label": "人族大乘 · 天渊城", "scores": [6, 6, 6, 6, 6, 5], "summary": "灵界人族定海神针，胸怀格局令人敬重。"}]}, {"id": "baohua", "name": "宝花始祖", "real": "宝花（魔界三大始祖之一）", "en": "ANCESTOR BAOHUA", "group": "demon_realm", "groups": ["demon_realm", "spirit_realm"], "groupLabel": "圣界始祖", "realm": "魔界圣域 → 灵界", "root": "玄天仙藤化身 / 圣祖之躯", "sect": "魔界圣祖（三大始祖之一）", "cultivation": "大乘巅峰（玄天灵域）", "mbti": "INTJ", "shortStatus": "重掌圣界", "debut": "《凡人修仙传》灵界篇", "color": "#d4729a", "tagline": "跌落神坛仍傲视两界的绝代魔祖：手握残缺玄天灵域，与韩立从互相算计的危险棋手，打成了并肩斩仙的逆天盟友。", "quote": "“韩道友，你我联手，这下界真仙未必斩不得！”", "align": 4, "alignDesc": "城府深如渊海、果断狠辣的绝代女魔祖；哪怕跌落境界也从未丢掉始祖威仪，极懂借势破局。", "spiritNote": "宝花始祖的眼神比刀还利——跟她做交易就像与虎谋皮，也就主人能跟她平起平坐还占到便宜。", "peerNotes": [{"by": "韩立", "text": "“宝花道友心智神通皆属灵魔两界绝顶，与其为敌太累，联手倒是痛快。”"}], "arc": [{"era": "灵界篇", "volume": "魔劫与斩仙终章", "title": "潜伏灵界、清洗政敌与共斩马良", "story": "本是魔界三大始祖之一，因遭螟虫之母与圣界同僚联合暗算、跌落境界流落灵界。她以无双智计与韩立达成合作，借灵界魔劫与韩立之手反杀圣界政敌、重夺圣祖尊位。终局真仙马良血祭灵界时，宝花看清唇亡齿寒之理，不惜损耗玄天灵域本源与韩立、蟹道人联手布阵，亲手见证了逆伐真仙的传奇。"}], "gear": [{"stage": "残缺玄天灵域与圣祖花树法则", "desc": "灵域张开可主宰一方天地法则，纵使境界受损仍令普通大乘望而生畏。"}], "feats": ["魔界三大始祖之一，拥有极为罕见的玄天灵域神通", "跌落低谷后反借灵界魔劫完成绝地翻盘，重掌魔界权柄", "与韩立联手布阵困杀下界真仙马良，居功至伟"], "weaknesses": ["早年遭圣界政敌暗算导致灵域残缺，长期受本源伤势牵制"], "eras": [{"stage": 400, "label": "圣界始祖 · 玄天灵域", "scores": [7, 7, 7, 7, 7, 6], "summary": "两界智谋与法则均臻化境的绝代女魔祖。"}]}, {"id": "xueling", "name": "血光圣祖", "real": "血光圣祖", "en": "BLOODLIGHT SAINT", "group": "demon_realm", "groups": ["demon_realm"], "groupLabel": "圣界魔祖", "realm": "魔界圣域", "root": "魔界顶级圣祖血脉", "sect": "圣界入侵魔军统帅", "cultivation": "大乘期圣祖", "mbti": "ESTJ", "shortStatus": "魔劫陨落", "debut": "《凡人修仙传》灵界篇", "color": "#c84848", "tagline": "统率圣界亿万魔军横扫风元大陆的铁血圣祖，血海滔天不可一世，却在魔劫高潮撞上了韩立的玄天斩灵剑。", "quote": "“灵界人妖两族不过弹丸之地，今日便化作本座血海养料！”", "align": 7, "alignDesc": "暴虐霸道、视人妖两族如血食的圣界枭雄，最终成为韩立问鼎灵界第一大乘的垫脚石。", "spiritNote": "血光老魔动静闹得震天响，可惜遇到主人和蟹道人联手，连血海都没来得及收回去就交代了。", "peerNotes": [{"by": "韩立", "text": "“血光圣祖的血海秘术确有几分门道，可惜太依赖魔气，挡不住玄天斩灵剑。”"}], "arc": [{"era": "灵界魔劫", "volume": "灵界篇", "title": "统军压境与折戟风元大陆", "story": "魔界赫赫有名的顶级圣祖，趁万年魔劫开启率领圣界主力大举入侵灵界风元大陆，所过之处尸山血海、人妖两族防线岌岌可危。然而在决战中，他先遭宝花始祖暗中掣肘，又正面撞上大乘大成的韩立与金色蟹道人，最终血海被斩灵剑与噬金虫撕碎，饮恨陨落于灵界战场。"}], "gear": [{"stage": "滔天血海魔功与圣祖魔宝", "desc": "以亿万生灵精血炼就的毁灭魔域，寻常合体修士触之即化血水。"}], "feats": ["统率圣界主力在魔劫初期连破灵界数道防线，威震两界", "正面硬撼多位灵界大乘联手仍显凶悍魔威"], "weaknesses": ["骄横自大、低估人族新晋大乘韩立的底牌厚度与蟹道人战力"], "eras": [{"stage": 400, "label": "入侵圣祖 · 灵界魔劫", "scores": [7, 6, 6, 6, 5, 5], "summary": "魔劫头号统帅，终在韩立剑下陨落。"}]}, {"id": "maliang", "name": "马良", "real": "真仙马良", "en": "TRUE IMMORTAL MALIANG", "group": "demon_realm", "groups": ["demon_realm", "spirit_realm"], "groupLabel": "下界真仙", "realm": "真仙界 → 跨界降临灵界", "root": "真仙道体 / 仙灵力", "sect": "真仙界强者（跨界血祭者）", "cultivation": "真仙境界（受界域压制）", "mbti": "ENTJ", "shortStatus": "被韩立斩杀", "debut": "《凡人修仙传》全书终章", "color": "#e3b554", "tagline": "高高在上的真仙界强者，视灵界万族如待宰蝼蚁，却在疯狂血祭时踢到了手握掌天瓶与玄天斩灵剑的韩立。", "quote": "“一群下界蝼蚁，也敢妄图逆伐真仙？！”", "align": 8, "alignDesc": "冷酷傲慢、视下界苍生为血祭耗材的真仙界暴君；实力凌驾灵界一切大乘之上，却死于对下界修士的致命轻蔑。", "spiritNote": "真仙又如何？沾了主人最不该惹的底线，照样被我们一层层剥了仙甲、一剑枭首！", "peerNotes": [{"by": "韩立", "text": "“真仙的仙灵力与法则确实可怕——可既然下了界，就得守下界的生死规矩。”"}], "arc": [{"era": "灵界终章", "volume": "全书终局", "title": "跨界血祭与陨落玄天剑下", "story": "来自真仙界的残暴真仙，因故跨界降临灵界并遭位面法则压制。为迅速恢复元气，他毫不顾忌地布下万灵血阵大肆屠戮灵界亿万生灵，连大乘老祖在其仙器面前都节节败退。危急关头，韩立联合宝花、莫简离与蟹道人步步设局耗干其仙灵力，最终祭出玄天斩灵剑与掌天瓶时间之力，将不可一世的真仙马良当场斩杀，成就灵界千古未有之壮举。"}], "gear": [{"stage": "真仙仙器、仙灵力与万灵血阵", "desc": "高出一个位面的法则压制，举手投足便足以令寻常大乘灰飞烟灭。"}], "feats": ["跨界降临灵界，以一己之力压得灵界万族与众多大乘喘不过气", "逼出韩立、宝花、蟹道人倾尽所有底牌的终极绝战"], "weaknesses": ["强行下界遭受灵界天地法则剧烈排斥，仙灵力越战越枯竭", "极度傲慢轻敌，未料到韩立身怀真仙界都垂涎的掌天瓶与玄天斩灵剑"], "eras": [{"stage": 400, "label": "下界真仙 · 终局大敌", "scores": [7, 7, 7, 7, 5, 4], "summary": "全书终极位面压迫感拉满的下界真仙，终被韩立逆伐斩杀。"}]}], "cases": [{"id": "case-moju", "code": "CASE 01", "year": "七玄门 · 炼气期", "cutoff": 100, "title": "墨府夺舍之夜：七玄门密室的生死反杀", "work": "《凡人修仙传》第一卷", "involved": ["hanli", "mojuren", "quhun", "lifeiyu"], "nextCase": "case-xuese", "nextReason": "反杀墨大夫不仅让韩立保住性命，更拿到通往修仙界的升仙令与《长春功》后续线索，同时奠定了他一生绝不轻信任何人的铁血道心。", "summary": "墨居仁苦心栽培韩立修炼《长春功》，表面恩重如山，实则等待韩立肉身与法力成熟后实施残酷夺舍。察觉异样的韩立暗中借掌天瓶催熟灵药提升修为并备下机关暗毒，在密室图穷匕见那一刻以弱胜强，彻底反杀墨大夫并收编傀儡曲魂。", "factions": [{"side": "韩立反杀方", "color": "#34c78e", "members": [["hanli", "提前识破恩师杀机，步步设防并在密室以神念与暗器完成绝地反杀"], ["lifeiyu", "在七玄门给予韩立世俗武学与唯一一份不掺算计的兄弟情义"]]}, {"side": "墨居仁夺舍方", "color": "#8a7a68", "members": [["mojuren", "寿元将尽、阴狠老辣，布局数年欲夺舍韩立却低估少年的隐忍与神识"], ["quhun", "被墨大夫炼成血炼傀儡的张铁，战后归韩立掌控成为早期最强护卫"]]}], "perspectives": [{"person": "hanli", "stance": "这一夜之后，山村里那个老实巴交的少年彻底死了；修仙路上，哪怕是亲师父也得留三手后路。"}, {"person": "mojuren", "stance": "机关算尽一辈子，临死前才惊觉自己亲手养大了一头比自己更冷静、更狠辣的小狼。"}]}, {"id": "case-xuese", "code": "CASE 02", "year": "越国七派 · 筑基前夜", "cutoff": 100, "title": "血色禁地试炼：墨蛟、南宫婉与筑基机缘", "work": "《凡人修仙传》第二卷", "involved": ["hanli", "nangong", "luhuayuan", "wangchan"], "nextCase": "case-xutian", "nextReason": "血色禁地收获的筑基丹主药助韩立强行破境筑基，也因南宫婉的宿命纠葛与随后魔道入侵，迫使他远走乱星海。", "summary": "越国七大门派每隔五年开启血色禁地，令炼气弟子以命相搏采摘筑基丹主药。韩立低调潜行、连斩强敌，在中心石殿偶遇压制修为入内的掩月宗结丹长老南宫婉。二人合力斩杀墨蛟后双双中了妖兽淫囊奇毒，一夜春风结下横跨两界的道侣情缘。", "factions": [{"side": "黄枫谷与试炼奇遇", "color": "#34c78e", "members": [["hanli", "以四伪灵根之躯在血色修罗场满载而归，成为黄枫谷最大黑马"], ["luhuayuan", "禁地外赌局大赢，见韩立机敏沉稳遂收为记名弟子"]]}, {"side": "掩月宗与暗流", "color": "#7aa8d8", "members": [["nangong", "压制境界入禁地取宝，因墨蛟奇毒与韩立结下剪不断的宿命纠葛"]]}], "perspectives": [{"person": "hanli", "stance": "别人进禁地是拿命搏一枚筑基丹，韩立靠掌天瓶把这一趟变成了一辈子用不完的灵药种子库。"}, {"person": "nangong", "stance": "原本只是高高在上的掩月宗结丹长老，却在禁地石殿里撞上了注定纠缠一生的冤家。"}]}, {"id": "case-xutian", "code": "CASE 03", "year": "乱星海 · 结丹初期", "cutoff": 200, "title": "虚天殿夺宝大战：极阴、星宫与虚天鼎易主", "work": "《凡人修仙传》第五卷", "involved": ["hanli", "jiyin", "yuanyao", "lingyuling", "tiqi", "quhun"], "nextCase": "case-kunwu", "nextReason": "独吞虚天鼎彻底奠定了韩立的灵宝底蕴，迫使他远遁外星海闭关结婴，也为后来昆吾山镇压古魔埋下伏笔。", "summary": "乱星海三百年一现的虚天殿开启，正魔两道元婴老怪齐聚争夺补天丹与人界第一古宝虚天鼎。结丹初期的韩立被极阴祖师强行胁迫探路，却在内殿冰火道借噬金虫吞噬乾蓝冰焰、反手收走虚天鼎，在群魔震怒中从容遁逃，一战封神。", "hasXutianMatrix": true, "factions": [{"side": "韩立暗棋与盟友", "color": "#34c78e", "members": [["hanli", "藏拙至最后一刻，凭借噬金虫、啼魂与玄骨暗棋虎口拔牙独吞虚天鼎"], ["tiqi", "关键时刻吞噬阴魂煞气，替韩立扫清内殿鬼道障碍"], ["yuanyao", "与韩立互助取走养魂木，患难见真情"]]}, {"side": "乱星海魔道与星宫群雄", "color": "#8e527a", "members": [["jiyin", "筹划数百年驱使血玉蜘蛛拉鼎，最终竹篮打水一场空"], ["lingyuling", "代表星宫入殿历练，亲眼见证神秘散修韩立从元婴老怪手里抢走重宝"]]}], "perspectives": [{"person": "hanli", "stance": "元婴老怪们打生打死都以为能稳吃我这只结丹小卒，却忘了谁手里的灵虫与底牌最脏。"}, {"person": "jiyin", "stance": "耗尽心血养出的血玉蜘蛛与百年布局，全给韩立做了嫁衣，堪称毕生奇耻大辱。"}]}, {"id": "case-kunwu", "code": "CASE 04", "year": "大晋昆吾山 · 元婴后期", "cutoff": 300, "title": "昆吾山封印之乱：古魔出世、向之礼现身与镇魔塔", "work": "《凡人修仙传》第八卷", "involved": ["hanli", "xiangzhili", "yinyue", "dayan", "ziling"], "nextCase": "case-feisheng", "nextReason": "昆吾山一战让韩立稳居人界第一大修士，同时从向之礼处获知空间节点与飞升灵界的真正路径。", "summary": "大晋昆吾山万古封印松动，镇魔塔内元刹圣祖分魂破封而出，引发人界正魔两道与大晋皇族混战。危局关头，扮猪吃老虎的化神老怪向之礼显露真身，韩立则祭出大庚剑阵、虚天鼎与大衍神君遗策力压古魔，成为人界无可争议的顶尖战力。", "factions": [{"side": "人界镇魔联军", "color": "#34c78e", "members": [["hanli", "大庚剑阵与辟邪神雷大放异彩，正面硬撼圣祖分魂并收获海量上古灵宝"], ["xiangzhili", "隐忍多年的化神老怪终于出手，联手封堵空间裂隙"], ["yinyue", "识海器灵助韩立洞悉古魔秘辛，同时自身妖妃记忆逐渐复苏"]]}, {"side": "魔界分魂与乱局变量", "color": "#a85d78", "members": [["dayan", "在幕后献出毕生傀儡与神识谋划，助韩立多次化险为夷"], ["ziling", "卷入大晋风云与魔道博弈，再次与韩立产生命运交集"]]}], "perspectives": [{"person": "hanli", "stance": "见识过化神老怪与魔界分魂的手段后，韩立彻底明白人界不过是一方浅池，飞升灵界刻不容缓。"}, {"person": "xiangzhili", "stance": "这个年轻的后辈不仅心机老辣、身家丰厚得离谱，更是百年内最有希望同赴灵界的同行者。"}]}, {"id": "case-feisheng", "code": "CASE 05", "year": "人界终章 · 化神圆满", "cutoff": 300, "title": "偷渡空间节点：九死一生的灵界飞升", "work": "《凡人修仙传》人界终章", "involved": ["hanli", "bingfeng", "nangong", "xiangzhili"], "nextCase": "case-mojie", "nextReason": "成功踏入灵界后，韩立从天渊城重新起步，一路冲上大乘巅峰，直面万年一遇的灵界大魔劫。", "summary": "人界灵气枯竭，化神修士若不偷渡灵界便只能坐化归墟。韩立为南宫婉留下全套功法、丹药与防身重宝后，与十级化形妖修冰凤联手强闯薄弱空间节点。二人在狂暴的空间风暴中屡次濒临解体，最终凭虚天鼎与强横肉身硬生生撕开生路，坠入灵界风元大陆。", "factions": [{"side": "空间节点突围小队", "color": "#68b4e0", "members": [["hanli", "以虚天鼎、梵圣真魔功与海量灵丹硬扛空间乱流，完成人界最后一场豪赌"], ["bingfeng", "精通空间神通的化形妖王，与韩立互为倚仗共闯绝境"]]}, {"side": "人界故人与引路前辈", "color": "#7aa8d8", "members": [["nangong", "留守人界苦修等待重逢，成为韩立在灵界始终牵挂的心结"], ["xiangzhili", "先一步探索节点规律，为人界化神修士点亮了飞升前路"]]}], "perspectives": [{"person": "hanli", "stance": "人界已无前路，纵然空间节点十死无生，也要为自己与南宫婉搏出一条真正的长生大道。"}, {"person": "bingfeng", "stance": "原以为只是找个人族强援分摊风险，没想到这位韩道友的底牌厚到连空间风暴都吞不下。"}]}, {"id": "case-mojie", "code": "CASE 06", "year": "灵界大劫 · 大乘期", "cutoff": 400, "title": "灵界大魔劫：宝花借势、蟹道人出世与血光陨落", "work": "《凡人修仙传》灵界篇", "involved": ["hanli", "baohua", "xueling", "xiedaoren", "mojianli", "moguang", "tiqi"], "nextCase": "case-maliang", "nextReason": "魔劫平息令韩立名震灵界万族，却也引来了更恐怖的变数——跨界血祭灵界的真仙界强者马良。", "summary": "圣界倾巢而出发动灵界大魔劫，血光圣祖率魔族大军压境人妖两族。韩立与遭魔界排挤的宝花始祖达成微妙默契，在大战中祭出玄天斩灵剑、进化至大乘境的噬金虫王以及伪仙傀儡蟹道人，正面击溃血光圣祖，彻底奠定“灵界第一大乘”威名。", "factions": [{"side": "灵界人族 × 宝花联手", "color": "#34c78e", "members": [["hanli", "大乘神通尽出，玄天斩灵剑与亿万金虫撕碎魔军中枢"], ["xiedaoren", "金色伪仙傀儡显露惊世雷威，硬撼魔界圣祖毫不落下风"], ["baohua", "借灵界之力清洗圣界政敌，以残缺玄天灵域定鼎大局"], ["mojianli", "坐镇天渊城统帅人族防线，与韩立并肩护族"]]}, {"side": "圣界入侵主力", "color": "#c84848", "members": [["xueling", "血海魔功滔天，统率圣界精锐强攻灵界却终究折戟于韩立剑下"]]}], "perspectives": [{"person": "hanli", "stance": "魔劫既是毁灭危机，也是大乘修士淬炼法则与收割圣界至宝的绝佳战场。"}, {"person": "baohua", "stance": "原想把人族大乘当成借力的棋子，却发现韩立手里的底牌比圣界始祖还要深不可测。"}]}, {"id": "case-maliang", "code": "CASE 07", "year": "灵界终战 · 飞升前夜", "cutoff": 400, "title": "斩仙之战：真仙马良血祭灵界与韩立逆伐上界", "work": "《凡人修仙传》全书终章", "involved": ["hanli", "maliang", "baohua", "xiedaoren", "mojianli", "nangong"], "nextCase": null, "nextReason": "斩杀下界真仙后，灵界重归安宁。韩立陪伴南宫婉走过一段静好岁月，终于独自迎着仙光飞升真仙界，开启新的凡人传奇。", "summary": "来自真仙界的残忍真仙马良跨界降临灵界，视下界万族为刍狗，布下血祭大阵疯狂屠戮生灵。面对高出一个位面的恐怖仙威，韩立联合宝花、莫简离与蟹道人层层消耗马良仙灵力，最终催动玄天斩灵剑与掌天瓶时间之力，以大乘之躯完成了逆伐真仙的千古壮举。", "factions": [{"side": "灵界逆伐斩仙同盟", "color": "#dfb054", "members": [["hanli", "以大乘巅峰之躯直面真仙威压，祭出玄天斩灵剑与掌天瓶完成致命绝杀"], ["xiedaoren", "爆发伪仙傀儡极限战力，死死牵制马良仙器"], ["baohua", "不惜损耗玄天灵域本源联手布阵，为韩立创造必杀一击窗口"], ["mojianli", "倾尽人族底蕴协防，见证人界飞升者斩落真仙"]]}, {"side": "上界降临真仙", "color": "#e3b554", "members": [["maliang", "仗着真仙法则与仙器视灵界万族如蝼蚁，最终因轻敌与界域压制饮恨陨落"]]}], "perspectives": [{"person": "hanli", "stance": "管你是化神老怪、魔界圣祖还是上界真仙——挡了我的大道、动了我在乎的人，照样一剑斩之。"}, {"person": "maliang", "stance": "至死也不敢相信，一个灵界下位面的大乘修士，手里竟握着令真仙界都疯狂的时间至宝。"}]}], "timeline": [{"id": "tl-qixuan", "year": "初入七玄门 · 炼气期", "cutoff": 100, "saga": "mortal_start", "sagaLabel": "初入仙途", "title": "山村少年拜师墨居仁、拾得掌天瓶与密室反杀", "works": "《凡人修仙传》第一卷", "summary": "山村穷苦少年韩立因身具四伪灵根被墨居仁收入神手谷，偶得神秘小绿瓶，并与厉飞雨结为生死之交。看穿墨大夫企图夺舍的阴谋后，韩立在密室绝地反杀，拿到升仙令踏入真正的修仙界。", "people": ["hanli", "mojuren", "lifeiyu", "quhun"], "lore": ["zhangtian-bottle", "spirit-roots"], "caseId": "case-moju"}, {"id": "tl-xuese", "year": "越国黄枫谷 · 筑基前夜", "cutoff": 100, "saga": "mortal_start", "sagaLabel": "初入仙途", "title": "血色禁地试炼：斩墨蛟、遇南宫婉与筑基成功", "works": "《凡人修仙传》第二卷", "summary": "韩立以炼气期入血色禁地采药，与掩月宗结丹长老南宫婉联手击杀二级顶阶墨蛟，因淫囊奇毒结下宿命之缘。归谷后凭海量自炼筑基丹强行破境，拜入结丹修士李化元门下。", "people": ["hanli", "nangong", "luhuayuan"], "lore": ["foundation-pill", "tiannan-sects"], "caseId": "case-xuese"}, {"id": "tl-warp", "year": "魔道入侵越国 · 筑基后期", "cutoff": 200, "saga": "star_sea", "sagaLabel": "乱星海风云", "title": "黄枫谷弃卒保车，韩立借古传送阵远遁乱星海", "works": "《凡人修仙传》第三卷", "summary": "魔道六宗大举入侵越国，王蝉等强敌步步紧逼，黄枫谷高层为自保舍弃大批低阶弟子。韩立早有后手，带着辛如音修复的古传送阵横跨亿万里，独自逃往远离天南的乱星海。", "people": ["hanli", "wangchan", "luhuayuan", "quhun"], "lore": ["ancient-arrays", "tiannan-sects", "starsea-palace"], "caseId": null}, {"id": "tl-xutian", "year": "乱星海百年 · 结丹期", "cutoff": 200, "saga": "star_sea", "sagaLabel": "乱星海风云", "title": "虚天殿惊天夺宝：虎口拔牙独吞虚天鼎", "works": "《凡人修仙传》第五卷", "summary": "韩立在乱星海苦修结丹、炼成青竹蜂云剑并培育噬金虫。三百年一开的虚天殿现世，韩立被极阴祖师胁迫探路，却在内殿冰火道趁正魔元婴混战，借噬金虫与啼魂强夺人界第一古宝虚天鼎并全身而退。", "people": ["hanli", "jiyin", "yuanyao", "lingyuling", "tiqi"], "lore": ["xutian-cauldron", "gold-devouring", "bamboo-swords"], "caseId": "case-xutian"}, {"id": "tl-nascent", "year": "外星海闭关 · 元婴初成", "cutoff": 300, "saga": "ascension", "sagaLabel": "重返天南", "title": "击杀温天仁、收服银月与重返天南凝结元婴", "works": "《凡人修仙传》第六—七卷", "summary": "韩立在外海反杀六道极圣传人温天仁，机缘收服妖妃元神银月，并凭辛如音旧阵重返天南。历时二百余年终在落云宗成功结成元婴，救回被封印修为的南宫婉，成为震慑天南的一方老祖。", "people": ["hanli", "nangong", "wentianren", "yinyue", "dayan"], "lore": ["qingyuan-sword", "dayan-jue"], "caseId": null}, {"id": "tl-kunwu", "year": "天南大劫 · 元婴后期", "cutoff": 300, "saga": "ascension", "sagaLabel": "重返天南", "title": "昆吾山封印之乱与天南第一大修士", "works": "《凡人修仙传》第八卷", "summary": "坠魔谷古魔破封、昆吾山镇魔塔现世，天南正魔与大晋老怪齐聚夺宝。向之礼显露化神真身，韩立凭借大庚剑阵、虚天鼎与大衍神君遗策力挽狂澜，经此一役稳坐人界第一大修士之位。", "people": ["hanli", "xiangzhili", "yinyue", "dayan", "ziling"], "lore": ["xutian-cauldron", "bamboo-swords", "fansheng-body"], "caseId": "case-kunwu"}, {"id": "tl-ascend", "year": "化神圆满 · 偷渡灵界", "cutoff": 300, "saga": "ascension", "sagaLabel": "重返天南", "title": "辞别南宫婉，联手冰凤强闯空间节点飞升灵界", "works": "《凡人修仙传》人界终章", "summary": "进阶化神后人界灵气已难以为继。韩立为南宫婉留足功法丹药与护身重宝，与化形十级妖修冰凤联手闯入危机四伏的空间节点，硬扛空间风暴九死一生，终于踏入浩瀚灵界。", "people": ["hanli", "bingfeng", "nangong", "xiangzhili"], "lore": ["space-node", "spirit-continent", "tribulation"], "caseId": "case-feisheng"}, {"id": "tl-spirit-rise", "year": "灵界千年 · 炼虚至大乘", "cutoff": 400, "saga": "spirit_realm", "sagaLabel": "灵界真仙", "title": "天渊城崛起、重逢银月故人与进阶大乘", "works": "《凡人修仙传》灵界篇", "summary": "韩立在灵界天渊城从青冥卫一路披荆斩棘，补全完整《青元剑诀》、重逢银月（珑梦）与元瑶紫灵，收服域外天魔魔光并唤醒伪仙傀儡蟹道人，最终渡过惊天雷劫成就人族大乘。", "people": ["hanli", "yinyue", "qingyuanzi", "mojianli", "moguang", "xiedaoren"], "lore": ["spirit-continent", "puppet-craft", "xuantian-sword"], "caseId": null}, {"id": "tl-mojie", "year": "灵界大魔劫 · 大乘巅峰", "cutoff": 400, "saga": "spirit_realm", "sagaLabel": "灵界真仙", "title": "圣界大军压境：宝花博弈与斩杀血光圣祖", "works": "《凡人修仙传》灵界篇", "summary": "万年一遇的灵界大魔劫爆发，圣界血光圣祖率魔军横扫风元大陆。韩立与魔界始祖宝花各取所需、借势破局，祭出玄天斩灵剑、亿万噬金虫与蟹道人正面对决圣祖，力保人妖两族不灭。", "people": ["hanli", "baohua", "xueling", "xiedaoren", "mojianli"], "lore": ["spirit-domain", "xuantian-sword", "gold-devouring"], "caseId": "case-mojie"}, {"id": "tl-immortal", "year": "终局飞升 · 真仙界", "cutoff": 400, "saga": "spirit_realm", "sagaLabel": "灵界真仙", "title": "逆伐下界真仙马良，韩立飞升真仙界", "works": "《凡人修仙传》全书终章", "summary": "真仙界强者马良跨界降临，以万灵血阵屠戮灵界亿万生灵。韩立联合莫简离、宝花与蟹道人设局围杀，以玄天斩灵剑与时间法则重宝逆伐真仙。大劫平息后，韩立与南宫婉相守数载，终踏仙光飞升真仙界。", "people": ["hanli", "maliang", "baohua", "xiedaoren", "mojianli", "nangong"], "lore": ["immortal-realm", "xuantian-sword", "zhangtian-bottle"], "caseId": "case-maliang"}], "lore": [{"id": "realms-tier", "cat": "cultivation", "catLabel": "境界与功法", "name": "修仙九大境界体系", "en": "NINE REALMS OF CULTIVATION", "era": "人界 — 灵界 — 真仙界", "tagline": "炼气、筑基、结丹、元婴、化神、炼虚、合体、大乘、真仙——每跨一阶皆是寿元与生命本质的跃迁。", "mechanism": "人界因灵气稀薄，化神已是顶点且寿元将尽便需偷渡灵界；灵界灵气充沛可修至大乘，渡过终极飞升天劫后方可踏入真仙界。每一大阶又分初、中、后三境，越阶杀敌极难，唯靠顶阶功法、灵宝与神识碾压方有胜算。", "history": "韩立以最下等的四属性伪灵根起步，靠掌天瓶催熟灵药、步步稳扎稳打，历时两千余年从山村炼气童子一路登顶灵界第一大乘，最终斩仙飞升。", "people": ["hanli", "xiangzhili", "mojianli", "maliang"], "cases": ["case-feisheng", "case-maliang"], "color": "#34c78e"}, {"id": "qingyuan-sword", "cat": "cultivation", "catLabel": "境界与功法", "name": "青元剑诀与大庚剑阵", "en": "QINGYUAN SWORD ART", "era": "青元子创法 — 韩立大成", "tagline": "韩立横跨人灵两界的立身主修功法，三转重元夯实根基，剑阵一出万剑雷鸣。", "mechanism": "木属性剑修奇功，讲究法力精纯凝练与本命飞剑温养；配合“三转重元功”三次散功重修可将法力纯度推至同阶极致，再辅以七十二口掺入庚精与辟邪神雷的青竹蜂云剑结成大庚剑阵，攻防一体、克尽天下阴邪。", "history": "原为灵界大乘青元子早年遗落人界的半部传承，韩立在太南谷偶得后一路补全至灵界完整剑典，最终在灵界将之推演到超越创派祖师的高度。", "people": ["hanli", "qingyuanzi", "wentianren"], "cases": ["case-xutian", "case-mojie"], "color": "#2ebd85"}, {"id": "dayan-jue", "cat": "cultivation", "catLabel": "境界与功法", "name": "大衍决与炼神术", "en": "DAYAN ART & SPIRIT REFINEMENT", "era": "大衍神君绝学", "tagline": "以分裂神念锻造远超同阶的恐怖神识——韩立操控成套飞剑、亿万灵虫与越阶反杀的真正底座。", "mechanism": "大衍决专修神识强度与分心多用之术，修炼至高深处神念可比高出一大境界的修士，令敌方夺舍、幻术与神念威压尽数失效；灵界篇再叠加禁忌功法《炼神术》，更是把神识推向连真仙都忌惮的境地。", "history": "千竹教创派祖师大衍神君所创，韩立凭此功先是反杀无数试图夺舍或暗算自己的强敌，又在乱星海与灵界轻松同时驾驭七十二口飞剑与亿万噬金虫。", "people": ["dayan", "hanli", "mojuren"], "cases": ["case-moju", "case-kunwu"], "color": "#7aa8d8"}, {"id": "fansheng-body", "cat": "cultivation", "catLabel": "境界与功法", "name": "梵圣真魔功与明清灵眼", "en": "BRAHMA DEMON BODY & SPIRIT EYE", "era": "人灵两界炼体奇功", "tagline": "打破法修肉身脆弱的铁律：三头六臂法相硬撼真灵，明清灵眼看破世间一切虚妄禁制。", "mechanism": "梵圣真魔功以金刚诀为基，凝炼出堪比古魔与真灵的强横体魄，动辄化出金色法相徒手撕裂法宝；明清灵眼则是以特殊灵液温养双目，可直视隐匿妖兽、空间裂缝与高阶阵法破绽。", "history": "韩立深知修仙界变数无穷，坚持法体双修。在灵界诸多禁法绝灵之地与斩杀马良一役中，强横肉身与灵眼多次成为反败为胜的奇兵。", "people": ["hanli", "baohua", "maliang"], "cases": ["case-kunwu", "case-maliang"], "color": "#dfb054"}, {"id": "zhangtian-bottle", "cat": "treasures", "catLabel": "法宝与神通", "name": "掌天瓶与催熟绿液", "en": "HEAVEN-PALM VIAL", "era": "玄天之宝 · 贯通全书", "tagline": "表面不过一只灰扑扑的神秘小绿瓶，实则是足以令真仙界道祖血流成河的时间法则至宝。", "mechanism": "每逢月华星辉汇聚之夜自动凝聚晶莹绿液，一滴便可将寻常灵草催熟百年乃至千年；越往高阶，其蕴含的时间法则之力越发显露，彻底抹平了韩立四伪灵根与天灵根天才之间的资源鸿沟。", "history": "韩立在七玄门后山偶然拾得，一生视若最高机密，从不轻易示人。正是靠这只小绿瓶源源不断催熟千年灵药炼丹，凡人少年才得以一路逆天改命。", "people": ["hanli", "mojuren", "maliang"], "cases": ["case-moju", "case-xuese"], "color": "#34c78e"}, {"id": "bamboo-swords", "cat": "treasures", "catLabel": "法宝与神通", "name": "青竹蜂云剑与辟邪神雷", "en": "BAMBOO CLOUD SWORDS & BIXIE THUNDER", "era": "结丹炼制 — 纵横两界", "tagline": "七十二口金雷竹炼成的本命飞剑，一口剑气斩鬼神，七十二口齐出则金雷漫天、万魔避易。", "mechanism": "以万年万金雷竹为主材、掺入极品庚精炼制而成，天生蕴含至刚至阳的金色辟邪神雷，对古魔、鬼修、域外天魔与一切阴邪神通具有绝对克制效果，更是大庚剑阵的核心载体。", "history": "韩立在乱星海苦心搜集金雷竹炼成成套本命法宝，一路从结丹温养至大乘，陪伴他度过虚天殿、昆吾山、灵界魔劫与斩仙之战。", "people": ["hanli", "wentianren", "xueling", "moguang"], "cases": ["case-kunwu", "case-mojie"], "color": "#dfb054"}, {"id": "xutian-cauldron", "cat": "treasures", "catLabel": "法宝与神通", "name": "虚天鼎与乾蓝冰焰", "en": "XUTIAN CAULDRON & QIANLAN FLAME", "era": "乱星海第一古宝", "tagline": "人界第一通天灵宝：既能镇压古魔、演化乾蓝冰焰，又藏着直通灵界的远古秘辛。", "mechanism": "本是灵界大能遗落人界的通天灵宝，鼎内自成空间且封存极寒乾蓝冰焰，祭出时重若山岳、可收万法；唯独催动极耗法力，在人界唯有元婴后期以上方能略展威能。", "history": "极阴祖师与乱星海正魔老怪苦谋数百年，最终却被结丹初期的韩立在冰火道虎口拔牙收入囊中，自此成为韩立横行两界的压箱底重宝。", "people": ["hanli", "jiyin", "lingyuling", "yuanyao"], "cases": ["case-xutian", "case-kunwu"], "color": "#5ca4c8"}, {"id": "xuantian-sword", "cat": "treasures", "catLabel": "法宝与神通", "name": "玄天斩灵剑与混沌万灵榜", "en": "XUANTIAN SPIRIT-SLAYING BLADE", "era": "灵界混沌至宝", "tagline": "名列混沌万灵榜前列的先天玄天之宝——一剑斩出，连大乘法则与真仙肉身皆可一分为二。", "mechanism": "天地初开孕育的玄天仙藤所结残刃，自带破灭万物法则的毁灭剑意。虽每次催动需消耗海量法力乃至精血，却具备跨大境界斩杀大乘与真仙的无双威能。", "history": "韩立在灵界秘境偶得残剑并苦心温养，在魔劫血战与终局斩杀下界真仙马良一役中，此剑成为一锤定音的终极杀招。", "people": ["hanli", "baohua", "maliang", "xiedaoren"], "cases": ["case-mojie", "case-maliang"], "color": "#e3b554"}, {"id": "tiannan-sects", "cat": "realms", "catLabel": "界域与格局", "name": "天南七派与魔道六宗", "en": "TIANNAN SECTS & DEMON CLANS", "era": "人界天南修仙界", "tagline": "韩立修仙梦起之地：看似仙风道骨，实则弱肉强食、宗门倾轧步步惊心。", "mechanism": "越国黄枫谷、掩月宗等七大门派把持灵脉与血色禁地名额，魔道鬼灵门、合欢宗虎视眈眈。低阶弟子在宗门大战中不过是随时可弃的棋子，令韩立早早看透“唯有自身修为才是真靠山”。", "history": "魔道入侵越国时，黄枫谷令狐老祖果断弃卒保车，迫使韩立借古传送阵远遁乱星海；两百年后韩立元婴大成归来，落云宗一战立威，彻底改写天南格局。", "people": ["hanli", "nangong", "luhuayuan", "wangchan", "xiangzhili"], "cases": ["case-xuese", "case-kunwu"], "color": "#58b2a0"}, {"id": "starsea-palace", "cat": "realms", "catLabel": "界域与格局", "name": "乱星海与天星城星宫", "en": "SCATTERED STAR SEAS", "era": "人界海外修仙界", "tagline": "百万岛屿星罗棋布，外海妖兽横行、内海星宫与逆星盟暗潮汹涌的散修天堂与炼狱。", "mechanism": "天星双圣坐镇星宫、以元磁神山镇压乱星海数千年；外星海高阶妖兽内丹是结丹元婴修士梦寐以求的炼丹奇珍，每隔三百年开启一次的虚天殿更是牵动全海风云。", "history": "韩立在乱星海蛰伏两百余年，结识紫灵、元瑶、凌玉灵，夺得虚天鼎并在外海闭关凝结元婴，完成了从底层散修到一代老祖的华丽蜕变。", "people": ["hanli", "ziling", "yuanyao", "lingyuling", "jiyin", "wentianren"], "cases": ["case-xutian"], "color": "#7aa8d8"}, {"id": "space-node", "cat": "realms", "catLabel": "界域与格局", "name": "人界空间节点与偷渡飞升", "en": "SPATIAL NODES TO SPIRIT REALM", "era": "上古绝灵之后", "tagline": "上古通天通道断绝后，化神修士唯一能逃离寿元枯竭、偷渡灵界的九死一生之路。", "mechanism": "人界各处散落着极不稳定的薄弱空间裂缝，穿越时需硬扛足以绞碎化神肉身的空间风暴，稍有差池便化为虚无；唯有备齐护体灵宝、高阶丹药与强横肉身方有一线生机。", "history": "向之礼苦寻百年才摸清空间节点规律；韩立在昆吾山之后与冰凤联手强闯空间裂缝，险死还生终于踏入广袤无垠的灵界大陆。", "people": ["hanli", "bingfeng", "xiangzhili"], "cases": ["case-feisheng"], "color": "#68b4e0"}, {"id": "spirit-continent", "cat": "realms", "catLabel": "界域与格局", "name": "灵界天渊城与人妖两族", "en": "SPIRIT REALM & TIANYUAN CITY", "era": "灵界风元大陆", "tagline": "万族林立的浩瀚高阶位面：人妖两族偏安一隅、共筑天渊城抵御异族与魔界大劫。", "mechanism": "灵界强者如云，化神不过是起步兵卒，合体方称老祖，大乘则是镇压一族气运的定海神针。天渊城作为人妖两族前哨，以青冥卫制度吸纳飞升修士并镇守边界。", "history": "韩立飞升后从青冥卫起步，一路历经广寒界、血天大陆与魔劫洗礼，最终成为令灵界万族敬畏的第一大乘存在。", "people": ["hanli", "mojianli", "qingyuanzi", "yinyue"], "cases": ["case-feisheng", "case-mojie", "case-maliang"], "color": "#6c8fd4"}, {"id": "foundation-pill", "cat": "alchemy", "catLabel": "丹阵与傀儡", "name": "筑基丹与天火液丹道", "en": "FOUNDATION PILL & ALCHEMY", "era": "韩立丹道根基", "tagline": "伪灵根修仙的真正答案：资质不够，就拿把丹药当糖豆吃的恐怖身家硬砸上去。", "mechanism": "高阶丹药能直接提纯法力、冲破瓶颈，但受限于百年乃至千年主药极度稀缺，寻常修士一生难求一粒。韩立凭掌天瓶实现万年灵药自由，自筑基起便自炼定颜丹、降尘丹、九曲灵参丹一路横推。", "history": "正是血色禁地采得主药炼出海量筑基丹，才让四伪灵根的韩立生生砸开了筑基大门，从此走上“丹药管够”的逆天之路。", "people": ["hanli", "mojuren", "luhuayuan"], "cases": ["case-xuese"], "color": "#4ec4a8"}, {"id": "ancient-arrays", "cat": "alchemy", "catLabel": "丹阵与傀儡", "name": "颠倒五行阵与古传送阵", "en": "REVERSED FIVE-ELEMENTS & WARP ARRAY", "era": "辛如音阵道传承", "tagline": "韩老魔出门在外的保命铁律：打得过先布阵再打，打不过就踩传送阵溜之大吉。", "mechanism": "颠倒五行阵集困敌、幻象、杀阵于一体，极擅长以弱胜强；上古跨洲传送阵则能瞬间横跨亿万里山海，彻底甩开高阶老怪追杀。", "history": "阵法奇才辛如音临终前将全套阵道玉简与修复古传送阵之法托付韩立，不仅救他在魔道入侵时逃往乱星海，更让他在整部仙途中屡屡化险为夷。", "people": ["hanli", "quhun", "jiyin"], "cases": ["case-xutian"], "color": "#58b2a0"}, {"id": "puppet-craft", "cat": "alchemy", "catLabel": "丹阵与傀儡", "name": "千竹教傀儡与蟹道人", "en": "PUPPETRY & DAOIST XIE", "era": "大衍神君 — 仙界傀儡", "tagline": "从七玄门曲魂、大衍神君机关兽，到灵界拥有大乘巅峰战力的真仙界伪仙傀儡蟹道人。", "mechanism": "以高阶妖兽材料、秘银灵石与分魂阵纹炼制战傀，不畏疼痛、绝对服从且可协同作战；顶阶伪仙傀儡甚至能自主参悟法则、爆发媲美大乘后期的恐怖雷霆之力。", "history": "韩立深谙“多打一才是正道”，一路从曲魂用到大衍傀儡，最终在灵界唤醒金色蟹道人，成为横扫魔劫与斩仙之战的最强护道王牌。", "people": ["dayan", "quhun", "xiedaoren", "hanli"], "cases": ["case-mojie", "case-maliang"], "color": "#dfb054"}, {"id": "gold-devouring", "cat": "alchemy", "catLabel": "丹阵与傀儡", "name": "噬金虫与啼魂灵兽", "en": "GOLD-DEVOURING BEETLES & TIQI", "era": "奇虫榜与刑兽血脉", "tagline": "亿万金虫过境、法宝灵盾皆化飞灰；啼魂一声吸魂吼，克尽天下魔头鬼魅。", "mechanism": "噬金虫名列灵虫榜前列，吞噬灵金与高阶法宝不断吞噬进化，成熟体甚至能演化出堪比大乘的噬金虫王；啼魂兽身负刑兽真灵血脉，专克阴魂鬼修与域外天魔。", "history": "韩立在乱星海苦心培育数十万只噬金虫，先在虚天殿吞噬乾蓝冰焰助他夺鼎，又在灵界一路助他斩魔灭仙，成为韩老魔最令人闻风丧胆的招牌军团。", "people": ["hanli", "tiqi", "moguang", "jiyin"], "cases": ["case-xutian", "case-mojie"], "color": "#c9983a"}, {"id": "spirit-roots", "cat": "laws", "catLabel": "法则与劫数", "name": "灵根资质与伪灵根困局", "en": "SPIRIT ROOTS & MORTAL FATE", "era": "修仙界铁律", "tagline": "天灵根万里挑一、结丹无瓶颈；四属性伪灵根修炼龟速，在宗门里连筑基都被视作奢望。", "mechanism": "灵根属性越单一，吸纳天地灵气越纯越快；四五属性杂灵根（伪灵根）不仅修炼缓慢，破境时更面临数倍于常人的排斥反噬，绝大多数凡人终生止步炼气。", "history": "正是因为顶着“四伪灵根”的废柴出身，韩立才养成了绝不轻信他人、绝不硬拼、凡事留三手后路的谨慎道心，最终走出了一条超越无数天灵根奇才的大道。", "people": ["hanli", "luhuayuan", "wangchan", "nangong"], "cases": ["case-moju", "case-xuese"], "color": "#34c78e"}, {"id": "tribulation", "cat": "laws", "catLabel": "法则与劫数", "name": "天劫、心魔与域外天魔", "en": "HEAVENLY TRIBULATION & HEART DEMONS", "era": "破境生死关", "tagline": "修仙本是逆天而行：每逢大境界突破，天雷轰顶、心魔丛生，更有域外天魔趁虚夺舍。", "mechanism": "化神、炼虚、合体、大乘乃至飞升真仙，皆伴随威力倍增的天劫与心魔幻境。域外天魔最善窥探修士执念与恐惧，道心稍有破绽便会走火入魔、身死道消。", "history": "韩立道心坚如磐石，不仅连渡多次惊世天劫，甚至在灵界反客为主将企图夺舍自己的天外魔头“魔光”降服收编，化作贴身智囊。", "people": ["hanli", "moguang", "baohua"], "cases": ["case-feisheng", "case-mojie"], "color": "#9a7de0"}, {"id": "spirit-domain", "cat": "laws", "catLabel": "法则与劫数", "name": "玄天灵域与天地法则", "en": "SPIRIT DOMAIN & LAWS", "era": "大乘与真仙分水岭", "tagline": "踏入大乘之境，法力与神通开始触及空间、时间、五行等天地本源法则，自成一方灵域。", "mechanism": "灵域一旦张开，域内天地规则皆受施术者主宰，压制低阶修士如蝼蚁；而真仙之所以能碾压大乘，核心便在于将法则之力彻底凝炼为仙灵力与法则之丝。", "history": "宝花始祖凭借残缺玄天灵域独步魔界；韩立则在见识宝花灵域与斩杀马良的过程中，逐渐触碰到时间与空间法则门槛，为飞升真仙界铺平道路。", "people": ["baohua", "hanli", "maliang", "qingyuanzi"], "cases": ["case-mojie", "case-maliang"], "color": "#d4729a"}, {"id": "immortal-realm", "cat": "laws", "catLabel": "法则与劫数", "name": "真仙界与飞升通道", "en": "TRUE IMMORTAL REALM", "era": "万界之巅", "tagline": "灵界万族大乘苦修万载的终极彼岸——可即便踏入仙界，也不过是另一场更残酷的凡人之旅。", "mechanism": "大乘巅峰渡过飞升雷劫后，经由接引仙光飞升真仙界，法力转化为仙灵力、寿元近乎无穷；而真仙界强者若强行下界，则会遭界域法则剧烈排斥与压制。", "history": "下界真仙马良企图血祭灵界生灵弥补损耗，却被韩立联合灵界群雄与蟹道人逆伐斩杀；尘埃落定后，韩立妥善安排南宫婉与故人，独自迎着飞升仙光踏入真仙界。", "people": ["hanli", "maliang", "nangong", "mojianli"], "cases": ["case-maliang"], "color": "#e3b554"}], "relations": [{"a": "hanli", "b": "nangong", "cutoff": 100, "shortLabel": "道侣", "tag": "血色墨蛟初遇 · 跨越人灵两界的唯一羁绊", "quote": "“无论相隔多少界域，只要你还在，我便一定会找到你。”", "blurbA": "韩立漫长冷酷的修仙生涯里，唯一让他在理智与权衡之外动了真念的人。从墨蛟洞中的阴差阳错，到落云宗大婚、灵界冰海寻妻，她始终是韩立心底最柔软也最沉重的锚点。", "blurbB": "掩月宗天之骄女，素来清冷高傲，却在一次次生死交错中被这个相貌平平、心智如铁的男人彻底折服。她懂他的谨慎与孤绝，也愿在漫长岁月中静待他归来。", "timeline": [{"when": "血色禁地", "text": "二人合力斩杀墨蛟后意外中了淫囊毒雾，结下最初的因果羁绊。"}, {"when": "落云宗结婴后", "text": "韩立突破元婴归来，在越国旧地与南宫婉正式结为道侣，共度难得的静好岁月。"}, {"when": "小灵天与冰海", "text": "南宫婉因飞升异变坠入小灵天，韩立在灵界功成后亲赴冰海寻回爱妻，终成眷属。"}], "viewA": "世间红颜易老，唯有她能与我并肩看尽漫漫仙途。", "viewB": "他看似冷心冷情，可只要答应了我的事，天涯海角都会做到。"}, {"a": "hanli", "b": "mojuren", "cutoff": 100, "shortLabel": "师徒", "tag": "长春功启蒙 · 夺舍反杀的人生第一课", "quote": "“修仙界没有无缘无故的好，你给我的第一课，我记了一辈子。”", "blurbA": "墨大夫是把韩立领进修仙门槛的引路人，也是亲手粉碎韩立少年天真的刽子手。神手谷那场密室夺舍与反杀，直接锻造了韩立日后「谋定后动、绝不轻信」的处世底色。", "blurbB": "身怀余子童残魂与夺舍秘术的落魄医者，本以为选中了一个老实木讷的山村小子当完美容器，却在最后关头栽在了韩立早已暗藏的戒心与狠辣反击上。", "timeline": [{"when": "七玄门神手谷", "text": "墨居仁收韩立为记名弟子，传授《长春功》并暗中以灵药滋养其肉身。"}, {"when": "神手谷密室", "text": "墨居仁露出獠牙强行夺舍，反被韩立借余子童反噬与机关暗算彻底反杀。"}, {"when": "嘉元城墨府", "text": "韩立遵遗书照拂墨家母女，同时借墨家线索踏入真正的修仙坊市。"}], "viewA": "若无墨大夫，我不会踏上仙途；若信墨大夫，我早已化作神手谷一抔黄土。", "viewB": "这小子表面憨厚，骨子里却比我还冷、比我还狠……是我看走了眼。"}, {"a": "hanli", "b": "lifeiyu", "cutoff": 100, "shortLabel": "挚友", "tag": "七玄门死党 · 尘世里借用千年的名号", "quote": "“在下厉飞雨——这一句，我替你在诸天万界喊了一辈子。”", "blurbA": "韩立在凡俗世界里真正交过心的生死之交。厉飞雨以透支生命换取武道巅峰的决绝，让韩立深刻看清了凡人的短暂与无奈；此后数千年，韩立每逢惹祸总爱借用「厉飞雨」之名，既是挡箭牌，也是无声的纪念。", "blurbB": "七玄门中最讲义气、最敢拼命的热血刀客。哪怕明知韩立藏着自己无法理解的秘密，也从未背叛或窥探，始终把后背毫无保留地交给这个沉默的小弟。", "timeline": [{"when": "七玄门外刃堂", "text": "厉飞雨替韩立解围，二人结为莫逆之交，韩立以药理为他缓解抽髓丸剧痛。"}, {"when": "野狼帮大战", "text": "韩立以修仙手段暗中助七玄门脱险后辞别江湖，与厉飞雨从此仙凡永隔。"}, {"when": "天南至灵界", "text": "「杀人放火厉飞雨，万人敬仰韩天尊」——好友之名随韩立响彻人灵两界。"}], "viewA": "厉师兄是这世上少数从未算计过我的人，借你大名一用，莫怪。", "viewB": "韩立这小子将来必定不是池中之物，我这条命，认你这个兄弟值了。"}, {"a": "hanli", "b": "luhuayuan", "cutoff": 100, "shortLabel": "师徒", "tag": "黄枫谷真传 · 功利却体面的名师之谊", "quote": "“师傅虽爱财，却从未亏待过弟子，这份香火情韩某认。”", "blurbA": "李化元是韩立在黄枫谷时期的结丹期恩师。二人最初虽因血色禁地赌约结缘，带几分宗门利益交换，但李化元在传法、护短上从未含糊，最后死守宗门而亡，赢得韩立由衷的敬重。", "blurbB": "嗜酒爱赌、精明务实的黄枫谷结丹修士，一眼看出韩立伪灵根背后藏着极深的城府与机缘，收作亲传弟子后倾囊相授基础剑阵与炼器常识。", "timeline": [{"when": "血色禁地归来", "text": "韩立带出大量灵草替李化元赢下豪赌，顺理成章拜入其门下成为记名与亲传弟子。"}, {"when": "魔道入侵越国", "text": "李化元力战魔道强敌，最终为护宗门撤离陨落，韩立远遁乱星海躲过浩劫。"}, {"when": "天南重返", "text": "韩立元婴大成归来，暗中照拂李化元后人，了结当年黄枫谷一段师徒因果。"}], "viewA": "李师虽不算圣人，却实打实给过我容身之所与结丹见识，堪称良师。", "viewB": "这弟子灵根虽杂，心思却稳得吓人，将来怕是要远远超过为师。"}, {"a": "hanli", "b": "xiangzhili", "cutoff": 100, "shortLabel": "前辈", "tag": "人界化神引路人 · 空间节点的默契盟友", "quote": "“小子，你在人界混得不错，灵界见。”", "blurbA": "向之礼是韩立在人界最早窥见「化神之境」真容的传奇前辈。从血色禁地装傻充愣的炼气老卒，到昆吾山与空间节点并肩破界，这位游戏人间的老怪物给了韩立最宝贵的飞升情报。", "blurbB": "隐世数百年的化神老祖，早早看穿韩立身怀大机缘却极懂藏拙，欣赏他的务实与狠劲，临走前将人界空间节点的秘密与灵界常识毫无保留地托付于他。", "timeline": [{"when": "黄枫谷坊市", "text": "向之礼化作炼气期老头游戏红尘，与尚在低阶的韩立有过一面之缘。"}, {"when": "昆吾山禁地", "text": "二人再次相遇，联手应对古魔与空间裂缝异变，正式结成化神级默契。"}, {"when": "偷渡灵界前", "text": "向之礼与风老怪先行探路，留下空间节点坐标与警示，为韩立飞升铺平道路。"}], "viewA": "向师兄看着玩世不恭，实则心细如发，是人界最值得信赖的同行者。", "viewB": "韩小子这滑不溜手的性子，去了灵界怕也能混得风生水起。"}, {"a": "hanli", "b": "dayan", "cutoff": 200, "shortLabel": "师友", "tag": "大衍决传承 · 亦师亦友的傀儡宗师", "quote": "“老夫一生痴迷傀儡，能在坐化前传你大衍决，不算白活。”", "blurbA": "大衍神君是韩立神识与傀儡之道的真正奠基人。寄魂傀儡随行百年间，老祖以毕生心血相授，临终更以元神献祭换来元婴后期级别的傀儡护道，这份恩情韩立铭记终生。", "blurbB": "千竹教开派祖师，被困玉盒万年只为等一个能将傀儡术与大衍决发扬光大的传人。韩立虽不是纯正傀儡师，但其沉稳心性与恐怖执行力让老祖死而无憾。", "timeline": [{"when": "天南慕兰草原", "text": "韩立机缘巧合得到寄魂玉盒，与残魂状态的大衍神君定下交易契约。"}, {"when": "坠魔谷与落云宗", "text": "大衍神君指点韩立修炼大衍决后几层，并传授高阶傀儡炼制秘法。"}, {"when": "大限将至", "text": "神君寿元耗尽，燃尽残魂为韩立炼成极品护道傀儡，含笑坐化。"}], "viewA": "大衍前辈虽始于交易，却终以性命托付，韩某必不负神君传承。", "viewB": "你小子精明归精明，待人却讲底线。把毕生绝学交给你，老夫放心。"}, {"a": "hanli", "b": "wangchan", "cutoff": 100, "shortLabel": "宿敌", "tag": "鬼灵门少主 · 燕家堡埋下的血海深仇", "quote": "“韩立！我鬼灵门与你不死不休！”", "blurbA": "韩立在天南前期最阴魂不散的死敌之一。从燕家堡暗算夺宝到魔道入侵一路追杀，王蝉的狂妄与血灵大法一次次把低阶韩立逼入绝境，也一次次成了韩立成长的磨刀石。", "blurbB": "鬼灵门天之骄子，自幼被捧在掌心，却在炼气筑基期屡屡在一个无名小卒手里吃瘪，这份耻辱化作执念，直到韩立元婴大成归来才彻底碾碎他的傲气。", "timeline": [{"when": "燕家堡夺宝", "text": "王蝉率鬼灵门设局围杀正道筑基修士，韩立凭借神识与遁术虎口脱险。"}, {"when": "越国逃亡路", "text": "王蝉动用血灵大法一路追剿，逼得韩立借古传送阵远遁乱星海。"}, {"when": "天南重逢", "text": "韩立元婴大成重回天南，昔日不可一世的少主已连直视韩立的资格都失去。"}], "viewA": "井底之蛙罢了，当年追杀之账，慢慢算也不迟。", "viewB": "明明只是个伪灵根蝼蚁，为什么每次杀不死他，他都变得更强？！"}, {"a": "hanli", "b": "ziling", "cutoff": 200, "shortLabel": "红颜", "tag": "乱星海第一美人 · 跨越魔界的痴心守候", "quote": "“若真有来生，我还是想在乱星海的阁楼里再见你一面。”", "blurbA": "紫灵是韩立除了南宫婉之外，心中最难割舍的红颜知己。她既有乱星海妙音门主的聪慧手腕，又有为爱飞升魔界、不惜化身魔修的决绝，让一向克制的韩立数次动容。", "blurbB": "汪凝本是乱星海倾国倾城的绝世佳人，见惯了修仙界的虚情假意，唯独被韩立那份不卑不亢、重诺守信的孤冷气质吸引，甘愿为他跨越两界苦修。", "timeline": [{"when": "乱星海妙音门", "text": "韩立受雇护航与紫灵结识，二人联手应对极阴与外星海风波。"}, {"when": "天南重逢与分别", "text": "紫灵因呼老魔逼迫与韩立再续前缘，随后为寻长生之道毅然通过魔界通道飞升。"}, {"when": "魔界圣祖殿", "text": "韩立深入魔界解救紫灵，二人约定待大道圆满后再叙前缘。"}], "viewA": "紫灵姑娘情深义重，是我负了她太多光阴。", "viewB": "我不求你只看我一人，只要你心底永远留着乱星海那盏灯。"}, {"a": "hanli", "b": "yuanyao", "cutoff": 200, "shortLabel": "故人", "tag": "青阳门遗孤 · 阴冥之地生死托付", "quote": "“韩兄救我性命、助我复仇，元瑶此生不敢忘。”", "blurbA": "元瑶是韩立在乱星海结识的挚友兼红颜。从魁星岛坊市相识，到鬼雾阴冥之地患难与共、助她施展还魂术复活妍丽，二人之间既有生死之交的信任，也有点到为止的温情。", "blurbB": "性情外柔内刚的奇女子，为救师姐甘冒奇险深入鬼雾与阴冥。在最绝望的黑暗里，是韩立冷静可靠的背影一次次把她从鬼门关拉了回来。", "timeline": [{"when": "乱星海魁星岛", "text": "元瑶与韩立因交易结识，并肩探索海渊秘境。"}, {"when": "鬼雾阴冥之地", "text": "二人误入绝地，韩立护法助其完成还魂术，二人合力闯过暴风山重返人间。"}, {"when": "灵界重逢", "text": "元瑶凭特殊机缘飞升灵界并在青罗沙漠与韩立重逢，再续昔日故人之谊。"}], "viewA": "元瑶姑娘外柔内刚，是个重情重义、值得托付后背的同道。", "viewB": "每次陷入绝境，只要韩兄在身旁，我就觉得一定能活着走出去。"}, {"a": "hanli", "b": "lingyuling", "cutoff": 200, "shortLabel": "故友", "tag": "星宫双圣传人 · 棋逢对手的惺惺相惜", "quote": "“韩兄若是肯留星宫，这乱星海的半壁江山我分你一半。”", "blurbA": "凌玉灵是星宫双圣独女，常以男装行走乱星海。她与韩立之间没有狗血纠葛，只有顶级聪明人之间的互相试探、利益交换与坦荡欣赏，是韩立在乱星海最体面的政治盟友。", "blurbB": "背负星宫兴衰重担的绝世奇女子，一眼看出韩立绝非池中之物。多次抛出橄榄枝虽未能将他绑在星宫战车上，却也借他的手稳住了乱星海的百年格局。", "timeline": [{"when": "天星城初遇", "text": "凌玉灵以男装少主身份结交韩立，识破其不凡潜力。"}, {"when": "虚天殿之变", "text": "星宫与逆星盟博弈白热化，韩立在夹缝中借势取宝，令凌玉灵刮目相看。"}, {"when": "重返乱星海", "text": "韩立化神归来震慑群雄，顺手替凌玉灵扫平六道极圣与万三姑威胁，彻底稳固星宫。"}], "viewA": "凌道友胸怀格局远胜寻常男修，与聪明人打交道最省心。", "viewB": "这世上能让我心服口服的同辈屈指可数，韩立算第一个。"}, {"a": "hanli", "b": "jiyin", "cutoff": 200, "shortLabel": "死敌", "tag": "虚天殿算计 · 反手收割的魔道老祖", "quote": "“该死的韩老魔！我的虚天鼎、我的天都尸，全都便宜了这小贼！”", "blurbA": "极阴老祖是乱星海魔道巨擘，企图把韩立当作拉取虚天鼎的炮灰工具人。结果算计落空，不仅丢了镇殿之宝虚天鼎，连本命天都尸与一身家当都在日后被韩立连本带利清算。", "blurbB": "心狠手辣、多疑阴险的元婴老怪，一生玩弄权术，偏偏低估了身边这个看似恭顺的结丹小辈，最终在虚天殿沦为修仙界最大的笑柄。", "timeline": [{"when": "极阴岛收徒", "text": "极阴看中韩立驱使噬金虫的潜力，威逼利诱将其拉入虚天殿探宝小队。"}, {"when": "虚天殿内殿", "text": "极阴企图过河拆桥，反被韩立联合银月与噬金虫截胡虚天鼎，当场气急败坏。"}, {"when": "阴冥复仇", "text": "极阴余孽与残局在天南、乱星海相继覆灭，彻底成了韩立崛起路上的垫脚石。"}], "viewA": "想拿韩某当棋子，就得做好连棋盘都被掀翻的觉悟。", "viewB": "本座纵横乱星海数百年，竟栽在一个结丹小辈的阴沟里！"}, {"a": "hanli", "b": "wentianren", "cutoff": 200, "shortLabel": "死敌", "tag": "逆星盟少主 · 鬼雾绝境的巅峰死斗", "quote": "“你我同阶一战，今日不是你死，便是我亡！”", "blurbA": "温天仁是韩立在结丹期遇到的最强同阶劲敌。身负六极真魔功与紫罗极火，心计狠辣、战力滔天。二人从乱星海斗到鬼雾阴冥，那一战几乎逼出了结丹韩立的全部底牌。", "blurbB": "六道极圣最得意的嫡传弟子，天资纵横、杀伐果断，本以为结丹期内难逢敌手，却在鬼雾绝境中被韩立以噬金虫、辟邪神雷与心机算计彻底斩杀。", "timeline": [{"when": "外星海截杀", "text": "温天仁垂涎紫灵美色与韩立宝物，数次设伏追杀韩立。"}, {"when": "鬼雾绝境", "text": "二人同被卷入鬼雾，温天仁仗着六极真魔功步步紧逼，反被韩立反杀夺宝。"}, {"when": "遗物延续", "text": "韩立收缴其六极真魔功玉简与法宝，日后在魔界与灵界竟成了重要伏笔。"}], "viewA": "同阶之中，温天仁的实力与狠劲确实罕见，可惜他选错了对手。", "viewB": "怎么可能……我的六极真魔功竟压不住这人的雷法与灵虫！"}, {"a": "hanli", "b": "quhun", "cutoff": 100, "shortLabel": "分身", "tag": "铁奴炼尸 · 最沉默的贴身死士", "quote": "“无声无息，却替我挡下过最致命的杀招。”", "blurbA": "曲魂原是墨居仁炼制的傀儡肉身，后被韩立以大衍决分魂操控，成为伴随他走过筑基、结丹直至血焰古魔入侵的忠实身外化身。它替韩立出面行事、背锅挡灾，功不可没。", "blurbB": "没有自主意志却承载着韩立一缕分魂的躯壳，从炼气期的铁奴一路进阶至元婴级炼尸，最后在坠魔谷与血焰古魔的博弈中完成了自己的宿命。", "timeline": [{"when": "神手谷反杀后", "text": "韩立接管张铁所化的炼尸曲魂，将其作为最初的贴身护卫。"}, {"when": "天南与乱星海", "text": "韩立修成大衍决分神术，让曲魂化身独立战力，屡次出奇制胜。"}, {"when": "坠魔谷之变", "text": "曲魂肉身被血焰古魔夺舍异化，最终在韩立与众修联手下彻底了结这段因果。"}], "viewA": "张铁当年在七玄门与我有过一面之缘，借你遗躯护道，终究欠你一份因果。", "viewB": "（无声伫立，唯主令是从。）"}, {"a": "hanli", "b": "yinyue", "cutoff": 200, "shortLabel": "器灵", "tag": "七星剑灵 · 相伴千年的心腹智囊", "quote": "“主人，您又把别人算计得骨头都不剩了呢。”", "blurbA": "银月本是灵界天奎狼王之女雪玲的器灵分魂，误落人界成为韩立的器灵与最贴心的智囊。从虚天殿到坠魔谷，她帮韩立补齐了人界缺失的古老秘闻，也用灵动狡黠点亮了韩立孤寂的修行岁月。", "blurbB": "最初因主仆契约受制于人，却在朝夕相处中彻底倾心于韩立的冷静、重情与深不可测。即便日后回归灵界恢复妖妃真身，心底最念的仍是那个叫她「银月」的男人。", "timeline": [{"when": "乱星海魔器现世", "text": "银月自古宝中苏醒，认韩立为主，助其在虚天殿与外星海屡屡化险为夷。"}, {"when": "昆吾山别离", "text": "空间裂缝开启，银月被迫随古魔通道回归灵界，与韩立暂别数百年。"}, {"when": "灵界天渊城与妖族", "text": "韩立飞升后历尽波折寻回雪玲，剥离残魂与心魔，令银月真正重获自由与陪伴。"}], "viewA": "有银月在侧，许多凶险绝地倒也不显得那么冷清了。", "viewB": "无论我是器灵银月还是玲珑妖妃，只要主人开口，我都站在你这边。"}, {"a": "hanli", "b": "xiedaoren", "cutoff": 400, "shortLabel": "主仆", "tag": "仙界金蟹傀儡 · 纵横魔界的镇场王牌", "quote": "“只要给够雷源与仙灵石，大乘期我也照劈不误。”", "blurbA": "蟹道人是韩立在灵界后期捡到的最大外挂——拥有仙界傀儡之躯与雷道法则的超级战力。虽然平时极度贪财、动不动要吃雷属性灵物，但关键时刻一拳轰退大乘、硬撼马良，堪称韩立最硬的底牌。", "blurbB": "失去大半记忆的仙界傀儡强者，被韩立以辟邪神雷与海量灵材唤醒并契约。嘴上嫌弃主人抠门，实则极其认可韩立的雷法天赋与决断力。", "timeline": [{"when": "灵界秘境初醒", "text": "韩立以青竹蜂云剑的辟邪神雷激活残破金蟹傀儡，定下契约。"}, {"when": "魔界圣祭大战", "text": "蟹道人化身金甲巨汉大发神威，助韩立在魔界群雄环伺下全身而退。"}, {"when": "马良降临灵界", "text": "蟹道人与韩立并肩死战真仙马良，打碎其灵界血祭阴谋，奠定灵界救世之功。"}], "viewA": "蟹兄胃口是大了点，可真到拼命的时候，他是真能顶上去。", "viewB": "韩小子，这单打完记得加雷晶，不然下次本座可不出力。"}, {"a": "hanli", "b": "moguang", "cutoff": 300, "shortLabel": "主仆", "tag": "天外魔头 · 签下灵魂契约的毒舌军师", "quote": "“本座堂堂天外魔君，怎么就成了你小子的打工仔？”", "blurbA": "魔光原是心怀鬼胎的天外魔头，企图寄生夺舍韩立，反被韩立的强大神识与梵圣真魔功彻底镇压，被迫签下灵魂契约。自此成了韩立在灵界、魔界的活字典与阴谋探测器。", "blurbB": "见多识广、嘴毒心黑的域外天魔，深谙各界隐秘与心魔弱点。跟着韩立一路从炼虚打到大乘，嘴上天天盼着契约到期，心里早被韩立的恐怖成长速度震得服服帖帖。", "timeline": [{"when": "灵界天渊城外", "text": "魔光企图趁韩立渡劫夺舍，反被镇压收服，签下百年主仆契约。"}, {"when": "魔界与冥河之地", "text": "魔光多次识破魔族陷阱与域外秘术，替韩立省去无数弯路。"}, {"when": "飞升仙界前", "text": "韩立信守承诺解除契约束缚，魔光反倒感叹此生跟对了人。"}], "viewA": "魔光虽满肚子坏水，但只要拴住链子，确实是极好用的探路石。", "viewB": "别惹这姓韩的，他比我们天外魔头还阴险一百倍。"}, {"a": "hanli", "b": "tiqi", "cutoff": 200, "shortLabel": "主仆", "tag": "啼魂兽进化 · 一口吞尽鬼道克星", "quote": "“主人，那团黑乎乎的东西闻起来好香，能吃吗？”", "blurbA": "啼魂是韩立自乱星海妙音门所得的奇兽，专克天下一切阴魂鬼物与魔气。跟随韩立一路进食高阶鬼王、古魔残魂，最终在灵界彻底进化出刑兽法相，成为令鬼道修士闻风丧胆的终极克星。", "blurbB": "天性纯粹贪吃的上古奇兽，对韩立有着近乎本能的绝对忠诚。只要主人一声令下，哪怕对面是冥河老祖或大乘魔尊的元神，也敢张口直接吞下。", "timeline": [{"when": "乱星海初得", "text": "韩立在乱星海收养幼年啼魂兽，多次靠它破除阴魂与瘴气死局。"}, {"when": "坠魔谷与昆吾山", "text": "啼魂大口吞噬古魔魔气，战力暴涨，成为韩立对抗魔道的王牌灵宠。"}, {"when": "灵界冥河觉醒", "text": "啼魂觉醒刑兽血脉与本命神通，在魔界大战与对抗马良时立下奇功。"}], "viewA": "啼魂陪我从乱星海走到灵界，早已不是寻常灵兽，而是家人与臂助。", "viewB": "跟着主人，永远有吃不完的大补鬼气！"}, {"a": "hanli", "b": "qingyuanzi", "cutoff": 300, "shortLabel": "盟友", "tag": "青元剑诀源头 · 跨界重逢的剑道前辈", "quote": "“没想到在人界留下的残篇，竟真有人练到了这一步。”", "blurbA": "青元子是韩立本命功法《青元剑诀》的创派祖师。韩立凭一部残缺剑诀从人界杀上灵界，终于见到这位早已功参造化的剑道巨擘，补全了大庚剑阵与后续功法，完成了横跨两界的剑道闭环。", "blurbB": "曾经纵横人灵两界的绝代剑修，性格洒脱护短。见到韩立不仅把青元剑诀练出青竹蜂云剑与辟邪神雷，更在飞升灵界后屡创奇迹，欣喜之余倾囊相授后续秘传。", "timeline": [{"when": "人界越国", "text": "韩立偶得青元剑诀残篇，自此确立本命飞剑与剑阵之路。"}, {"when": "灵界人族圣岛", "text": "青元子察觉韩立身上熟悉的剑意，主动现身相认并指点大庚剑阵。"}, {"when": "两界大战期间", "text": "二人作为人族顶梁柱并肩御敌，青元剑诀一脉在灵界彻底大放异彩。"}], "viewA": "若无青元前辈所创剑诀，韩某的青竹蜂云剑绝难有今日之威。", "viewB": "青出于蓝而胜于蓝，韩小友把老夫的剑道走出了全新的天地。"}, {"a": "hanli", "b": "bingfeng", "cutoff": 200, "shortLabel": "盟友", "tag": "空间节点同行 · 互相提防又背靠背的妖修", "quote": "“韩立，飞升灵界之后，你我各凭本事！”", "blurbA": "冰凤是人界妖族化神巅峰强者，性格孤傲冷艳。二人因偷渡空间节点的共同目标被迫结盟，一路上互相试探戒备，却在空间风暴的生死关头联手破界，结下了一段微妙的同舟之谊。", "blurbB": "手握天凤真血的绝世妖修，原本极度轻视人族修士，却在空间节点被韩立的沉着、实力与底牌彻底折服。飞升灵界后虽因遭遇各奔东西，却始终念着这份破界交情。", "timeline": [{"when": "人界北冥", "text": "冰凤与韩立达成协议，共同加固并强闯通往灵界的空间节点。"}, {"when": "空间风暴险境", "text": "节点坍塌引发虚空风暴，二人拼死互保，最终双双坠入灵界风元大陆。"}, {"when": "灵界重逢", "text": "韩立助冰凤摆脱真灵世家算计，昔日冰冷盟友化作真正可托付的故交。"}], "viewA": "冰凤仙子虽性子冷傲，却极守信用，是个不错的同行者。", "viewB": "人族之中，唯有韩立让我觉得既危险又安心。"}, {"a": "hanli", "b": "mojianli", "cutoff": 300, "shortLabel": "前辈", "tag": "人族大乘支柱 · 托付族群未来的孤勇老祖", "quote": "“人族在灵界夹缝求生万年，今后，就交给你们这些年轻人了。”", "blurbA": "莫简离是人族在风元大陆的定海神针、大乘期老祖。他一生为人族遮风挡雨，看中韩立的冷静与潜力，在韩立冲击合体、大乘之路上多次给予庇护与资源倾斜，是韩立极为敬重的人族长辈。", "blurbB": "背负整个人族存亡重担的苦行大乘，深知自己寿元无多，急需一位能扛起人妖两族大旗的接班人。韩立的横空出世，让他终于看到了人族在灵界站稳脚跟的希望。", "timeline": [{"when": "天渊城与圣岛", "text": "莫简离察觉韩立非同凡响，在人族高层中力排众议给予重用与庇护。"}, {"when": "魔劫降临灵界", "text": "莫简离率人妖两族死守防线，与进阶大乘的韩立联手稳住人族根基。"}, {"when": "马良之战后", "text": "见韩立斩杀真仙化身、名震灵界，莫简离终于放下心头万年重担。"}], "viewA": "莫老祖一生为人族奔走，格局与担当皆令韩某汗颜。", "viewB": "有韩小友坐镇人族，老夫即便明日坐化，也可瞑目了。"}, {"a": "hanli", "b": "baohua", "cutoff": 400, "shortLabel": "盟友", "tag": "魔界第一圣祖 · 利益与棋局上的绝世红颜", "quote": "“韩道友，与你做交易，永远是最划算也最危险的事。”", "blurbA": "宝花是魔界曾经的三大始祖之一，风华绝代、智计无双。韩立在她落难重伤之际选择押注合作，助她重登圣祖巅峰；而宝花也投桃报李，在魔界圣祭、对抗六极与马良时成了韩立最强的外援。", "blurbB": "执掌玄天灵域的绝代魔祖，见惯了魔界尔虞我诈，唯独欣赏韩立这种「谈好条件就说到做到、绝不感情用事」的顶级交易者。二人联手，几乎改写了灵魔两界的权力版图。", "timeline": [{"when": "魔金山脉初遇", "text": "重伤的宝花化名与韩立交易，韩立凭掌天瓶与丹药助其稳住元气。"}, {"when": "魔界圣祭大战", "text": "韩立助宝花反杀政敌、重掌圣祖权柄，二人结成攻守同盟。"}, {"when": "灵界马良之劫", "text": "宝花亲率玄天灵域跨界驰援，与韩立并肩硬撼真仙马良，结下生死之交。"}], "viewA": "宝花始祖心智如海、进退有度，是魔界唯一能放心合作的盟友。", "viewB": "这人族修士身上藏着连我都看不透的秘密，幸好，他是我的盟友而非敌人。"}, {"a": "hanli", "b": "xueling", "cutoff": 400, "shortLabel": "盟友", "tag": "魔界始祖之一 · 从互相试探到联手破局", "quote": "“人族出了你这么个怪物，魔界这次魔劫怕是赢不了了。”", "blurbA": "血光与螟虫之母、六极等魔尊不同，血灵（血光圣祖一脉/魔界顶级圣祖）与韩立在魔界博弈中既有立场冲突，又因共同面对真仙马良与螟虫之母的灭世威胁而达成微妙合作。", "blurbB": "魔界凶名赫赫的顶级存在，最初视人族大乘为盘中餐，却在见识韩立的雷法、玄天斩灵剑与蟹道人后彻底收起轻视，最终选择务实站队、共同活命。", "timeline": [{"when": "魔界圣祖博弈", "text": "韩立深入魔界搅动风云，与魔界诸圣祖展开高强度试探与交锋。"}, {"when": "螟虫之母复苏", "text": "面对无差别吞噬万灵的绝世凶物，人魔顶尖强者被迫联手封堵。"}, {"when": "马良血祭危机", "text": "察觉真仙视灵魔两界生灵为蝼蚁后，彻底放下成见与韩立协同破局。"}], "viewA": "在灭界大劫面前，没有永远的敌人，只有共同活下去的筹码。", "viewB": "韩立此人，能做盟友就绝不要当敌人。"}, {"a": "hanli", "b": "maliang", "cutoff": 400, "shortLabel": "死敌", "tag": "下界真仙化身 · 凡人逆伐仙界的第一战", "quote": "“下界蝼蚁，也敢直视真仙法相？！”", "blurbA": "马良是韩立在灵界篇面临的终极天堑——来自真仙界的真正仙人化身。他视灵界众生为血祭草芥，屠灭无数大族。韩立赌上全部底牌，联合蟹道人、宝花与众大乘以凡伐仙，打出了人灵两界最辉煌的一役。", "blurbB": "奉命下界搜寻重宝的真仙界狂徒，手持真仙法宝与仙灵力，自以为降维打击万无一失，却万万没想到会在下界撞上身怀掌天瓶与玄天斩灵剑的韩立，最终惨死灵界。", "timeline": [{"when": "血祭雷鸣大陆", "text": "马良降临灵界大开杀戒，以数亿生灵血祭炼制秘宝，震动诸族。"}, {"when": "血天大陆决战", "text": "韩立携蟹道人、玄天斩灵剑与宝花联手设伏，与马良展开惊天动地的逆伐之战。"}, {"when": "真仙陨落", "text": "马良元神与法相被彻底斩灭，韩立一战封神，成为灵界公认的第一强者。"}], "viewA": "仙人又如何？既敢视众生为刍狗，那便留在这灵界陪葬吧。", "viewB": "不可能！区区下界大乘，怎么可能拥有伤到真仙本源的剑意与瓶子？！"}, {"a": "mojuren", "b": "quhun", "cutoff": 100, "shortLabel": "主仆", "tag": "炼尸秘术 · 吞噬少年的残酷造物", "quote": "“世上再无张铁，只有听命于我的铁奴曲魂。”", "blurbA": "墨居仁为防夺舍生变，用残酷的象甲功与秘药将憨厚少年张铁活生生炼成没有痛觉、只知服从的炼尸「曲魂」，成为他留在神手谷最阴森的一笔罪孽。", "blurbB": "原本与韩立一同拜入七玄门的质朴少年，因无灵根被墨居仁当作炼尸材料，灵魂泯灭、躯壳永存，成了韩立见识修仙界残酷的第一个活生生例子。", "timeline": [{"when": "七玄门收徒", "text": "张铁与韩立同入神手谷，因没有灵根被安排修炼极其痛苦的象甲功。"}, {"when": "神手谷炼尸", "text": "墨居仁将大成后的张铁秘密炼制成傀儡铁奴，赐名曲魂。"}, {"when": "易主韩立", "text": "墨居仁伏诛后，曲魂落入韩立之手，随韩立踏入真正的修仙界。"}], "viewA": "没有灵根的废物，能化作护道铁奴，已是老夫给他的造化。", "viewB": "（双目空洞，早已忘却自己曾叫张铁。）"}, {"a": "ziling", "b": "yuanyao", "cutoff": 200, "shortLabel": "同道", "tag": "乱星海双姝 · 乱世中彼此守望的奇女子", "quote": "“在这弱肉强食的乱星海，女儿家唯有自己变强，才配谈情义。”", "blurbA": "紫灵与元瑶同为乱星海惊才绝艳的女子，也都与韩立结下极深羁绊。一个执掌妙音门长袖善舞，一个孤身闯阴冥救回师姐，二人性格迥异却同样外柔内刚、心志如铁。", "blurbB": "在尔虞我诈的乱星海修仙界，二人因韩立与商盟渊源有过交集，各自在绝境中杀出一条通天大道，最终双双突破人界桎梏，飞升更高位面。", "timeline": [{"when": "乱星海风波", "text": "妙音门与魁星岛皆卷入星宫与逆星盟暗流，二人各自凭智谋周旋求存。"}, {"when": "各自远行", "text": "紫灵入魔界修无上魔功，元瑶得奇遇飞升灵界，殊途同归皆成大器。"}], "viewA": "元瑶妹妹看着温婉，骨子里的韧劲连我都佩服。", "viewB": "紫灵姐姐敢为心中所念孤身入魔界，这份决绝世间少有。"}, {"a": "baohua", "b": "xueling", "cutoff": 400, "shortLabel": "盟友", "tag": "魔界圣祖格局 · 权衡千年的同界巨擘", "quote": "“魔界没有永远的盟约，只有永恒的平衡。”", "blurbA": "同为魔界金字塔尖的顶尖圣祖，宝花以智谋与玄天灵域著称，与其他圣祖之间既有万年来的权柄争夺与暗算，又在魔界大劫与真仙下界时展现出了顶级霸主的默契。", "blurbB": "深知宝花即便重伤跌落境界也绝不可轻视。当宝花携韩立卷土重来、重定魔界秩序时，选择了最审时度势的合作姿态。", "timeline": [{"when": "圣祖权柄之争", "text": "宝花遭六极与螟虫一脉围攻重伤遁走，魔界格局陷入长达数万年的动荡。"}, {"when": "圣祭归来", "text": "宝花借韩立之力王者归来，重塑魔界顶尖势力平衡。"}], "viewA": "魔界诸圣之中，唯有看得清大势的人才能活到最后。", "viewB": "宝花一旦恢复全盛，魔界能接住她玄天灵域的人屈指可数。"}, {"a": "baohua", "b": "maliang", "cutoff": 400, "shortLabel": "死敌", "tag": "玄天灵域硬撼真仙 · 跨界驰援的巅峰对决", "quote": "“真仙又如何？想拿灵魔两界当祭品，先问过我的玄天灵域！”", "blurbA": "面对降维打击的真仙化身马良，宝花没有选择明哲保身，而是毅然亮出最强底牌玄天灵域，配合韩立与蟹道人展开正面压制，彻底展现了一代魔界始祖的风骨与魄力。", "blurbB": "马良本以为下界生灵在他面前不堪一击，却被宝花的玄天圣树与空间领域死死牵制，给了韩立祭出玄天斩灵剑一击必杀的致命破绽。", "timeline": [{"when": "马良血祭灵界", "text": "察觉马良野心波及灵魔两界，宝花应韩立之邀亲赴灵界参战。"}, {"when": "血天大陆围杀", "text": "宝花全力催动玄天灵域锁死虚空，助韩立与蟹道人完成逆伐真仙壮举。"}], "viewA": "今日不联手斩了这疯子，明日遭殃的便是整个魔界。", "viewB": "下界魔修竟能炼出这等玄天灵域……大意了！"}, {"a": "xiedaoren", "b": "maliang", "cutoff": 400, "shortLabel": "死敌", "tag": "仙界雷傀对真仙 · 同源法则的暴力碰撞", "quote": "“真仙法相？刚好试试我这具仙傀的拳头硬不硬！”", "blurbA": "同为来自真仙界层面的存在，蟹道人拥有不惧仙灵力压制的强悍傀儡真身与纯粹雷道法则，成为血天大陆决战中唯一能与马良硬碰硬正面抗衡的钢铁防线。", "blurbB": "马良最惊怒的变数——原本笃定下界绝无真仙级战力，却偏偏撞上了韩立手里这具刀枪不入、雷威滔天的仙界遗傀，直接打乱了全部屠杀节奏。", "timeline": [{"when": "血天大陆初交锋", "text": "马良一掌拍落，被骤然现身的蟹道人以仙界雷拳硬生生接下。"}, {"when": "雷法压制", "text": "蟹道人全程贴身死缠马良法相，彻底封死其脱身退路直至陨落。"}], "viewA": "同是仙界下来的，你这副高高在上的嘴脸看着真欠揍。", "viewB": "这下界怎么会有仙界雷道金傀？！你是哪位大罗留下的暗棋？！"}]};
+const ICONS = {"hanli": "\u003ccircle r=\"32\" fill=\"#17382b\" opacity=\".4\"/>\u003cpath d=\"M-7-24 L7-24 L5-12 C17-6 18 16 11 26 L-11 26 C-18 16 -17-6 -5-12 Z\" fill=\"#34c78e\" fill-opacity=\".28\" stroke=\"#34c78e\" stroke-width=\"2.4\"/>\u003cline x1=\"0\" y1=\"-28\" x2=\"0\" y2=\"28\" stroke=\"#dfb054\" stroke-width=\"1.6\" stroke-dasharray=\"4 3\"/>\u003ccircle cy=\"8\" r=\"5.5\" fill=\"#34c78e\"/>", "nangong": "\u003ccircle r=\"28\" fill=\"none\" stroke=\"#7aa8d8\" stroke-width=\"2.2\"/>\u003cpath d=\"M10-20 A22 22 0 1 0 10 20 A16 16 0 1 1 10-20 Z\" fill=\"#7aa8d8\" opacity=\".82\"/>\u003ccircle cx=\"-6\" cy=\"0\" r=\"5\" fill=\"#e87a6a\"/>", "mojuren": "\u003cpath d=\"M-18 16 C-22 2 -14-14 0-22 C14-14 22 2 18 16 Z\" fill=\"none\" stroke=\"#8a7a68\" stroke-width=\"2.4\"/>\u003cline x1=\"-22\" y1=\"16\" x2=\"22\" y2=\"16\" stroke=\"#c89e5a\" stroke-width=\"2.4\"/>\u003cline x1=\"0\" y1=\"-26\" x2=\"0\" y2=\"8\" stroke=\"#c89e5a\" stroke-width=\"2\"/>", "lifeiyu": "\u003cpath d=\"M-20 22 L16-24 L22-16 L-10 26 Z\" fill=\"#c85a4a\" opacity=\".9\"/>\u003cline x1=\"-18\" y1=\"-14\" x2=\"16\" y2=\"18\" stroke=\"#dfb054\" stroke-width=\"2\"/>", "luhuayuan": "\u003ccircle r=\"26\" fill=\"none\" stroke=\"#58b2a0\" stroke-width=\"2.2\"/>\u003cpath d=\"M-18 8 Q0-24 18 8 Q0 24 -18 8 Z\" fill=\"#58b2a0\" opacity=\".32\" stroke=\"#dfb054\" stroke-width=\"1.8\"/>\u003ccircle r=\"4.5\" fill=\"#dfb054\"/>", "xiangzhili": "\u003ccircle r=\"28\" fill=\"none\" stroke=\"#9ab0c4\" stroke-width=\"2\" stroke-dasharray=\"8 4\"/>\u003crect x=\"-13\" y=\"-13\" width=\"26\" height=\"26\" transform=\"rotate(45)\" fill=\"none\" stroke=\"#dfb054\" stroke-width=\"2.2\"/>\u003ccircle r=\"5\" fill=\"#9ab0c4\"/>", "dayan": "\u003ccircle r=\"29\" fill=\"none\" stroke=\"#7b96c4\" stroke-width=\"2\"/>\u003cpolygon points=\"0,-24 21,12 -21,12\" fill=\"none\" stroke=\"#dfb054\" stroke-width=\"2\"/>\u003cpolygon points=\"0,24 21,-12 -21,-12\" fill=\"none\" stroke=\"#7b96c4\" stroke-width=\"1.6\"/>\u003ccircle r=\"4.5\" fill=\"#dfb054\"/>", "wangchan": "\u003cpath d=\"M-22-12 L0-28 L22-12 L14 24 L-14 24 Z\" fill=\"#3a1c2a\" stroke=\"#b35978\" stroke-width=\"2.4\"/>\u003ccircle cx=\"-8\" cy=\"-2\" r=\"3.5\" fill=\"#e87a98\"/>\u003ccircle cx=\"8\" cy=\"-2\" r=\"3.5\" fill=\"#e87a98\"/>", "ziling": "\u003ccircle r=\"27\" fill=\"none\" stroke=\"#b07cd4\" stroke-width=\"2.2\"/>\u003cpath d=\"M-12 20 Q0-22 12 20\" fill=\"none\" stroke=\"#e0b8f5\" stroke-width=\"2.2\"/>\u003ccircle cy=\"-4\" r=\"6\" fill=\"#b07cd4\" opacity=\".75\"/>", "yuanyao": "\u003cpath d=\"M0-28 L18 16 L0 26 L-18 16 Z\" fill=\"none\" stroke=\"#6aa69c\" stroke-width=\"2.3\"/>\u003ccircle cy=\"2\" r=\"7\" fill=\"#4ec4a8\" opacity=\".8\"/>\u003cline x1=\"0\" y1=\"-28\" x2=\"0\" y2=\"26\" stroke=\"#dfb054\" stroke-width=\"1.5\"/>", "lingyuling": "\u003cpolygon points=\"0,-28 7,-7 28,0 7,7 0,28 -7,7 -28,0 -7,-7\" fill=\"#dfb054\" fill-opacity=\".28\" stroke=\"#dfb054\" stroke-width=\"2.2\"/>\u003ccircle r=\"5\" fill=\"#f7e1a0\"/>", "jiyin": "\u003ccircle r=\"27\" fill=\"#211626\" stroke=\"#8e527a\" stroke-width=\"2.6\"/>\u003cpath d=\"M-18-8 Q0 16 18-8\" fill=\"none\" stroke=\"#c86b9e\" stroke-width=\"2.4\"/>\u003ccircle cx=\"-9\" cy=\"-8\" r=\"3\" fill=\"#e088b8\"/>\u003ccircle cx=\"9\" cy=\"-8\" r=\"3\" fill=\"#e088b8\"/>", "wentianren": "\u003cpolygon points=\"0,-28 24,-10 16,24 -16,24 -24,-10\" fill=\"none\" stroke=\"#a85d78\" stroke-width=\"2.4\"/>\u003cpath d=\"M-14 4 L0-16 L14 4 L0 18 Z\" fill=\"#a85d78\" opacity=\".75\"/>", "quhun": "\u003crect x=\"-18\" y=\"-22\" width=\"36\" height=\"44\" rx=\"14\" fill=\"#1b2421\" stroke=\"#6f8a80\" stroke-width=\"2.4\"/>\u003cline x1=\"-10\" y1=\"-4\" x2=\"-3\" y2=\"-4\" stroke=\"#dfb054\" stroke-width=\"2.4\"/>\u003cline x1=\"3\" y1=\"-4\" x2=\"10\" y2=\"-4\" stroke=\"#dfb054\" stroke-width=\"2.4\"/>\u003cline x1=\"-8\" y1=\"10\" x2=\"8\" y2=\"10\" stroke=\"#6f8a80\" stroke-width=\"2\"/>", "yinyue": "\u003ccircle r=\"28\" fill=\"none\" stroke=\"#a6c8e8\" stroke-width=\"2.2\"/>\u003cpath d=\"M-16-14 L-6 0 L-16 14 M16-14 L6 0 L16 14\" fill=\"none\" stroke=\"#d8ecff\" stroke-width=\"2.2\"/>\u003ccircle r=\"6\" fill=\"#7aa8d8\"/>", "xiedaoren": "\u003cpolygon points=\"0,-28 24,-14 24,14 0,28 -24,14 -24,-14\" fill=\"#2c2414\" stroke=\"#dfb054\" stroke-width=\"2.5\"/>\u003cpath d=\"M-16 0 L16 0 M0-16 L0 16\" stroke=\"#dfb054\" stroke-width=\"2.4\"/>\u003ccircle r=\"6\" fill=\"#f7d674\"/>", "moguang": "\u003ccircle r=\"27\" fill=\"#181322\" stroke=\"#7d64b8\" stroke-width=\"2.4\" stroke-dasharray=\"6 3\"/>\u003cpath d=\"M-16-12 L0 20 L16-12 L0-2 Z\" fill=\"#9a7de0\" opacity=\".82\"/>", "tiqi": "\u003ccircle r=\"27\" fill=\"none\" stroke=\"#5cc4a0\" stroke-width=\"2.2\"/>\u003cpath d=\"M-18 12 Q0-24 18 12\" fill=\"none\" stroke=\"#dfb054\" stroke-width=\"2.4\"/>\u003ccircle cy=\"6\" r=\"8\" fill=\"#34c78e\" opacity=\".7\"/>", "qingyuanzi": "\u003cline x1=\"0\" y1=\"-30\" x2=\"0\" y2=\"30\" stroke=\"#34c78e\" stroke-width=\"3.2\"/>\u003cpath d=\"M-18-8 L0-26 L18-8\" fill=\"none\" stroke=\"#dfb054\" stroke-width=\"2.2\"/>\u003cline x1=\"-14\" y1=\"14\" x2=\"14\" y2=\"14\" stroke=\"#34c78e\" stroke-width=\"2.4\"/>", "bingfeng": "\u003cpath d=\"M0-28 L24 6 L0 28 L-24 6 Z\" fill=\"#68b4e0\" fill-opacity=\".24\" stroke=\"#8ad2f5\" stroke-width=\"2.2\"/>\u003cline x1=\"-22\" y1=\"6\" x2=\"22\" y2=\"6\" stroke=\"#8ad2f5\" stroke-width=\"1.6\"/>\u003ccircle cy=\"-2\" r=\"5\" fill=\"#d8f2ff\"/>", "mojianli": "\u003ccircle r=\"28\" fill=\"none\" stroke=\"#6c9ec4\" stroke-width=\"2.3\"/>\u003cpath d=\"M-20 0 Q0-20 20 0 Q0 20 -20 0 Z\" fill=\"none\" stroke=\"#dfb054\" stroke-width=\"2\"/>\u003ccircle r=\"5\" fill=\"#dfb054\"/>", "baohua": "\u003ccircle r=\"28\" fill=\"none\" stroke=\"#d4729a\" stroke-width=\"2\"/>\u003ccircle cy=\"-12\" r=\"9\" fill=\"#d4729a\" fill-opacity=\".4\" stroke=\"#f0a8c8\" stroke-width=\"1.6\"/>\u003ccircle cx=\"11\" cy=\"6\" r=\"9\" fill=\"#d4729a\" fill-opacity=\".4\" stroke=\"#f0a8c8\" stroke-width=\"1.6\"/>\u003ccircle cx=\"-11\" cy=\"6\" r=\"9\" fill=\"#d4729a\" fill-opacity=\".4\" stroke=\"#f0a8c8\" stroke-width=\"1.6\"/>\u003ccircle r=\"4\" fill=\"#dfb054\"/>", "xueling": "\u003ccircle r=\"27\" fill=\"#2d1216\" stroke=\"#c84848\" stroke-width=\"2.6\"/>\u003cpath d=\"M-18-16 L18 16 M18-16 L-18 16\" stroke=\"#e86858\" stroke-width=\"2.6\"/>\u003ccircle r=\"6\" fill=\"#ff8e7a\"/>", "maliang": "\u003ccircle r=\"29\" fill=\"none\" stroke=\"#dfb054\" stroke-width=\"2.4\"/>\u003cpolygon points=\"0,-24 14,0 0,24 -14,0\" fill=\"#dfb054\" fill-opacity=\".35\" stroke=\"#fff0c2\" stroke-width=\"2\"/>\u003ccircle r=\"4.5\" fill=\"#fff0c2\"/>"};
+const state = {
+  section: 'people', // 'people' | 'timeline' | 'cases' | 'lore' | 'compare'
+  id: 'hanli',
+  group: 'all',
+  query: '',
+  cutoff: 400, // 100 天南初入 | 200 乱星海 | 300 化神飞升 | 400 灵界真仙终局
+  charTab: 'profile', // 'profile' | 'relations'
+  eraIdx: {},
+  peerId: 'nangong',
+  caseId: 'case-xutian',
+  xtStage: 'before',
+  tlSaga: 'all', // 'all' | 'mortal_start' | 'star_sea' | 'ascension' | 'spirit_realm'
+  loreCat: 'all',
+  cmpLeft: 'hanli-3',
+  cmpRight: 'maliang-0',
+  filterOpen: false,
+  _scrollRoster: false
+};
+
+const by = id => DB.people.find(p => p.id === id);
+const pic = (id, cls='pic') => `<svg class="${cls}" viewBox="-48 -48 96 96" aria-hidden="true">${ICONS[id]||''}</svg>`;
+const getEra = p => {
+  const avail = p.eras.filter(e => e.stage <= state.cutoff);
+  const list = avail.length ? avail : [p.eras[0]];
+  const idx = Math.min(state.eraIdx[p.id] ?? list.length - 1, list.length - 1);
+  return { list, idx, cur: list[idx] };
+};
+
+function heroArt(p){
+  return `<svg class="hero-art" viewBox="-100 -100 200 200" aria-hidden="true">
+    <circle r="92" fill="none" stroke="var(--tone)" opacity=".28" stroke-dasharray="3 5"/>
+    <circle r="76" fill="none" stroke="var(--gold)" opacity=".38" stroke-width="1.2" stroke-dasharray="42 16"/>
+    <circle r="60" fill="var(--tone)" opacity=".14"/>
+    <g transform="scale(1.24)">${ICONS[p.id]||''}</g>
+  </svg>`;
+}
+
+function radarCard(p, era){
+  const xy = (i, r) => [140 + Math.sin(i*Math.PI/3)*r, 124 - Math.cos(i*Math.PI/3)*r];
+  const ring = r => DB.dims.map((_,i) => xy(i, r).join(',')).join(' ');
+  const avg = (era.scores.reduce((a,b)=>a+b,0)/6).toFixed(1);
+  return `<div class="card pad">
+    <div class="row"><h2>六维修为评估</h2><div><span class="score-big">${avg}</span> <span class="sub">/ 7</span></div></div>
+    <div class="sub">${era.label}</div>
+    <svg class="radar" viewBox="0 0 280 250" role="img" aria-label="${p.name}六维修为">
+      ${[1,2,3,4,5,6,7].map(r=>`<polygon points="${ring(r*11.5)}" fill="none" stroke="#263832"/>`).join('')}
+      ${DB.dims.map((_,i)=>`<line x1="140" y1="124" x2="${xy(i,80.5)[0]}" y2="${xy(i,80.5)[1]}" stroke="#263832"/>`).join('')}
+      <polygon points="${era.scores.map((v,i)=>xy(i,v*11.5).join(',')).join(' ')}" fill="var(--tone)" fill-opacity=".26" stroke="var(--tone)" stroke-width="2"/>
+      ${DB.dims.map((d,i)=>{
+        const [tx,ty] = xy(i, 106), [px,py] = xy(i, era.scores[i]*11.5);
+        return `<circle cx="${px}" cy="${py}" r="3.5" fill="var(--tone)"/>
+          <text x="${tx}" y="${ty}" text-anchor="middle" fill="#dbe6e0" font-size="12.5">${d}<tspan x="${tx}" dy="15" fill="var(--tone)" font-weight="700">${era.scores[i]}</tspan></text>`;
+      }).join('')}
+    </svg>
+    <p class="sub" style="margin:6px 0 0">${era.summary}</p>
+  </div>`;
+}
+
+function alignAndSpirit(p, era){
+  const al = era.align ?? p.align;
+  return `<div class="card pad">
+    <div class="row"><h2>行事心性</h2><span class="badge">${DB.alignments[al]}</span></div>
+    <div class="align-grid">${DB.alignments.map((n,i)=>`<span class="${i===al?'hit':''}">${n}</span>`).join('')}</div>
+    <p class="sub" style="margin:0">${p.alignDesc}</p>
+  </div>
+  <div class="card pad spirit-note">
+    <div class="row"><h3>银月器灵私语</h3><span class="badge">灵器密记</span></div>
+    <p>${p.spiritNote}</p>
+  </div>`;
+}
+
+function profileView(p, eraObj){
+  const era = eraObj.cur;
+  const relCases = DB.cases.filter(c => c.cutoff <= state.cutoff && c.involved.includes(p.id));
+  const relLore = DB.lore.filter(l => l.people.includes(p.id));
+  const relMine = DB.relations.filter(r => r.cutoff <= state.cutoff && (r.a === p.id || r.b === p.id));
+  const otherOf = r => r.a === p.id ? r.b : r.a;
+  const blurbOf = r => (r.a === p.id ? r.blurbA : r.blurbB) || r.quote;
+  const topRels = relMine.slice(0, 4);
+
+  return `<div class="stack">
+    ${topRels.length ? `<div class="card pad">
+      <div class="row">
+        <h2>牵动${p.name}仙途的关键因果</h2>
+        <button class="btn-accent" data-act="charTab" data-val="relations">全部因果星图 →</button>
+      </div>
+      <div class="rel-preview-grid">
+        ${topRels.map(r => {
+          const oid = otherOf(r), op = by(oid);
+          return `<button class="rel-mini" data-act="openRelPeer" data-val="${oid}" style="--peer-tone:${op.color}">
+            <div class="rel-mini-head">
+              ${pic(oid)}
+              <div style="min-width:0"><b>${op.name}</b><span>${r.tag}</span></div>
+              ${r.shortLabel ? `<span class="rel-mini-tag">${r.shortLabel}</span>` : ''}
+            </div>
+            <div class="rel-mini-quote">${blurbOf(r)}</div>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>` : ''}
+
+    <div class="mobile-only stack">${radarCard(p, era)}</div>
+
+    <div class="card pad">
+      <div class="row"><h2>完整仙途弧光</h2></div>
+      <div class="timeline">
+        ${p.arc.map(a => `<div class="tl-item">
+          <div class="tl-head"><strong>${a.title}</strong><span class="tl-year">${a.era} · ${a.volume}</span></div>
+          <div class="tl-story">${a.story}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card pad">
+      <h2>功法、本命法宝与神通演进</h2>
+      <div class="gear-list">
+        ${p.gear.map(g => `<div class="gear-item"><b>${g.stage}</b><div class="sub" style="color:#d8e3dd">${g.desc}</div></div>`).join('')}
+      </div>
+      <div class="two-col">
+        <div class="box"><h3>名动修仙界瞬间</h3><ul>${p.feats.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+        <div class="box"><h3>掣肘与破绽</h3><ul>${p.weaknesses.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      </div>
+    </div>
+
+    <div class="card pad">
+      <div class="row"><h2>道友与大敌眼中的${p.name}</h2></div>
+      <div class="peer-list">
+        ${p.peerNotes.map(n => `<div class="peer-card"><strong>${n.by} 评价：</strong>${n.text}</div>`).join('')}
+      </div>
+    </div>
+
+    ${(relCases.length || relLore.length) ? `<div class="card pad">
+      <div class="row"><h2>跨玉简关联</h2></div>
+      ${relCases.length ? `<div style="margin-top:10px"><div class="sub" style="margin-bottom:6px">涉案大事件</div>
+        <div class="links-row" style="margin:0">${relCases.map(c => `<button class="chip" data-act="openCase" data-val="${c.id}">${c.code} · ${c.title} →</button>`).join('')}</div></div>` : ''}
+      ${relLore.length ? `<div style="margin-top:12px"><div class="sub" style="margin-bottom:6px">关联修仙法典</div>
+        <div class="links-row" style="margin:0">${relLore.map(l => `<button class="chip" data-act="openLore" data-val="${l.id}">${l.catLabel} · ${l.name} →</button>`).join('')}</div></div>` : ''}
+    </div>` : ''}
+
+    <div class="mobile-only stack">${alignAndSpirit(p, era)}</div>
+  </div>`;
+}
+
+function relationsView(p){
+  const allVis = DB.relations.filter(r => r.cutoff <= state.cutoff);
+  const mine = allVis.filter(r => r.a === p.id || r.b === p.id);
+  const otherOf = r => r.a === p.id ? r.b : r.a;
+  let cur = mine.find(r => otherOf(r) === state.peerId) || mine[0];
+  if (cur) state.peerId = otherOf(cur);
+
+  const directIds = mine.map(otherOf);
+  let squadFallback = [];
+  if (directIds.length < 3) {
+    squadFallback = DB.people
+      .filter(x => x.id !== p.id && !directIds.includes(x.id) && x.groups.some(g => p.groups.includes(g)))
+      .slice(0, 6 - directIds.length)
+      .map(x => x.id);
+  }
+  const neighborIds = Array.from(new Set([p.id, ...directIds, ...squadFallback]));
+  const netPeople = neighborIds.map(by).filter(Boolean);
+  const netEdges = [
+    ...allVis.filter(r => neighborIds.includes(r.a) && neighborIds.includes(r.b)).map(r => ({ a: r.a, b: r.b, kind: 'direct', label: r.shortLabel || '' })),
+    ...squadFallback.map(oid => ({ a: p.id, b: oid, kind: 'squad', label: '' }))
+  ];
+
+  const pts = netPeople.map(q => {
+    if (q.id === p.id) return [260, 210];
+    const others = netPeople.filter(x => x.id !== p.id);
+    const k = others.findIndex(x => x.id === q.id);
+    const ang = (k / Math.max(others.length, 1)) * Math.PI * 2 - Math.PI / 2;
+    return [260 + Math.cos(ang) * 172, 210 + Math.sin(ang) * 144];
+  });
+  const idxMap = Object.fromEntries(netPeople.map((x,i)=>[x.id, i]));
+
+  return `<div class="stack">
+    <div class="card pad">
+      <div class="row">
+        <h2>${p.name}的因果演变轴</h2>
+        <button class="chip" data-act="charTab" data-val="profile">← 返回${p.name}档案</button>
+      </div>
+      ${mine.length ? `
+        <div class="links-row">
+          ${mine.map(r => {
+            const oid = otherOf(r), op = by(oid);
+            return `<button class="link-pill ${oid===state.peerId?'on':''}" data-act="peer" data-val="${oid}">${pic(oid)}<span>${op.name}</span></button>`;
+          }).join('')}
+        </div>
+        ${(() => {
+          const op = by(otherOf(cur));
+          const myView = cur.a === p.id ? cur.viewA : cur.viewB;
+          const theirView = cur.a === p.id ? cur.viewB : cur.viewA;
+          const myBlurb = (cur.a === p.id ? cur.blurbA : cur.blurbB) || '';
+          return `<div class="box">
+            <div class="row">
+              <div><h3>${p.name} × ${op.name}</h3><div class="sub">${cur.tag}</div></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="chip" data-act="swapPeer" data-val="${op.id}">⇄ 切换至${op.name}视角</button>
+                <button class="chip" data-act="jumpPerson" data-val="${op.id}">进入玉简 →</button>
+              </div>
+            </div>
+            ${myBlurb ? `<p style="margin:10px 0 0;font-size:14px;color:#f1f6f3;line-height:1.65">${myBlurb}</p>` : ''}
+            ${cur.quote ? `<div class="quote-bar">${cur.quote}</div>` : ''}
+            <div class="timeline">
+              ${cur.timeline.map(t => `<div class="tl-item"><div class="tl-head"><strong>${t.when}</strong></div><div style="font-size:13.5px;color:#d8e3dd">${t.text}</div></div>`).join('')}
+            </div>
+            <div class="two-col">
+              <div class="box" style="background:var(--panel)"><h3>${p.name}的视角</h3><p class="sub" style="margin:6px 0 0;color:#d8e3dd">${myView}</p></div>
+              <div class="box" style="background:var(--panel)"><h3>${op.name}的视角</h3><p class="sub" style="margin:6px 0 0;color:#d8e3dd">${theirView}</p></div>
+            </div>
+          </div>`;
+        })()}
+      ` : `<p class="sub" style="margin:10px 0 0">当前剧情截断节点前暂无 1v1 因果记录，下方星图已自动呈现同界域人物。</p>`}
+    </div>
+
+    <div class="card pad">
+      <div class="row">
+        <h2>${p.name} · 因果星图</h2>
+        <span class="sub">青玉实线：深度因果 · 虚线：同界域</span>
+      </div>
+      <svg class="star-svg" viewBox="0 0 520 420">
+        ${netEdges.map(r => {
+          const [x1,y1] = pts[idxMap[r.a]], [x2,y2] = pts[idxMap[r.b]];
+          const isDir = r.kind === 'direct';
+          const hi = isDir && (r.a === p.id || r.b === p.id);
+          return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${hi?'var(--jade)':'#354d45'}" stroke-width="${hi?2.1:1.2}" ${isDir?'':'stroke-dasharray="5 4"'} opacity="${hi?.88:.55}"/>`;
+        }).join('')}
+        ${netEdges.filter(r => r.kind === 'direct' && r.label && (r.a === p.id || r.b === p.id)).map(r => {
+          const oid = r.a === p.id ? r.b : r.a;
+          const [cx, cy] = pts[idxMap[p.id]];
+          const [ox, oy] = pts[idxMap[oid]];
+          const mx = cx + (ox - cx) * 0.56;
+          const my = cy + (oy - cy) * 0.56;
+          const w = Math.max(48, r.label.length * 13 + 16);
+          return `<g transform="translate(${mx.toFixed(1)},${my.toFixed(1)})" data-act="peer" data-val="${oid}" style="cursor:pointer">
+            <rect x="${(-w/2).toFixed(1)}" y="-10.5" width="${w.toFixed(1)}" height="21" rx="10.5" fill="#0d1512" stroke="var(--jade)" stroke-opacity=".8" stroke-width="1.1"/>
+            <text y="0.5" text-anchor="middle" dominant-baseline="central" fill="#d9faec" font-size="11.5">${r.label}</text>
+          </g>`;
+        }).join('')}
+        ${netPeople.map((q,i) => {
+          const [x,y] = pts[i], on = q.id === p.id;
+          return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})" data-act="jumpPerson" data-val="${q.id}" style="cursor:pointer">
+            <circle r="${on?24:20}" fill="${q.color}" stroke="${on?'#f5faf7':'#101715'}" stroke-width="${on?2.8:2}"/>
+            <g transform="scale(${on?.36:.30})">${ICONS[q.id]||''}</g>
+            <text y="${on?39:35}" text-anchor="middle" fill="${on?'#f5faf7':'#d8e3dd'}" font-size="${on?14:12.5}" font-weight="${on?700:500}">${q.name}</text>
+          </g>`;
+        }).join('')}
+      </svg>
+    </div>
+  </div>`;
+}
+
+function peopleSection(){
+  const q = state.query.trim().toLowerCase();
+  const filtered = DB.people.filter(p => {
+    if (!q && state.group !== 'all' && !p.groups.includes(state.group)) return false;
+    if (!q) return true;
+    const hay = [p.name, p.real, p.en, p.groupLabel, p.realm, p.root, p.sect, p.cultivation, p.mbti, p.shortStatus, p.tagline, p.quote, ...p.arc.map(a=>a.title+a.volume), ...p.gear.map(g=>g.stage)].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+
+  let p = by(state.id) || DB.people[0];
+  if (filtered.length && !filtered.some(x => x.id === p.id)) {
+    p = filtered[0];
+    state.id = p.id;
+  }
+  const eraObj = getEra(p);
+  const era = eraObj.cur;
+  document.documentElement.style.setProperty('--tone', p.color);
+
+  const countInGroup = gid => gid === 'all' ? DB.people.length : DB.people.filter(x => x.groups.includes(gid)).length;
+
+  return `<div class="layout-3">
+    <aside class="sidebar">
+      <div class="filter-box">
+        <div style="min-width:0">
+          <div class="filter-sec-label">
+            <span>界域与势力谱系</span>
+            <button class="filter-toggle" data-act="toggleFilter" aria-expanded="${state.filterOpen?'true':'false'}">${(DB.groupMeta.find(g=>g.id===state.group)||DB.groupMeta[0]).label} ${state.filterOpen?'▴':'▾'}</button>
+          </div>
+          <div class="group-list ${state.filterOpen?'open':''}" style="margin-top:6px">
+            ${DB.groupMeta.map(g => {
+              const cnt = countInGroup(g.id);
+              if (cnt === 0 && g.id !== 'all') return '';
+              return `<button class="group-btn ${state.group===g.id?'on':''}" data-act="group" data-val="${g.id}" title="${g.desc}">
+                <span>${g.label}</span>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="roster" id="rosterList">
+        ${filtered.length ? filtered.map(x => `<button class="unit ${x.id===p.id?'on':''}" data-act="selectPerson" data-val="${x.id}" style="--tone:${x.color}">
+          ${pic(x.id)}
+          <div><b>${x.name}</b><small>${x.groupLabel}</small></div>
+        </button>`).join('') : '<div class="sub pad">没有匹配的修士</div>'}
+      </div>
+    </aside>
+
+    <main>
+      <section class="card hero">
+        ${heroArt(p)}
+        <div class="hero-content">
+          <div class="eyebrow">JADE SLIP ${String(DB.people.indexOf(p)+1).padStart(2,'0')} / ${p.en} · ${p.groupLabel}</div>
+          <h1>${p.name}</h1>
+          <div class="sub">${p.real} · 初现 ${p.debut}</div>
+          <p class="tagline">${p.tagline}</p>
+          <div class="quote-bar">${p.quote}</div>
+          <div class="row" style="justify-content:flex-start;gap:8px">
+            <select id="eraSelect" aria-label="切换境界时期">
+              ${eraObj.list.map((e,i)=>`<option value="${i}" ${i===eraObj.idx?'selected':''}>${e.label}</option>`).join('')}
+            </select>
+            <button class="chip" data-act="quickCompare" data-val="${p.id}">跨境界对比 ⇄</button>
+          </div>
+        </div>
+        <div class="dossier-grid">
+          <div class="dossier-item"><span class="dossier-k">所属界域</span><span class="dossier-v" title="${p.realm}">${p.realm}</span></div>
+          <div class="dossier-item"><span class="dossier-k">灵根 / 血脉</span><span class="dossier-v" title="${p.root}">${p.root}</span></div>
+          <div class="dossier-item"><span class="dossier-k">宗门 / 势力</span><span class="dossier-v" title="${p.sect}">${p.sect}</span></div>
+          <div class="dossier-item"><span class="dossier-k">巅峰境界</span><span class="dossier-v" title="${p.cultivation}">${p.cultivation}</span></div>
+          <div class="dossier-item"><span class="dossier-k">MBTI</span><span class="dossier-v" title="${p.mbti}">${p.mbti}</span></div>
+          <div class="dossier-item"><span class="dossier-k">终局状态</span><span class="dossier-v" title="${p.shortStatus}">${p.shortStatus}</span></div>
+        </div>
+      </section>
+
+      <div class="subnav">
+        <button class="${state.charTab==='profile'?'active':''}" data-act="charTab" data-val="profile">完整玉简</button>
+        <button class="${state.charTab==='relations'?'active':''}" data-act="charTab" data-val="relations">因果关系星图</button>
+      </div>
+
+      ${state.charTab==='profile' ? profileView(p, eraObj) : relationsView(p)}
+    </main>
+
+    <aside class="rail">
+      ${radarCard(p, era)}
+      ${alignAndSpirit(p, era)}
+    </aside>
+  </div>`;
+}
+
+function timelineSection(){
+  document.documentElement.style.setProperty('--tone', '#34c78e');
+  const q = state.query.trim().toLowerCase();
+  const items = DB.timeline.filter(t => {
+    if (t.cutoff > state.cutoff) return false;
+    if (!q && state.tlSaga !== 'all' && t.saga !== state.tlSaga) return false;
+    if (!q) return true;
+    return [t.year, t.title, t.works, t.summary, t.sagaLabel, ...t.people.map(pid => by(pid)?.name || '')].join(' ').toLowerCase().includes(q);
+  });
+
+  return `<div class="layout-1">
+    <div class="row" style="margin-bottom:14px">
+      <div>
+        <h1 style="font-size:24px;margin:0">凡人修仙编年总览（七玄门 — 真仙界）</h1>
+        <div class="sub" style="margin-top:2px">从山村四伪灵根少年到斩仙飞升，一条主轴贯通人界天南、乱星海与灵界万年风云</div>
+      </div>
+      <div class="lore-cats">
+        <button class="${state.tlSaga==='all'?'on':''}" data-act="tlSaga" data-val="all">全仙途</button>
+        <button class="${state.tlSaga==='mortal_start'?'on':''}" data-act="tlSaga" data-val="mortal_start">初入仙途</button>
+        <button class="${state.tlSaga==='star_sea'?'on':''}" data-act="tlSaga" data-val="star_sea">乱星海风云</button>
+        <button class="${state.tlSaga==='ascension'?'on':''}" data-act="tlSaga" data-val="ascension">重返天南</button>
+        <button class="${state.tlSaga==='spirit_realm'?'on':''}" data-act="tlSaga" data-val="spirit_realm">灵界真仙</button>
+      </div>
+    </div>
+
+    <div class="master-tl">
+      ${items.length ? items.map(t => `<article class="mtl-card" style="--tone:${t.saga==='mortal_start'?'#34c78e':t.saga==='star_sea'?'#7aa8d8':t.saga==='ascension'?'#58b2a0':'#dfb054'}">
+        <div class="row">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span class="mtl-year">${t.year}</span>
+            <span class="badge">${t.sagaLabel}</span>
+            <span class="sub">${t.works}</span>
+          </div>
+          ${t.caseId ? `<button class="btn-solid" data-act="openCase" data-val="${t.caseId}">调阅完整案卷 →</button>` : ''}
+        </div>
+        <h2 style="font-size:19px;margin:8px 0 6px">${t.title}</h2>
+        <p style="margin:0 0 12px;color:#d8e3dd">${t.summary}</p>
+        <div class="links-row" style="margin:0">
+          ${t.people.map(pid => `<button class="link-pill" data-act="jumpPerson" data-val="${pid}">${pic(pid)}<span>${by(pid).name}</span></button>`).join('')}
+          ${t.lore.map(lid => {
+            const lo = DB.lore.find(x => x.id === lid);
+            return lo ? `<button class="chip" data-act="openLore" data-val="${lid}">法典 · ${lo.name} →</button>` : '';
+          }).join('')}
+        </div>
+      </article>`).join('') : '<div class="card pad sub">没有匹配的编年节点</div>'}
+    </div>
+  </div>`;
+}
+
+function casesSection(){
+  document.documentElement.style.setProperty('--tone', '#34c78e');
+  const q = state.query.trim().toLowerCase();
+  const vis = DB.cases.filter(c => {
+    if (c.cutoff > state.cutoff) return false;
+    if (!q) return true;
+    const hay = [c.code, c.title, c.work, c.summary, c.nextReason, ...c.perspectives.map(x=>x.stance)].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+  if (!vis.length) {
+    return `<div class="layout-2">
+      <aside class="sidebar">
+        <div class="filter-box">
+          <div class="filter-sec-label"><span>修仙界重大案卷</span></div>
+          <div class="sub" style="font-size:12px">按各方势力博弈复盘韩立如何一步步化险为夷、反客为主。</div>
+        </div>
+        <div class="sub pad">没有匹配的案卷</div>
+      </aside>
+      <main class="stack"><div class="card pad sub">未找到与「${state.query.replace(/</g,'&lt;')}」匹配的案卷，可清空搜索词或调整进度截断范围。</div></main>
+    </div>`;
+  }
+  let cur = vis.find(c => c.id === state.caseId) || vis[vis.length - 1];
+  state.caseId = cur.id;
+  const nextC = cur.nextCase ? DB.cases.find(c => c.id === cur.nextCase) : null;
+  const relLore = DB.lore.filter(l => l.cases.includes(cur.id));
+
+  return `<div class="layout-2">
+    <aside class="sidebar">
+      <div class="filter-box">
+        <div class="filter-sec-label"><span>修仙界重大案卷</span></div>
+        <div class="sub" style="font-size:12px">复盘每一场夺宝、破封、魔劫与斩仙背后的算计与后手。</div>
+      </div>
+      <div class="roster case-roster" style="gap:8px">
+        ${vis.map(c => `<button class="case-nav-item ${c.id===cur.id?'on':''}" data-act="selectCase" data-val="${c.id}">
+          <div class="c-code"><span>${c.code}</span><span>${c.year}</span></div>
+          <div class="c-title">${c.title}</div>
+          <div class="c-film">${c.work}</div>
+        </button>`).join('')}
+      </div>
+    </aside>
+
+    <main class="stack">
+      <div class="card pad">
+        <div class="eyebrow">${cur.code} / ${cur.year} · ${cur.work}</div>
+        <h1 style="font-size:clamp(22px,2.5vw,32px);margin:6px 0 10px">${cur.title}</h1>
+        <p style="margin:0 0 16px;color:#e3ece7;font-size:15px">${cur.summary}</p>
+
+        <div class="row"><h3>本案各方势力对峙与关键落子</h3></div>
+        <div class="standoff-grid">
+          ${cur.factions.map(grp => `<div class="side-card" style="--tone:${grp.color}">
+            <div class="side-title"><span>${grp.side}</span></div>
+            ${grp.members.map(([pid, role]) => {
+              const mp = by(pid);
+              return `<button class="side-member" data-act="jumpPerson" data-val="${pid}">
+                ${pic(pid)}
+                <div><b>${mp.name}</b><span>${role}</span></div>
+              </button>`;
+            }).join('')}
+          </div>`).join('')}
+        </div>
+
+        <h3 style="margin-top:20px">核心当事人算计与转折</h3>
+        <div class="peer-list">
+          ${cur.perspectives.map(pr => `<div class="peer-card" style="border-left-color:${by(pr.person).color}">
+            <strong>${by(pr.person).name}（${by(pr.person).real}）</strong>${pr.stance}
+          </div>`).join('')}
+        </div>
+
+        ${cur.hasXutianMatrix ? (() => {
+          const st = DB.xutianMatrix.stages.find(x => x.id === state.xtStage) || DB.xutianMatrix.stages[0];
+          return `<div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--line)">
+            <div class="row">
+              <h3>虚天殿信息差：拉鼎前后谁握着什么底牌？</h3>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                ${DB.xutianMatrix.stages.map(x => `<button class="chip ${x.id===st.id?'badge-accent':''}" data-act="xtStage" data-val="${x.id}">${x.label}</button>`).join('')}
+              </div>
+            </div>
+            <p class="sub" style="margin:6px 0 0">${st.scene}</p>
+            <div class="matrix">
+              <div class="m-head"><span>当事人</span><span>${DB.xutianMatrix.claims[0]}</span><span>${DB.xutianMatrix.claims[1]}</span></div>
+              ${st.rows.map(r => `<div class="m-row">
+                <strong>${by(r.person).name}</strong><span>${r.a}</span><span>${r.b}</span>
+                <div class="m-note">${r.note}</div>
+              </div>`).join('')}
+            </div>
+          </div>`;
+        })() : ''}
+
+        ${relLore.length ? `<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+          <div class="sub" style="margin-bottom:8px">本案牵涉的核心修仙法典</div>
+          <div class="links-row" style="margin:0">${relLore.map(l => `<button class="chip" data-act="openLore" data-val="${l.id}">${l.catLabel} · ${l.name} →</button>`).join('')}</div>
+        </div>` : ''}
+
+        <div class="causal">
+          <div>
+            <div class="eyebrow">仙途因果 · 后世余波</div>
+            <div style="font-size:13.5px;margin-top:4px;color:#d6ebe2">${cur.nextReason}</div>
+          </div>
+          ${nextC && nextC.cutoff <= state.cutoff ? `<button class="btn-solid" data-act="selectCase" data-val="${nextC.id}">追踪下一案卷：${nextC.code} →</button>` : ''}
+        </div>
+      </div>
+    </main>
+  </div>`;
+}
+
+function loreSection(){
+  document.documentElement.style.setProperty('--tone', '#dfb054');
+  const q = state.query.trim().toLowerCase();
+  const list = DB.lore.filter(item => {
+    if (!q && state.loreCat !== 'all' && item.cat !== state.loreCat) return false;
+    if (!q) return true;
+    const hay = [item.name, item.en, item.catLabel, item.tagline, item.mechanism, item.history].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+
+  return `<div class="layout-1">
+    <div class="row" style="margin-bottom:14px">
+      <div>
+        <h1 style="font-size:24px;margin:0">凡人修仙世界观法典</h1>
+        <div class="sub" style="margin-top:2px">境界功法、通天灵宝、界域格局、丹阵傀儡与天地法则——五大正交维度解构凡人修仙体系</div>
+      </div>
+      <div class="lore-cats">
+        ${DB.loreCategories.map(c => `<button class="${state.loreCat===c.id?'on':''}" data-act="loreCat" data-val="${c.id}">${c.label}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="lore-grid">
+      ${list.length ? list.map(item => `<article class="lore-card" id="lore-${item.id}" style="--tone:${item.color}">
+        <div>
+          <div class="row">
+            <span class="eyebrow" style="color:${item.color}">${item.catLabel} · ${item.en}</span>
+            <span class="badge">${item.era}</span>
+          </div>
+          <h3>${item.name}</h3>
+          <p class="sub" style="margin:6px 0 0;color:#e3ece7">${item.tagline}</p>
+        </div>
+        <div class="lore-block"><b>底层机理 / 规则</b>${item.mechanism}</div>
+        <div class="lore-block"><b>仙史渊源与关键转折</b>${item.history}</div>
+        <div>
+          <div class="sub" style="font-size:12px;margin-bottom:6px">关联修士与案卷</div>
+          <div class="links-row" style="margin:0">
+            ${item.people.map(pid => `<button class="link-pill" data-act="jumpPerson" data-val="${pid}">${pic(pid)}<span>${by(pid).name}</span></button>`).join('')}
+            ${item.cases.map(cid => {
+              const cs = DB.cases.find(x => x.id === cid);
+              return cs && cs.cutoff <= state.cutoff ? `<button class="chip" data-act="openCase" data-val="${cid}">${cs.code} →</button>` : '';
+            }).join('')}
+          </div>
+        </div>
+      </article>`).join('') : '<div class="card pad sub">没有匹配的修仙法典</div>'}
+    </div>
+  </div>`;
+}
+
+function compareSection(){
+  const allOptions = DB.people.flatMap(q => q.eras.filter(e => e.stage <= state.cutoff).map((e, i) => ({ q, e, key: `${q.id}-${i}` })));
+  const left = allOptions.find(o => o.key === state.cmpLeft) || allOptions[0];
+  const right = allOptions.find(o => o.key === state.cmpRight && o.key !== left.key) || allOptions.find(o => o.q.id !== left.q.id) || allOptions[0];
+  state.cmpLeft = left.key;
+  state.cmpRight = right.key;
+  document.documentElement.style.setProperty('--tone', left.q.color);
+
+  const xy = (i, r) => [150 + Math.sin(i*Math.PI/3)*r, 132 - Math.cos(i*Math.PI/3)*r];
+  const ring = r => DB.dims.map((_,i) => xy(i, r).join(',')).join(' ');
+  const avgA = (left.e.scores.reduce((a,b)=>a+b,0)/6).toFixed(1);
+  const avgB = (right.e.scores.reduce((a,b)=>a+b,0)/6).toFixed(1);
+
+  return `<div class="layout-1 stack">
+    <div class="card pad">
+      <div class="row" style="margin-bottom:14px">
+        <div>
+          <h1 style="font-size:22px;margin:0">双人跨境界六维对比</h1>
+          <div class="sub">任选两位修士与对应境界阶段，在功法、法宝、神识、遁速、心机与机缘六维同图对照</div>
+        </div>
+      </div>
+
+      <div class="cmp-bar">
+        <select id="cmpLeftSelect" aria-label="左侧修士">
+          ${DB.groupMeta.filter(g => g.id !== 'all').map(g => {
+            const opts = allOptions.filter(o => o.q.group === g.id);
+            return opts.length ? `<optgroup label="── ${g.label} ──">${opts.map(o => `<option value="${o.key}" ${o.key===left.key?'selected':''}>● ${o.q.name} · ${o.e.label}</option>`).join('')}</optgroup>` : '';
+          }).join('')}
+        </select>
+        <span class="cmp-vs">VS</span>
+        <select id="cmpRightSelect" aria-label="右侧修士">
+          ${DB.groupMeta.filter(g => g.id !== 'all').map(g => {
+            const opts = allOptions.filter(o => o.q.group === g.id);
+            return opts.length ? `<optgroup label="── ${g.label} ──">${opts.map(o => `<option value="${o.key}" ${o.key===right.key?'selected':''}>◌ ${o.q.name} · ${o.e.label}</option>`).join('')}</optgroup>` : '';
+          }).join('')}
+        </select>
+      </div>
+
+      <div class="two-col" style="align-items:center">
+        <svg viewBox="0 0 300 264" style="width:100%;max-width:310px;margin:auto;display:block">
+          ${[1,2,3,4,5,6,7].map(r=>`<polygon points="${ring(r*12)}" fill="none" stroke="#263832"/>`).join('')}
+          ${DB.dims.map((_,i)=>`<line x1="150" y1="132" x2="${xy(i,84)[0]}" y2="${xy(i,84)[1]}" stroke="#263832"/>`).join('')}
+          <polygon points="${right.e.scores.map((v,i)=>xy(i,v*12).join(',')).join(' ')}" fill="${right.q.color}" fill-opacity=".2" stroke="${right.q.color}" stroke-width="2" stroke-dasharray="4 3"/>
+          <polygon points="${left.e.scores.map((v,i)=>xy(i,v*12).join(',')).join(' ')}" fill="${left.q.color}" fill-opacity=".28" stroke="${left.q.color}" stroke-width="2.2"/>
+          ${DB.dims.map((d,i)=>{
+            const [tx,ty] = xy(i, 108);
+            return `<text x="${tx}" y="${ty}" text-anchor="middle" fill="#dbe6e0" font-size="12">${d}</text>`;
+          }).join('')}
+        </svg>
+        <div>
+          <div class="badges" style="margin-bottom:10px">
+            <span class="badge" style="border-color:${left.q.color};color:#fff">● ${left.q.name}（均分 ${avgA}）</span>
+            <span class="badge" style="border-color:${right.q.color};color:#fff">◌ ${right.q.name}（均分 ${avgB}）</span>
+          </div>
+          <div class="cmp-table">
+            <span class="sub">维度</span><strong style="color:${left.q.color}">${left.q.name}</strong><strong style="color:${right.q.color}">${right.q.name}</strong>
+            ${DB.dims.map((d,i)=>`<span>${d}</span>
+              <span style="background:linear-gradient(90deg,${left.q.color}33 ${left.e.scores[i]*100/7}%,var(--panel2) 0)"><b>${left.e.scores[i]}</b> / 7</span>
+              <span style="background:linear-gradient(90deg,${right.q.color}33 ${right.e.scores[i]*100/7}%,var(--panel2) 0)"><b>${right.e.scores[i]}</b> / 7</span>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-top:16px">
+        <div class="box">
+          <div class="row"><h3>${left.q.name} · ${left.e.label}</h3><button class="chip" data-act="jumpPerson" data-val="${left.q.id}">看完整玉简 →</button></div>
+          <p class="sub" style="margin:6px 0 8px;color:#d8e3dd">${left.e.summary}</p>
+          <ul>${left.q.feats.slice(0,2).map(x=>`<li>${x}</li>`).join('')}</ul>
+        </div>
+        <div class="box">
+          <div class="row"><h3>${right.q.name} · ${right.e.label}</h3><button class="chip" data-act="jumpPerson" data-val="${right.q.id}">看完整玉简 →</button></div>
+          <p class="sub" style="margin:6px 0 8px;color:#d8e3dd">${right.e.summary}</p>
+          <ul>${right.q.feats.slice(0,2).map(x=>`<li>${x}</li>`).join('')}</ul>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+let shellMounted = false;
+let isComposing = false;
+
+function mountShell(){
+  if (shellMounted) return;
+  document.querySelector('#app').innerHTML = `
+    <header>
+      <div class="brand-wrap">
+        <svg width="32" height="32" viewBox="0 0 44 44" aria-hidden="true">
+          <circle cx="22" cy="22" r="19" fill="none" stroke="#34c78e" stroke-width="1.6"/>
+          <path d="M19 10 L25 10 L24 15 C29 18 30 28 26 33 L18 33 C14 28 15 18 20 15 Z" fill="#34c78e" fill-opacity=".28" stroke="#34c78e" stroke-width="1.8"/>
+          <circle cx="22" cy="24" r="3" fill="#dfb054"/>
+        </svg>
+        <div class="brand">凡人修仙传档案馆<small>XIANXIA CODEX // FANREN</small></div>
+      </div>
+
+      <nav class="top-nav" aria-label="主模块导航">
+        <button data-act="section" data-val="people">修士玉简</button>
+        <button data-act="section" data-val="timeline">仙途编年</button>
+        <button data-act="section" data-val="cases">重大案卷</button>
+        <button data-act="section" data-val="lore">修仙法典</button>
+        <button data-act="section" data-val="compare">双人对比</button>
+      </nav>
+
+      <div class="controls">
+        <input id="searchInput" class="search" type="search" autocomplete="off" spellcheck="false" placeholder="搜修士 / 灵根 / 法宝 / 宗门...">
+        <select id="cutoffSelect" aria-label="卷帙防剧透范围">
+          <option value="400">全卷 · 至飞升真仙界</option>
+          <option value="300">人界终章 · 至化神飞升</option>
+          <option value="200">乱星海卷 · 至虚天殿</option>
+          <option value="100">初入仙途 · 至血色禁地</option>
+        </select>
+      </div>
+    </header>
+
+    <div id="viewRoot"></div>
+
+    <footer>
+      <span>凡人修仙传档案馆 · XIANXIA CODEX // FANREN</span>
+      <button class="btn-accent" data-act="methodology">玉简口径与评分标尺 ↗</button>
+    </footer>
+  `;
+
+  const si = document.querySelector('#searchInput');
+  const applySearch = val => {
+    state.query = val;
+    if (val.trim() && state.section === 'compare') state.section = 'people';
+    render();
+  };
+  si.addEventListener('compositionstart', () => { isComposing = true; });
+  si.addEventListener('compositionend', e => {
+    isComposing = false;
+    applySearch(e.target.value);
+  });
+  si.addEventListener('input', e => {
+    if (isComposing || e.isComposing) return;
+    applySearch(e.target.value);
+  });
+  shellMounted = true;
+}
+
+function render(){
+  mountShell();
+  const searchPh = state.section === 'people' ? '搜修士 / 灵根 / 法宝 / 宗门...'
+                 : state.section === 'timeline' ? '搜境界 / 卷帙 / 人物 / 大事件...'
+                 : state.section === 'cases' ? '搜案卷 / 势力 / 算计...'
+                 : state.section === 'lore' ? '搜法宝 / 功法 / 丹阵 / 界域...'
+                 : '搜修士直达玉简...';
+
+  document.querySelectorAll('.top-nav button[data-act="section"]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.val === state.section);
+  });
+  const cs = document.querySelector('#cutoffSelect');
+  if (cs && +cs.value !== state.cutoff) cs.value = String(state.cutoff);
+  const si = document.querySelector('#searchInput');
+  if (si) {
+    si.placeholder = searchPh;
+    if (document.activeElement !== si && si.value !== state.query) si.value = state.query;
+  }
+
+  const prevRoster = document.querySelector('#rosterList');
+  const savedRosterScroll = prevRoster ? { top: prevRoster.scrollTop, left: prevRoster.scrollLeft } : null;
+
+  document.querySelector('#viewRoot').innerHTML =
+    state.section==='people' ? peopleSection()
+    : state.section==='timeline' ? timelineSection()
+    : state.section==='cases' ? casesSection()
+    : state.section==='lore' ? loreSection()
+    : compareSection();
+
+  const nextRoster = document.querySelector('#rosterList');
+  if (nextRoster && savedRosterScroll) {
+    nextRoster.scrollTop = savedRosterScroll.top;
+    nextRoster.scrollLeft = savedRosterScroll.left;
+  }
+
+  syncHash();
+  if (state._scrollRoster) {
+    state._scrollRoster = false;
+    const activeUnit = nextRoster?.querySelector('.unit.on');
+    if (nextRoster && activeUnit) {
+      const rRect = nextRoster.getBoundingClientRect();
+      const uRect = activeUnit.getBoundingClientRect();
+      const outY = nextRoster.scrollHeight > nextRoster.clientHeight + 1 && (uRect.top < rRect.top - 1 || uRect.bottom > rRect.bottom + 1);
+      const outX = nextRoster.scrollWidth > nextRoster.clientWidth + 1 && (uRect.left < rRect.left - 1 || uRect.right > rRect.right + 1);
+      if (outY || outX) {
+        nextRoster.scrollTo({
+          top: outY ? Math.max(0, nextRoster.scrollTop + (uRect.top - rRect.top) - (rRect.height - uRect.height) / 2) : nextRoster.scrollTop,
+          left: outX ? Math.max(0, nextRoster.scrollLeft + (uRect.left - rRect.left) - (rRect.width - uRect.width) / 2) : nextRoster.scrollLeft,
+          behavior: 'smooth'
+        });
+      }
+    }
+  }
+}
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const { act, val } = btn.dataset;
+  if (act === 'section') { state.section = val; state.query = ''; window.scrollTo({top:0, behavior:'smooth'}); }
+  else if (act === 'selectPerson') {
+    state.id = val;
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  else if (act === 'toggleFilter') { state.filterOpen = !state.filterOpen; }
+  else if (act === 'scrollTop') { window.scrollTo({top:0, behavior:'smooth'}); return; }
+  else if (act === 'jumpPerson') {
+    const target = by(val);
+    state.section = 'people';
+    state.id = val;
+    state.charTab = 'profile';
+    state.query = '';
+    if (target && state.group !== 'all' && !target.groups.includes(state.group)) {
+      state.group = target.group;
+    }
+    state._scrollRoster = true;
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  else if (act === 'group') { state.group = val; state.filterOpen = false; state._scrollRoster = true; }
+  else if (act === 'charTab') { state.charTab = val; }
+  else if (act === 'peer') { state.peerId = val; }
+  else if (act === 'openRelPeer') { state.charTab = 'relations'; state.peerId = val; window.scrollTo({top:0, behavior:'smooth'}); }
+  else if (act === 'swapPeer') {
+    const prev = state.id;
+    const target = by(val);
+    state.id = val;
+    state.peerId = prev;
+    if (target && state.group !== 'all' && !target.groups.includes(state.group)) state.group = 'all';
+    state._scrollRoster = true;
+  }
+  else if (act === 'openCase') { state.section = 'cases'; state.caseId = val; state.query = ''; window.scrollTo({top:0, behavior:'smooth'}); }
+  else if (act === 'selectCase') { state.caseId = val; window.scrollTo({top:0, behavior:'smooth'}); }
+  else if (act === 'xtStage') { state.xtStage = val; }
+  else if (act === 'tlSaga') { state.tlSaga = val; }
+  else if (act === 'loreCat') { state.loreCat = val; }
+  else if (act === 'openLore') {
+    state.section = 'lore'; state.loreCat = 'all'; state.query = '';
+    render();
+    setTimeout(() => document.getElementById('lore-' + val)?.scrollIntoView({behavior:'smooth', block:'center'}), 40);
+    return;
+  }
+  else if (act === 'quickCompare') {
+    const p = by(val);
+    const eraObj = getEra(p);
+    state.cmpLeft = `${p.id}-${eraObj.idx}`;
+    if (state.cmpRight.startsWith(p.id + '-')) state.cmpRight = p.id === 'hanli' ? 'maliang-0' : 'hanli-0';
+    state.section = 'compare';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  else if (act === 'methodology') {
+    const m = document.querySelector('#modal');
+    m.innerHTML = `<div class="row" style="margin-bottom:12px"><h2>玉简口径与评分标尺</h2><button class="chip" onclick="this.closest('dialog').close()">关闭 ×</button></div>
+      <div class="stack">
+        ${DB.meta.methodology.map(x=>`<p style="margin:0;font-size:13.5px;color:#d8e3dd">• ${x}</p>`).join('')}
+        <div class="box"><h3>六维 1–7 级标尺</h3><ul>${DB.dims.map((d,i)=>`<li><b>${d}</b>：${DB.anchors[i]}</li>`).join('')}</ul></div>
+      </div>`;
+    m.showModal();
+    return;
+  }
+  render();
+});
+
+document.addEventListener('change', e => {
+  if (e.target.id === 'cutoffSelect') { state.cutoff = +e.target.value; render(); }
+  else if (e.target.id === 'eraSelect') { state.eraIdx[state.id] = +e.target.value; render(); }
+  else if (e.target.id === 'cmpLeftSelect') { state.cmpLeft = e.target.value; render(); }
+  else if (e.target.id === 'cmpRightSelect') { state.cmpRight = e.target.value; render(); }
+});
+
+function syncHash(){
+  let h = '#/people/' + state.id;
+  if (state.section === 'timeline') h = '#/timeline';
+  else if (state.section === 'cases') h = '#/cases/' + state.caseId;
+  else if (state.section === 'lore') h = '#/lore/' + (state.loreCat === 'all' ? 'all' : state.loreCat);
+  else if (state.section === 'compare') h = '#/compare/' + state.cmpLeft + '/' + state.cmpRight;
+  if (location.hash !== h) history.replaceState(null, '', h);
+}
+
+function applyHash(){
+  const raw = (location.hash || '').replace(/^#\/?/, '');
+  if (!raw) return;
+  const [sec, a, b] = raw.split('/');
+  if (sec === 'people' && a && by(a)) {
+    state.section = 'people'; state.id = a; state.charTab = 'profile';
+  } else if (sec === 'timeline') {
+    state.section = 'timeline';
+  } else if (sec === 'cases') {
+    state.section = 'cases';
+    if (a && DB.cases.some(c => c.id === a)) state.caseId = a;
+  } else if (sec === 'lore') {
+    state.section = 'lore';
+    if (a && DB.loreCategories.some(c => c.id === a)) state.loreCat = a;
+  } else if (sec === 'compare') {
+    state.section = 'compare';
+    if (a) state.cmpLeft = a;
+    if (b) state.cmpRight = b;
+  }
+}
+
+window.addEventListener('hashchange', () => { applyHash(); render(); });
+window.addEventListener('scroll', () => {
+  const fab = document.getElementById('fabTop');
+  if (fab) fab.classList.toggle('show', window.scrollY > 360);
+}, { passive: true });
+
+applyHash();
+render();
+
+</script>
+</body>
+</html>
