@@ -1,0 +1,1134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沙丘宇宙档案馆 · DUNE INTELLIGENCE</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  color-scheme:dark;
+  --bg:#0c0a08;--panel:#15110d;--panel2:#1e1812;--panel3:#282018;--line:#31271e;--line2:#483829;
+  --text:#f2ebe1;--muted:#a69886;--spice:#d89b48;--ochre:#b8682c;--ibad:#4b9ce8;--tone:#d89b48;
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+}
+*{scrollbar-width:thin;scrollbar-color:rgba(216,155,72,.22) transparent}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(216,155,72,.22);border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:rgba(216,155,72,.42)}
+::-webkit-scrollbar-button{display:none}
+body{
+  margin:0;
+  background:radial-gradient(ellipse 80% 45% at 50% -8%,rgba(216,155,72,.09),transparent 65%),var(--bg);
+  color:var(--text);
+  font:14.5px/1.68 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,select,input{font:inherit;color:inherit;background:none;border:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
+#app{max-width:1440px;margin:0 auto;padding:0 20px 44px}
+
+/* Top Header + 5-Module Navigation */
+header{
+  position:sticky;top:0;z-index:30;
+  background:rgba(12,10,8,.94);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  padding:10px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+}
+.brand-wrap{display:flex;align-items:center;gap:11px}
+.brand{font-family:var(--serif);font-weight:800;letter-spacing:2.4px;font-size:17px;line-height:1.2;color:#f7efe4}
+.brand small{display:block;font:600 9.5px ui-monospace,Consolas,monospace;color:var(--spice);letter-spacing:2px;margin-top:2px}
+.top-nav{display:flex;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px;overflow-x:auto}
+.top-nav button{padding:6px 12px;border-radius:6px;font-size:13px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:5px;transition:.15s;white-space:nowrap}
+.top-nav button:hover{color:#fff}
+.top-nav button.active{background:var(--panel3);color:#f9efe0;box-shadow:inset 0 0 0 1px rgba(216,155,72,.38)}
+
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.search{background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:6px 11px;width:204px;font-size:13px;color:var(--text)}
+.search::placeholder{color:var(--muted)}
+select,.chip{background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:6px 10px;font-size:13px;transition:.14s}
+.chip:hover{border-color:var(--tone);color:#fff}
+
+/* Layouts */
+.layout-3{display:grid;grid-template-columns:264px minmax(0,1fr) 316px;gap:20px;margin-top:18px;align-items:start}
+.layout-2{display:grid;grid-template-columns:292px minmax(0,1fr);gap:20px;margin-top:18px;align-items:start}
+.layout-1{margin-top:18px}
+
+/* Orthogonal Sidebar Filters */
+.sidebar{position:sticky;top:72px;max-height:calc(100dvh - 88px);display:flex;flex-direction:column;gap:10px;min-width:0}
+.filter-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 11px;display:grid;gap:8px;min-width:0;max-width:100%}
+.filter-toggle{display:none;font-size:12px;font-weight:600;color:#f6d9a8;background:#2b2116;border:1px solid rgba(216,155,72,.48);border-radius:999px;padding:3px 10px}
+.filter-sec-label{font:700 10.5px ui-monospace,Consolas,monospace;color:var(--muted);letter-spacing:1.3px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.group-list{display:grid;gap:2px}
+.group-btn{display:flex;align-items:center;justify-content:space-between;padding:5px 9px;border-radius:6px;font-size:12.5px;color:var(--muted);text-align:left;transition:.12s}
+.group-btn:hover{background:var(--panel2);color:#f2ebe1}
+.group-btn.on{background:var(--panel2);color:#f9efe0;font-weight:600;box-shadow:inset 2.5px 0 var(--spice)}
+
+.roster{display:grid;gap:5px;overflow-y:auto;padding-right:4px;min-width:0}
+.unit{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:8px;border:1px solid transparent;text-align:left;transition:.15s}
+.unit:hover{background:var(--panel)}
+.unit.on{background:var(--panel2);border-color:var(--line2);box-shadow:inset 3px 0 var(--tone)}
+.unit b{display:flex;align-items:center;gap:5px;font-size:13.5px;line-height:1.25;color:#f5eee4}
+.unit small{display:block;font:600 10px ui-monospace,Consolas,monospace;color:var(--muted);letter-spacing:.5px;margin-top:2px}
+.pic{width:38px;height:38px;border-radius:50%;flex:none;display:block;background:#1c1611;border:1px solid rgba(216,155,72,.18)}
+
+/* Cards & Typography */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pad{padding:18px 20px}
+.stack>*+*{margin-top:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hero{
+  position:relative;padding:24px 26px 20px;
+  background:
+    linear-gradient(112deg,#16110d 50%,transparent),
+    radial-gradient(circle at 86% 30%,color-mix(in srgb,var(--tone) 30%,#15110d),#15110d 68%);
+}
+.hero-content{width:72%;position:relative;z-index:2}
+.hero-art{position:absolute;right:18px;top:18px;width:166px;height:166px;opacity:.92;pointer-events:none}
+.dossier-grid{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(216,155,72,.15)}
+.dossier-item{background:rgba(12,10,8,.62);border:1px solid rgba(216,155,72,.12);border-radius:7px;padding:8px 11px;min-width:0}
+.dossier-k{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.6px;line-height:1.2;text-transform:uppercase}
+.dossier-v{display:block;font-size:13px;font-weight:600;color:#f5eee4;margin-top:3px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eyebrow{font:700 10.5px ui-monospace,Consolas,monospace;letter-spacing:1.8px;color:var(--tone);text-transform:uppercase}
+h1{margin:6px 0 4px;font-family:var(--serif);font-size:clamp(26px,3vw,40px);line-height:1.15;letter-spacing:.8px;color:#fbf5ec}
+h2{margin:0;font-family:var(--serif);font-size:17.5px;letter-spacing:.4px;color:#f7efe4}
+h3{margin:0;font-size:15px;color:#f5eee4}
+.sub{color:var(--muted);font-size:13px}
+.tagline{margin:10px 0 12px;font-size:14.5px;color:#e9dfd2}
+.quote-bar{padding:10px 14px;border-left:3px solid var(--tone);background:rgba(216,155,72,.05);border-radius:0 6px 6px 0;font-size:13.5px;font-style:italic;color:#f4dfbe;margin:10px 0 14px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.badge{font-size:11.5px;padding:2px 9px;border-radius:4px;background:var(--panel2);border:1px solid var(--line2);color:#d7cab9}
+.badge-accent{background:color-mix(in srgb,var(--tone) 20%,#1b1510);border-color:color-mix(in srgb,var(--tone) 60%,#443425);color:#fff}
+.badge-ibad{background:rgba(75,156,232,.14);border-color:rgba(75,156,232,.45);color:#a6d3ff}
+
+/* Sub-tabs */
+.subnav{display:flex;gap:8px;border-bottom:1px solid var(--line);margin:14px 0 16px;overflow-x:auto}
+.subnav button{padding:9px 14px;border-bottom:2.5px solid transparent;color:var(--muted);font-weight:600;white-space:nowrap}
+.subnav button.active{color:#fbf5ec;border-color:var(--spice)}
+
+/* Timeline, Boxes, Lists */
+.timeline{position:relative;padding-left:18px;margin-top:14px;display:grid;gap:14px}
+.timeline:before{content:'';position:absolute;left:5px;top:6px;bottom:6px;width:1.5px;background:var(--line2)}
+.tl-item{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.tl-item:before{content:'';position:absolute;left:-17px;top:16px;width:9px;height:9px;border-radius:50%;background:var(--tone);border:2px solid var(--bg)}
+.tl-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.tl-year{font:700 11.5px ui-monospace,Consolas,monospace;color:var(--tone)}
+.tl-story{font-size:13.5px;color:#e3d9cc;line-height:1.74;margin-top:4px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.box{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.box ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px;font-size:13.5px;color:#e3d9cc}
+.gear-list{display:grid;gap:10px;margin-top:12px}
+.gear-item{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:11px 14px}
+.gear-item b{color:var(--tone);display:block;margin-bottom:3px}
+.peer-list{display:grid;gap:10px;margin-top:12px}
+.peer-card{background:var(--panel2);border-left:2px solid var(--line2);padding:10px 12px;border-radius:0 6px 6px 0;font-size:13.5px;color:#e3d9cc}
+.peer-card strong{color:#f2cc8f;font-size:12.5px;display:block;margin-bottom:3px}
+.rel-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.rel-mini{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--peer-tone,var(--tone));border-radius:8px;padding:11px 13px;transition:.14s;width:100%}
+.rel-mini:hover{border-color:var(--line2);border-left-color:var(--peer-tone,var(--tone));background:var(--panel3);transform:translateY(-1px)}
+.rel-mini-head{display:flex;align-items:center;gap:9px;min-width:0}
+.rel-mini-head .pic{width:30px;height:30px}
+.rel-mini-head b{display:block;font-size:14px;color:#f5eee4;line-height:1.2}
+.rel-mini-head span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rel-mini-quote{font-size:12.8px;color:#e3d9cc;line-height:1.55}
+.rel-mini-tag{font-size:11px;padding:2px 7px;border-radius:4px;background:rgba(216,155,72,.08);border:1px solid rgba(216,155,72,.28);color:#e9d5b5;white-space:nowrap;margin-left:auto;flex:none}
+
+/* Right Rail */
+.rail{position:sticky;top:72px;display:grid;gap:14px}
+.radar{width:100%;max-width:274px;margin:4px auto;display:block}
+.score-big{font:700 26px ui-monospace,Consolas,monospace;color:var(--tone)}
+.align-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:10px 0}
+.align-grid span{text-align:center;font-size:11.5px;padding:6px 2px;border-radius:4px;background:var(--panel2);color:var(--muted)}
+.align-grid .hit{background:var(--tone);color:#120d08;font-weight:800}
+.chronicle{border-top:3px solid var(--spice);background:#1b150f}
+.chronicle p{margin:8px 0 0;font-size:13.5px;color:#eadcc7;font-style:italic}
+
+/* Pills & Links */
+.links-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.link-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 6px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:13px;transition:.12s}
+.link-pill:hover{border-color:var(--tone)}
+.link-pill .pic{width:24px;height:24px}
+.link-pill.on{background:#2d2215;border-color:var(--spice);color:#f7ddb1}
+
+/* Master Timeline View */
+.master-tl{position:relative;padding-left:28px;display:grid;gap:16px;margin-top:14px}
+.master-tl:before{content:'';position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--ochre),var(--spice),var(--ibad))}
+.mtl-card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+.mtl-card:before{content:'';position:absolute;left:-25px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--tone);border:2.5px solid var(--bg)}
+.mtl-year{font:800 13px ui-monospace,Consolas,monospace;color:var(--tone)}
+
+/* Cases Faction Standoff Grid */
+.case-nav-item{display:block;width:100%;text-align:left;padding:12px 13px;border-radius:8px;background:var(--panel);border:1px solid var(--line);transition:.15s}
+.case-nav-item:hover{border-color:var(--line2);background:var(--panel2)}
+.case-nav-item.on{background:#241b12;border-color:var(--spice);box-shadow:inset 3px 0 var(--spice)}
+.case-nav-item .c-code{font:700 11px ui-monospace,Consolas,monospace;color:var(--spice);display:flex;justify-content:space-between}
+.case-nav-item .c-title{font-weight:700;font-size:14px;margin-top:3px;line-height:1.35;color:#f5eee4}
+.case-nav-item .c-film{font-size:12px;color:var(--muted);margin-top:2px}
+.standoff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
+.side-card{background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--tone);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.side-title{font-weight:700;font-size:13.5px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.side-member{display:flex;align-items:flex-start;gap:9px;padding:6px 8px;border-radius:6px;background:rgba(255,255,255,.025);border:1px solid transparent;text-align:left;transition:.12s;width:100%}
+.side-member:hover{background:var(--panel3);border-color:var(--line2)}
+.side-member .pic{width:28px;height:28px;margin-top:1px}
+.side-member b{display:block;font-size:13px;color:#f5eee4;line-height:1.2}
+.side-member span{display:block;font-size:12px;color:var(--muted);line-height:1.45;margin-top:2px}
+
+.causal{margin-top:16px;padding:14px 16px;border-radius:8px;background:#1a1510;border:1px solid rgba(216,155,72,.35);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.matrix{margin-top:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.m-head,.m-row{display:grid;grid-template-columns:84px 1fr 1fr;gap:8px;padding:10px 12px;font-size:13px;border-bottom:1px solid var(--line)}
+.m-head{background:#241c15;color:var(--muted);font-weight:600}
+.m-row:last-child{border-bottom:none}
+.m-row{background:var(--panel2)}
+.m-note{grid-column:1/-1;color:var(--muted);font-size:12.5px;padding-top:4px;border-top:1px dashed var(--line)}
+
+/* Lore Codex View */
+.lore-cats{display:flex;gap:6px;flex-wrap:wrap}
+.lore-cats button{padding:7px 14px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
+.lore-cats button.on{background:var(--panel3);border-color:var(--spice);color:#fbf5ec}
+.lore-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+.lore-card{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--tone);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.lore-card h3{font-family:var(--serif);font-size:17.5px;margin:2px 0 0}
+.lore-block{background:var(--panel2);border-radius:6px;padding:9px 11px;font-size:13.2px;color:#e3d9cc}
+.lore-block b{display:block;font-size:11px;color:var(--spice);margin-bottom:3px;letter-spacing:.6px;text-transform:uppercase}
+
+/* Compare Standalone View */
+.cmp-bar{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:16px}
+.cmp-bar select{width:100%;padding:9px 12px;font-weight:600}
+.cmp-vs{font:800 13px ui-monospace,Consolas,monospace;color:var(--spice);padding:4px 10px;border-radius:4px;background:rgba(216,155,72,.14);border:1px solid rgba(216,155,72,.42)}
+.cmp-table{display:grid;grid-template-columns:72px 1fr 1fr;gap:1px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:12px}
+.cmp-table>*{background:var(--panel2);padding:8px 10px;font-size:13px}
+
+.btn-accent{color:#f0c47a;font-weight:600;font-size:13px;padding:4px 0}
+.btn-solid{background:var(--spice);color:#140e07;padding:7px 14px;border-radius:6px;font-size:13px;font-weight:700}
+.btn-solid:hover{filter:brightness(1.08)}
+footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:12.5px}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:10px;width:min(540px,92vw);max-height:84dvh;overflow:auto;padding:20px}
+dialog::backdrop{background:rgba(8,6,4,.82)}
+.mobile-only{display:none}
+@media(max-width:1120px){
+  .layout-3{grid-template-columns:236px minmax(0,1fr)}
+  .rail{display:none}
+  .mobile-only{display:block}
+}
+.star-svg{width:100%;max-width:580px;margin:8px auto 0;display:block}
+.fab-top{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:40;width:40px;height:40px;border-radius:50%;background:rgba(30,24,18,.94);border:1px solid var(--line2);color:#f5e4c8;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.55);opacity:0;pointer-events:none;transform:translateY(8px);transition:.18s}
+.fab-top.show{opacity:1;pointer-events:auto;transform:none}
+.fab-top:hover{border-color:var(--spice);background:var(--panel3)}
+@media(max-width:820px){
+  html,body{overflow-x:hidden}
+  #app{padding:0 12px calc(36px + env(safe-area-inset-bottom,0px))}
+  header{position:static;padding:10px 0 8px;gap:8px}
+  .brand{font-size:15.5px}
+  .top-nav{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-right:10px}
+  .top-nav::-webkit-scrollbar{display:none}
+  .top-nav button{padding:6px 10px;font-size:13px}
+  .controls{width:100%;display:grid;grid-template-columns:1fr auto;gap:6px}
+  .search,select{font-size:16px}
+  .search{width:100%;min-width:0;padding:7px 11px}
+  select{max-width:100%;padding:7px 8px}
+  .layout-3,.layout-2{display:block;margin-top:10px}
+  .sidebar{position:static;max-height:none;margin-bottom:12px;gap:8px}
+  .filter-box{padding:8px 10px;gap:6px}
+  .filter-toggle{display:inline-flex;align-items:center;gap:4px}
+  .group-list{display:none;flex-wrap:wrap;gap:6px;padding-top:4px}
+  .group-list.open{display:flex}
+  .group-btn{flex:none;white-space:nowrap;padding:6px 11px;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;font-size:12.5px}
+  .group-btn.on{border-color:var(--spice);box-shadow:none;background:#2b2116;color:#f6d9a8}
+  .roster{display:flex;overflow-x:auto;gap:6px;padding:2px 16px 6px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+  .roster::-webkit-scrollbar{display:none}
+  .unit{flex:none;flex-direction:column;width:76px;padding:7px 4px;text-align:center;gap:4px}
+  .unit b{justify-content:center;font-size:12px;max-width:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .unit small{display:none}
+  .unit.on{box-shadow:inset 0 -3px var(--tone)}
+  .case-roster .case-nav-item{flex:none;width:214px;padding:10px 11px}
+  .hero{padding:16px 14px}
+  .hero-content{width:100%}
+  .hero-art{width:88px;height:88px;top:12px;right:10px;opacity:.24}
+  .dossier-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px;padding-top:12px}
+  .dossier-item{padding:7px 9px}
+  .dossier-v{font-size:12.5px}
+  .pad{padding:14px}
+  .star-svg{width:calc(100% + 12px);margin:6px -6px 0}
+  .two-col,.cmp-bar,.rel-preview-grid{grid-template-columns:1fr}
+  .cmp-vs{justify-self:center}
+  .lore-grid,.standoff-grid{grid-template-columns:1fr}
+  .m-head,.m-row{grid-template-columns:58px 1fr 1fr;gap:6px;padding:8px;font-size:12px}
+  .cmp-table{grid-template-columns:56px 1fr 1fr}
+  .cmp-table>*{padding:7px 6px;font-size:12px}
+  .master-tl{padding-left:20px}
+  .mtl-card{padding:14px}
+  .mtl-card:before{left:-19px;width:10px;height:10px}
+  footer{font-size:11.5px;gap:8px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<button id="fabTop" class="fab-top" data-act="scrollTop" aria-label="回到顶部" title="回到顶部">↑</button>
+<dialog id="modal"></dialog>
+<script>
+const DB = {"meta": {"updated": "2026-12-22", "coverage": "弗兰克·赫伯特《沙丘》《沙丘救世主》原著核心史实 × 丹尼斯·维伦纽瓦《沙丘》电影一、二部视觉体系", "methodology": ["全库定位为「沙丘宇宙档案馆（Imperial Archive // Arrakis）」，按人物档案（24人）、帝国编年（10个纪元节点）、重大案卷（7起帝国级博弈）、世界观法典（20条·5大维度）与双人对比五大模块组织。", "剧情口径以维伦纽瓦《沙丘》电影一、二部为主轴，并完整衔接赫伯特原著《沙丘》与《沙丘救世主》关键人物与终局；可通过右上角「剧情防剧透范围」自由回溯至电影第一部、第二部或全史。", "人物 6 格档案栏中的 MBTI 为结合原著与影视人格表现整理的读者共识侧写，用于辅助观察人物决策惯性，非官方设定。", "六维能力（谋略、武技、灵视、权势、意志、生存）采用 1–7 级帝国相对锚点评估，随人物所处时代动态变化，用于直观呈现角色在不同阶段的强项与短板。"]}, "dims": ["谋略", "武技", "灵视", "权势", "意志", "生存"], "anchors": ["1 寻常判断 · 4 宗族级政军谋断 · 7 门泰特/先知级全局推演", "1 常规防身 · 4 精锐近卫水准 · 7 晶牙匕/奇异之道宗师", "1 无特殊感知 · 4 姐妹会魅音/真言感知 · 7 魁萨茨·哈德拉克全时域预知", "1 无政治筹码 · 4 执掌一星或大宗族 · 7 握有香料命脉与帝国皇权", "1 易受胁迫 · 4 通过苛刻纪律训练 · 7 扛住戈姆刺剧痛与命运重压", "1 依赖常规补给 · 4 熟练驾驭蒸馏服 · 7 厄拉科斯深漠与沙虫之主"], "alignments": ["守序善良", "中立善良", "混乱善良", "守序中立", "绝对中立", "混乱中立", "守序邪恶", "中立邪恶", "混乱邪恶"], "groupMeta": [{"id": "all", "label": "全部势力", "desc": "全库收录 24 位核心人物"}, {"id": "atreides", "label": "厄崔迪家族", "desc": "卡拉丹出身的蓝血大宗族与近卫核心"}, {"id": "fremen", "label": "弗雷曼人", "desc": "厄拉科斯深漠战士、穴窟首领与沙漠生态守护者"}, {"id": "harkonnen", "label": "哈克南家族", "desc": "杰迪主星工业霸主与厄崔迪百年死敌"}, {"id": "imperium", "label": "柯瑞诺皇室", "desc": "帕迪沙皇帝、萨多卡军团与帝国宫廷"}, {"id": "bene_gesserit", "label": "贝尼·杰瑟里特", "desc": "操控万年育种计划与暗影政治的姐妹会"}, {"id": "guild_tli", "label": "宇航公会与外部", "desc": "垄断星际航运的领航员与特莱拉克斯变脸者"}], "loreCategories": [{"id": "all", "label": "全部法典"}, {"id": "ecology", "label": "香料与生态"}, {"id": "politics", "label": "大宗族与帝国"}, {"id": "mysticism", "label": "姐妹会与灵视"}, {"id": "tech", "label": "禁令与科技"}, {"id": "prophecy", "label": "宗教与预言"}], "arrakeenMatrix": {"claims": ["知道厄拉科斯是皇帝设下的陷阱", "知道岳医生已遭胁迫将关闭护盾"], "stages": [{"id": "before", "label": "陷落前夜", "scene": "厄崔迪家族刚接管厄拉奇恩数周，各方都在暗中排查内鬼，却把怀疑引向了错误的方向。", "rows": [{"person": "leto", "a": "已察觉（明知是局仍赴任）", "b": "完全不知（绝对信任苏克约束）", "note": "公爵以为只要联合弗雷曼人、顶住第一波攻势就能破局，从未怀疑过苏克医生。"}, {"person": "thufir", "a": "高度警惕（低估了萨多卡规模）", "b": "误判对象（怀疑杰西卡夫人）", "note": "哈瓦特落入男爵放出的假情报，把精力耗在监视杰西卡上，彻底漏掉了岳医生。"}, {"person": "yueh", "a": "清楚大局已定", "b": "亲自执行（为妻子万娜铤而走险）", "note": "同时给雷托装上毒牙，并暗中为保罗和杰西卡备好蒸馏服与逃生包。"}, {"person": "baron", "a": "局中核心操盘手", "b": "一手策划（握有苏克破戒王牌）", "note": "以巨额香料财富与皇帝暗中换取萨多卡支援，决心一夜间抹除厄崔迪血脉。"}]}, {"id": "breach", "label": "护盾下线瞬间", "scene": "午夜防空护盾骤然熄灭，哈克南主力与伪装成哈克南士兵的萨多卡精锐从天而降。", "rows": [{"person": "leto", "a": "彻底证实帝国背叛", "b": "被麻痹镖击中时才知真相", "note": "岳医生在最后一刻告诉他毒牙的用法，公爵在绝境中把最后一击留给了男爵。"}, {"person": "thufir", "a": "亲眼见到萨多卡军团", "b": "仍以为是杰西卡出卖了家族", "note": "这一错判让他后来被哈克南俘虏后，险些成为男爵对付保罗的棋子。"}, {"person": "yueh", "a": "按计划交出公爵", "b": "兑现交易却被彼得刺杀", "note": "男爵冷酷告知万娜早已遇害，岳医生倒下前唯一留下的暗棋是公爵嘴里的毒牙。"}, {"person": "baron", "a": "以为胜券在握", "b": "反被岳医生的毒牙差点送命", "note": "男爵靠反重力悬浮装置侥幸逃生，却失去了贴身门泰特彼得与大部分护卫。"}]}, {"id": "after", "label": "尘埃落定", "scene": "厄拉奇恩化作火海，厄崔迪明面覆灭，但保罗与杰西卡在邓肯和凯恩斯掩护下遁入深漠。", "rows": [{"person": "leto", "a": "以命换局（未能杀死男爵）", "b": "已陨落", "note": "临终前的公爵印戒与“沙漠力量”构想，成为保罗在深漠重塑帝国的火种。"}, {"person": "thufir", "a": "被迫潜伏哈克南阵营", "b": "直到终战前才向保罗坦白悔悟", "note": "老门泰特宁可自绝也不愿向保罗下手，在最后时刻赎回了厄崔迪的忠义。"}, {"person": "yueh", "a": "名字被钉上千年叛徒耻辱柱", "b": "实则亲手保住了厄崔迪火种", "note": "历史只记住他关闭了护盾，却少有人知他给保罗留下的蒸馏服与公爵戒指改写了帝国史。"}, {"person": "baron", "a": "背负天价军费债务", "b": "误信保罗母子葬身沙暴", "note": "这个致命的疏忽让穆阿迪布在深漠里蛰伏两年，最终引爆了席卷银河的圣战。"}]}]}, "people": [{"id": "paul", "name": "保罗·厄崔迪", "real": "保罗·穆阿迪布·厄崔迪", "en": "PAUL ATREIDES // MUAD'DIB", "group": "atreides", "groups": ["atreides", "fremen", "imperium"], "groupLabel": "厄崔迪 · 弗雷曼", "faction": "厄崔迪家族 / 弗雷曼帝国", "homeworld": "卡拉丹", "role": "公爵继承人 / 穆阿迪布 / 帝国皇帝", "discipline": "魁萨茨·哈德拉克 / 奇异之道", "mbti": "INFJ", "shortStatus": "步入深漠", "debut": "《沙丘》(1965 / 2021)", "color": "#d89b48", "tagline": "他原本只想活下去并为父亲复仇，却在看清所有未来后，亲手成了自己最恐惧的弥赛亚。", "quote": "\"I must not fear. Fear is the mind-killer.\" / \"He who can destroy a thing, controls a thing.\"", "align": 4, "alignDesc": "出身克制仁厚的厄崔迪血脉，却在生存与复仇的狭缝里被迫启用宗教预言，最终背负六百亿亡魂的圣战枷锁。", "chronicleNote": "史家总爱争论穆阿迪布究竟是先知还是暴君；唯有在皇宫长廊听过他深夜沉默的人知道，他只是被困在自己视野里的囚徒。", "peerNotes": [{"by": "契妮", "text": "“只要你还是你自己，我就会一直爱你。可南方那场风暴之后，你不再只是乌苏尔了。”"}, {"by": "斯第尔格", "text": "“我不在乎你怎么称呼自己，你就是利桑·阿尔-盖布——沙漠写给我们的答案。”"}], "arc": [{"year": "10191 AG", "work": "《沙丘》第一部", "title": "卡拉丹的痛感盒与厄拉奇恩的血夜", "story": "十五岁的保罗在卡拉丹承受了莫希阿姆圣母的戈姆刺试炼，第一次觉察到梦境并非虚妄。转封沙丘后，一夜背叛夺走了父亲与家族基业，他在邓肯与岳医生的掩护下逃入深漠，并于塔布尔穴窟外以晶牙匕击杀詹米斯，亲手埋葬了那个温文尔雅的卡拉丹少年。"}, {"year": "10193 AG", "work": "《沙丘》第二部", "title": "生命之水与厄拉奇恩封帝", "story": "在沙漠中学会驾驭巨型沙虫并爱上契妮后，保罗一度拼命抗拒南方的狂热预言。直到菲德-罗萨夷平北方穴窟，他冒险饮下致命的生命之水，在生死边缘打通双系先祖记忆，看穿自己流着哈克南之血的讽刺真相。随后他以原子弹炸塌盾墙、骑虫击溃萨多卡，在皇座前斩杀菲德-罗萨并逼宫登基。"}, {"year": "10207 AG", "work": "《沙丘救世主》", "title": "十二年圣战与盲眼步入荒漠", "story": "称帝后的十二年银河圣战夺走了六百一十亿条性命，令保罗彻底厌倦了神权与预知编织的铁笼。在瓦拉赫九号密谋引发的石燃器核爆中失去双眼后，他仍靠灵视精准刺杀赛泰尔，在契妮难产离世的那一夜，以普通弗雷曼盲人的身份独自走入无尽黄沙。"}], "gear": [{"stage": "厄崔迪公爵印戒与奇异之道", "desc": "承袭雷托的鹰徽印戒与杰西卡秘传的姐妹会魅音、近身格斗训练，同时兼具门泰特潜质。"}, {"stage": "沙虫晶牙匕与钩矛", "desc": "以弗雷曼圣刃与驾虫双钩纵横深漠，彻底摆脱帝国护盾依赖，跻身宇宙顶级冷兵器战力。"}, {"stage": "全时域灵视与香料扳机", "desc": "饮下生命之水后洞悉过去与未来分岔，并握有随时摧毁厄拉科斯香料生态的终极威慑。"}], "feats": ["十五岁承受超常规强度的戈姆刺痛感盒试炼而纹丝不动", "成为有史以来唯一饮下生命之水并生还觉醒的男性先知", "率弗雷曼骑乘巨虫攻破厄拉奇恩，皇座厅决斗亲手刺杀菲德-罗萨", "双目失明后仍凭灵视精准掷出晶牙匕击杀变脸者赛泰尔"], "weaknesses": ["绝对预知本身化作命运囚笼，越看清未来越失去自由选择权", "无法对宇航领航员（如埃德里克）制造的灵视盲区进行直接探测", "对契妮的深爱成为阴谋集团屡次精准拿捏的情感软肋"], "eras": [{"year": 10191, "label": "卡拉丹少年 · 10191 AG", "scores": [5, 5, 4, 4, 6, 4], "summary": "兼具姐妹会与武器大师真传，灵视初醒但尚未经历深漠淬炼。"}, {"year": 10193, "label": "穆阿迪布 · 10193 AG", "scores": [7, 7, 7, 7, 7, 7], "summary": "饮下生命之水后的巅峰先知，战力、权势与灵视均达帝国顶点。"}, {"year": 10207, "label": "盲眼先知 · 10207 AG", "scores": [7, 6, 7, 7, 7, 6], "summary": "十二年圣战后身心俱疲，失明反而令他摆脱神权枷锁。"}]}, {"id": "jessica", "name": "杰西卡夫人", "real": "杰西卡·厄崔迪", "en": "LADY JESSICA", "group": "atreides", "groups": ["atreides", "bene_gesserit", "fremen"], "groupLabel": "厄崔迪 · 姐妹会", "faction": "厄崔迪家族 / 贝尼·杰瑟里特", "homeworld": "瓦拉赫九号（育于姐妹会）", "role": "公爵伴侣 / 弗雷曼圣母", "discipline": "魅音术 / 奇异之道 / 圣母记忆", "mbti": "INTJ", "shortStatus": "退隐卡拉丹", "debut": "《沙丘》(1965 / 2021)", "color": "#c89b6e", "tagline": "她因爱违抗了姐妹会万年铁律，却在绝境中亲手把儿子推上了冰冷的神坛。", "quote": "\"The weak must be converted first. The strong will follow.\"", "align": 4, "alignDesc": "在深爱家人的母亲与冷酷精密的贝尼·杰瑟里特棋手之间反复撕裂，必要时可以比任何政客都狠绝。", "chronicleNote": "人们总说保罗征服了沙漠，却忘了真正把预言种进南方人心底的，是那位穿着黑袍的弗雷曼圣母。", "peerNotes": [{"by": "莫希阿姆圣母", "text": "“你为了一个男人的骄傲，打乱了我们九十代人的心血。”"}, {"by": "雷托公爵", "text": "“我从未正式娶你，是怕断了联姻的政治退路；可在我心里，你一直都是公爵夫人。”"}], "arc": [{"year": "10175–10191 AG", "work": "《沙丘》第一部", "title": "违命产子与深漠逃亡", "story": "身为姐妹会精心培育的棋子（且自身正是哈克南男爵的私生女），杰西卡因深爱雷托擅自生下儿子保罗，将所有秘术倾囊相授。厄拉奇恩陷落后，她在险象环生的逃亡中用魅音术与奇异之道一次次护住儿子，甚至在塔布尔穴窟徒手制服斯第尔格赢下生机。"}, {"year": "10192–10193 AG", "work": "《沙丘》第二部", "title": "饮下生命之水与南方布道", "story": "为在部落站稳脚跟，怀有身孕的杰西卡饮下生命之水成为弗雷曼圣母，不仅承接了历代圣母记忆，也令腹中的厄莉亚提前觉醒。此后她化身冷酷的先知操盘手，南下以宗教预言收服数百万狂热信徒，亲手点燃了不可逆转的圣战之火。"}, {"year": "10207 AG", "work": "《沙丘救世主》", "title": "退守故土卡拉丹", "story": "保罗登基后，杰西卡与哥尼·哈莱克一同返回雨雾缭绕的卡拉丹，远离厄拉科斯愈发窒息的神权宫廷，在漫长岁月里独自咀嚼当年那一念母爱掀起的银河飓风。"}], "gear": [{"stage": "魅音术与真言感知", "desc": "能以细微声调变化瞬间瓦解敌方武装，并凭微表情与脉搏洞穿一切谎言。"}, {"stage": "普拉纳-宾杜奇异之道", "desc": "将全身肌肉神经化为精密武器，赤手空拳即可压制顶级沙漠战士。"}, {"stage": "圣母他者记忆", "desc": "承载数千年母系先祖的政治、生态与宗教操纵经验。"}], "feats": ["暗中培养出超越姐妹会预期的魁萨茨·哈德拉克", "在塔布尔穴窟外数秒内制服弗雷曼酋长斯第尔格", "孕期饮下生命之水并完成分子级解毒，继承弗雷曼圣母衣钵"], "weaknesses": ["孕期服毒令女儿厄莉亚沦为背负诅咒的“胎生异端”", "在政治操盘中过度倚重宗教狂热，与保罗及契妮渐生裂痕"], "eras": [{"year": 10191, "label": "公爵伴侣 · 10191 AG", "scores": [6, 6, 5, 4, 6, 4], "summary": "顶级姐妹会出身，兼具魅音与近身格斗，政治触觉极其敏锐。"}, {"year": 10193, "label": "弗雷曼圣母 · 10193 AG", "scores": [7, 6, 6, 6, 7, 6], "summary": "解锁圣母他者记忆，成为推动南方圣战落地的核心推手。"}]}, {"id": "leto", "name": "雷托公爵", "real": "雷托·厄崔迪一世", "en": "DUKE LETO ATREIDES", "group": "atreides", "groups": ["atreides"], "groupLabel": "厄崔迪家族", "faction": "厄崔迪家族 / 兰兹拉德", "homeworld": "卡拉丹", "role": "厄崔迪公爵 / 厄拉科斯总督", "discipline": "仁政统御 / 贵族军事指挥", "mbti": "ENFJ", "shortStatus": "已陨落", "debut": "《沙丘》(1965 / 2021)", "color": "#6f9a78", "tagline": "明知厄拉科斯是皇帝设下的断头台，仍挺直脊梁走进去——因为厄崔迪从不背弃荣誉与子民。", "quote": "\"A great man doesn't seek to lead. He's called to it.\"", "align": 0, "alignDesc": "兰兹拉德大宗族中最受敬仰的仁主，以忠诚换忠诚，宁可舍弃香料也要先救采矿车上的工人。", "chronicleNote": "我的父亲沙达姆四世一直嫉妒雷托，并非因为他的兵力，而是因为整个议会真心爱戴他。", "peerNotes": [{"by": "保罗", "text": "“父亲教会我，真正的领袖不是去索取权力，而是在风暴来临时站在最前面。”"}, {"by": "哈克南男爵", "text": "“多么高贵、多么令人作呕的厄崔迪式自尊——可惜它挡不住一把插在背后的刀。”"}], "arc": [{"year": "10191 AG", "work": "《沙丘》第一部", "title": "明知是局，仍赴沙丘", "story": "接到沙达姆四世转封厄拉科斯的诏书时，雷托一眼看穿这是联合哈克南的绝杀陷阱，但抗旨即遭全宇宙围剿。他果断押注“沙漠力量”，派邓肯联络弗雷曼人，并在沙虫吞噬采矿车的危机中亲驾扑翼机救出全部矿工，一夜赢得厄拉科斯人心。"}, {"year": "10191 AG · 深秋", "work": "《沙丘》第一部", "title": "厄拉奇恩终夜与毒牙反击", "story": "最信任的苏克医生岳突然倒戈关闭护盾，令雷托在毫无防备中被俘。面对趾高气扬的哈克南男爵，浑身麻痹的公爵在最后时刻咬碎岳医生悄悄植入的毒牙，用剧毒烟雾带走了彼得与一众护卫，虽未能拉男爵陪葬，却为保罗留下了“沙漠力量”的遗志与精神图腾。"}], "gear": [{"stage": "厄崔迪鹰徽公爵印戒", "desc": "象征家族正统与大宗族法理的信物，经岳医生之手转交保罗。"}, {"stage": "岳医生的剧毒假牙", "desc": "临终绝境里的最后武器，差点在厄拉奇恩宴会厅当场终结哈克南男爵。"}], "feats": ["在兰兹拉德大宗族议会中拥有令皇帝寝食难安的超高威望", "冒着沙虫吞噬的风险亲率扑翼机救出全部采矿车矿工", "绝境被俘后咬碎毒牙重创哈克南指挥中枢"], "weaknesses": ["过于信赖苏克医学会的绝对誓约，未能防备岳医生遭到情感挟持", "在尔虞我诈的帝国政治中，高洁的荣誉感反而缩小了他的狠辣余地"], "eras": [{"year": 10191, "label": "厄拉科斯总督 · 10191 AG", "scores": [6, 5, 2, 6, 6, 4], "summary": "极具人格魅力的仁政统帅，识破帝国陷阱却败于内鬼暗算。"}]}, {"id": "duncan", "name": "邓肯·艾达荷", "real": "邓肯·艾达荷 / 死灵海特", "en": "DUNCAN IDAHO // HAYT", "group": "atreides", "groups": ["atreides", "fremen"], "groupLabel": "厄崔迪 · 弗雷曼", "faction": "厄崔迪家族 / 基因学院剑圣", "homeworld": "杰迪主星（逃亡至卡拉丹）", "role": "剑圣 / 弗雷曼特使 / 死灵海特", "discipline": "吉纳兹剑术 / 门泰特死灵", "mbti": "ESTP", "shortStatus": "记忆觉醒", "debut": "《沙丘》(1965 / 2021)", "color": "#8fb39a", "tagline": "他曾为保罗母子死在萨多卡的刀锋下，十二年后又从特莱拉克斯的再生槽里走回来，亲手劈碎了洗脑枷锁。", "quote": "\"Dreams make good stories, but everything important happens when we're awake.\"", "align": 1, "alignDesc": "出身哈克南奴隶营却被厄崔迪救赎，对保罗与家族有着近乎绝对的赤诚与侠义。", "chronicleNote": "特莱拉克斯人以为死灵只是听话的傀儡，却低估了邓肯·艾达荷刻进骨髓里的忠诚。", "peerNotes": [{"by": "保罗", "text": "“他是我的剑术老师，也是我真正意义上的兄长——无论活过几次都是。”"}, {"by": "斯第尔格", "text": "“外星人里难得一见的硬汉，连弗雷曼战士都愿称他一声兄弟。”"}], "arc": [{"year": "10191 AG", "work": "《沙丘》第一部", "title": "孤身探漠与生态站死战", "story": "受雷托公爵密令提前潜入深漠，凭坦荡与武勇赢得斯第尔格与弗雷曼人的尊重。厄拉奇恩陷落后，他驾机救出保罗与杰西卡，在帝国生态观测站外独自堵死闸门，以重伤之躯斩杀十余名萨多卡精锐，用生命为保罗母子抢下逃出生天的时间。"}, {"year": "10207 AG", "work": "《沙丘救世主》", "title": "死灵海特归来与前世觉醒", "story": "十二年后，特莱拉克斯回收他的遗体培育出机械眼的门泰特死灵“海特”，作为礼物送进皇宫并埋下刺杀保罗的潜意识指令。然而在触发刺杀的瞬间，海特对保罗的深厚情谊硬生生冲破了基因编程，找回邓肯·艾达荷的完整前世记忆，成为厄崔迪最稳固的守护者。"}], "gear": [{"stage": "吉纳兹双刃与扑翼机特技", "desc": "毕业于帝国顶级吉纳兹剑术学院，短兵相接足以压制精锐萨多卡。"}, {"stage": "特莱拉克斯门泰特强化", "desc": "重生为海特后拥有金属义眼与门泰特逻辑推演能力，智武双全。"}], "feats": ["成为首位真正打入弗雷曼穴窟并赢得酋长尊重的厄崔迪使者", "生态观测站外孤身血战萨多卡精锐，成功掩护保罗母子突围", "成为宇宙史上首个自主冲破洗脑、完整恢复前世记忆的死灵"], "weaknesses": ["直率重情的性格容易在复杂宫廷权谋中成为敌方投饵目标", "作为死灵重生初期长期受困于自我身份撕裂与潜意识暗示"], "eras": [{"year": 10191, "label": "厄崔迪剑圣 · 10191 AG", "scores": [4, 7, 1, 3, 6, 6], "summary": "顶级冷兵器宗师与侦察王牌，忠勇无双。"}, {"year": 10207, "label": "死灵海特 · 10207 AG", "scores": [6, 7, 2, 4, 7, 5], "summary": "叠加门泰特算力与打破洗脑的绝对意志，智武兼备。"}]}, {"id": "gurney", "name": "哥尼·哈莱克", "real": "哥尼·哈莱克", "en": "GURNEY HALLECK", "group": "atreides", "groups": ["atreides"], "groupLabel": "厄崔迪家族", "faction": "厄崔迪家族 / 走私者首领", "homeworld": "杰迪主星（流亡卡拉丹）", "role": "武器大师 / 吟游诗人 / 战帅", "discipline": "霍尔茨曼盾战 / 巴利塞琴", "mbti": "ISTJ", "shortStatus": "退隐卡拉丹", "debut": "《沙丘》(1965 / 2021)", "color": "#8a9a6e", "tagline": "脸上留着拉班抽出的墨藤鞭疤，左手弹巴利塞琴吟诗，右手教出了整个宇宙最致命的剑客。", "quote": "\"Mood? What has mood to do with it? You fight when the necessity arises!\"", "align": 1, "alignDesc": "粗粝如礁石却满怀诗意的铁血老兵，对哈克南恨之入骨，对厄崔迪父子忠心不二。", "chronicleNote": "人们记住哥尼·哈莱克是因为他斩落拉班的利刃，可他自己最在意的，永远是卡拉丹海风里的那把九弦琴。", "peerNotes": [{"by": "保罗", "text": "“哪怕在最绝望的沙暴里，只要听见哥尼骂人的声音，我就知道厄崔迪还没有亡。”"}, {"by": "拉班", "text": "“我早该在奴隶坑里彻底拧断那个丑八怪的脖子！”"}], "arc": [{"year": "10191 AG", "work": "《沙丘》第一部", "title": "严师护主与厄拉奇恩突围", "story": "妹妹惨死于哈克南之手、脸颊被拉班抽下永久鞭疤的哥尼，被厄崔迪收留后成为保罗最严厉的武器大师。厄拉奇恩陷落之夜，他率残部杀出火海，隐姓埋名成为沙漠香料走私者首领，静待复仇良机。"}, {"year": "10193 AG", "work": "《沙丘》第二部", "title": "重逢旧主与手刃拉班", "story": "在一次伏击香料收割机的行动中与失散两年的保罗重逢，立刻交出厄崔迪秘密封存的家族原子弹。在厄拉奇恩大决战中，他冲入敌阵与宿敌“野兽”拉班狭路相逢，干脆利落地一刀了结了半生血仇。"}], "gear": [{"stage": "霍尔茨曼护盾与短刃", "desc": "帝国一流的盾战大师，将“慢刀破盾”的节奏刻进了保罗的肌肉记忆。"}, {"stage": "厄崔迪家族原子弹秘钥", "desc": "掌控着炸塌厄拉奇恩盾墙的关键战略威慑武器。"}], "feats": ["在厄拉奇恩灭顶之灾中带出厄崔迪残部并在沙漠存活两年", "与保罗重逢后献上家族原子武器库，扭转决战格局", "厄拉奇恩决战中亲手斩杀宿敌格洛苏·拉班"], "weaknesses": ["对哈克南与内鬼的刻骨仇恨曾令他险些误伤杰西卡夫人", "偏向纯正统军事思维，对保罗掀起的宗教狂热始终心存警惕"], "eras": [{"year": 10191, "label": "武器大师 · 10191 AG", "scores": [5, 6, 1, 3, 6, 5], "summary": "经验老辣的近卫统帅，精通盾战与部队指挥。"}, {"year": 10193, "label": "帝国战帅 · 10193 AG", "scores": [5, 6, 1, 5, 6, 6], "summary": "历经两年沙漠走私历练，终结宿敌并辅佐新帝登基。"}]}, {"id": "thufir", "name": "杜菲·哈瓦特", "real": "杜菲·哈瓦特", "en": "THUFIR HAWAT", "group": "atreides", "groups": ["atreides", "harkonnen"], "groupLabel": "厄崔迪 · 门泰特", "faction": "厄崔迪家族 / 门泰特学派", "homeworld": "卡拉丹（效力三代）", "role": "暗杀大师 / 门泰特首席幕僚", "discipline": "门泰特人脑推演 / 反间谍", "mbti": "ISTJ", "shortStatus": "忠义自绝", "debut": "《沙丘》(1965 / 2021)", "color": "#8d9986", "tagline": "为厄崔迪三代公爵算尽天下阴谋的老牌门泰特，一生唯独算漏了一颗绝不该背叛的苏克之心。", "quote": "\"The Harkonnens will bleed us dry if we don't bleed them first.\"", "align": 3, "alignDesc": "极端务实的情报与暗杀总管，一切推演只服务于厄崔迪存亡，哪怕错判也愿以死谢罪。", "chronicleNote": "门泰特最可怕的弱点从不是算力不够，而是当仇恨与假情报同时染红了沙弗汁液。", "peerNotes": [{"by": "雷托公爵", "text": "“杜菲跟了我父亲一辈子，只要他还在，卡拉丹的夜里就没人敢伸手。”"}, {"by": "哈克南男爵", "text": "“把厄崔迪最老辣的大脑拴在毒药项圈上，真是一笔划算的买卖。”"}], "arc": [{"year": "10191 AG", "work": "《沙丘》第一部", "title": "错判内鬼与厄拉奇恩被俘", "story": "服侍厄崔迪三代的资深门泰特兼暗杀大师，抵沙丘前便敏锐察觉皇室敌意。然而他落入哈克南刻意散播的假线索，将怀疑锁定在杰西卡夫人身上，彻底忽视了受苏克誓约约束的岳医生，最终在萨多卡突袭中兵败被俘。"}, {"year": "10193 AG", "work": "《沙丘》原著终章", "title": "潜伏哈克南与以死赎罪", "story": "彼得死后，男爵用慢性毒药控制哈瓦特充当自己的新门泰特。哈瓦特在敌营隐忍周旋，暗中挑拨菲德-罗萨与男爵的矛盾；直至厄拉奇恩终战前被指派暗杀保罗时，老门泰特得知杰西卡无辜，毅然拒绝出手并微笑赴死在少主怀中。"}], "gear": [{"stage": "门泰特沙弗推演体系", "desc": "在无计算机时代依靠纯人脑完成海量军情、经济与暗杀路径建模。"}, {"stage": "厄崔迪反间谍网", "desc": "统筹全家族暗哨、防毒检测与刺客反制系统。"}], "feats": ["辅佐厄崔迪三代家主在兰兹拉德波诡云谲的政治博弈中屹立不倒", "身陷哈克南毒药控制仍暗中离间男爵与菲德-罗萨", "终战前宁可自绝也不愿向保罗挥出毒针，以死守住忠义"], "weaknesses": ["过度迷信苏克医学会“绝对不可破戒”的既有前提，导致致命盲区", "年事已高，面对皇帝与哈克南联手的超规格突袭力不从心"], "eras": [{"year": 10191, "label": "厄崔迪门泰特 · 10191 AG", "scores": [7, 3, 1, 5, 6, 3], "summary": "帝国顶级的老牌门泰特与暗杀总管，唯独败于苏克盲区。"}]}, {"id": "yueh", "name": "岳医生", "real": "惠灵顿·岳", "en": "DR. WELLINGTON YUEH", "group": "atreides", "groups": ["atreides"], "groupLabel": "厄崔迪 · 苏克", "faction": "苏克医学会 / 厄崔迪家医", "homeworld": "帝国核心星域", "role": "苏克医师 / 厄拉奇恩内应", "discipline": "苏克医学 / 毒理设计", "mbti": "ISFJ", "shortStatus": "已陨落", "debut": "《沙丘》(1965 / 2021)", "color": "#9c4a3a", "tagline": "他亲手撕碎了苏克学派千年不破的誓约，也亲手在毁灭的灰烬里给保罗留下了复仇的火种。", "quote": "\"A million deaths were not enough for Yueh!\"", "align": 4, "alignDesc": "被酷刑折磨妻子的噩梦逼入绝境的悲剧人物：背叛了最敬重的公爵，却用生命布下了反杀男爵与保全保罗的双重暗棋。", "chronicleNote": "史书诅咒了他一千年，却少有人愿承认：若没有岳医生藏进背包的两套蒸馏服，帝国历史上根本不会有穆阿迪布。", "peerNotes": [{"by": "雷托公爵", "text": "“我原谅你，惠灵顿……只要保罗和杰西卡还活着。”"}, {"by": "哈克南男爵", "text": "“一个以为能用交易换回妻子的蠢货——可他藏在公爵嘴里的那颗牙差点要了我的命。”"}], "arc": [{"year": "10191 AG", "work": "《沙丘》第一部", "title": "破戒关闭护盾与双重暗棋", "story": "额头刻有帝国最高信任标记“苏克菱印”的岳医生，因挚爱妻子万娜落入哈克南酷刑室，在疯狂折磨下打破了被认为“绝对不可能违背”的医学誓约。厄拉奇恩之夜，他关闭护盾并麻痹雷托公爵，却同时悄悄给公爵装上致命毒牙，并把公爵印戒与蒸馏服塞进保罗母子的逃生包。最终他在确认万娜已死后被彼得冷酷刺杀。"}], "gear": [{"stage": "苏克菱印与神经麻痹镖", "desc": "享有全家族最高权限，令他得以在毫无防备下放倒公爵并关闭全城护盾。"}, {"stage": "毒牙与深漠逃生包", "desc": "一手造就厄崔迪覆灭，也一手保住了保罗的生机与法理印戒。"}], "feats": ["成为苏克医学会史上唯一被攻破心理防线、改写帝国格局的破戒者", "在绝境中精密设计毒牙反杀男爵并成功送出保罗母子逃生装备"], "weaknesses": ["对妻子万娜的执念彻底瓦解了他的理智与防线", "天真以为男爵会信守承诺放过妻子，最终落得身死名裂"], "eras": [{"year": 10191, "label": "苏克家医 · 10191 AG", "scores": [5, 2, 1, 2, 4, 2], "summary": "无武力却以一己之私与双刃暗棋掀翻了整座厄拉奇恩。"}]}, {"id": "alia", "name": "厄莉亚·厄崔迪", "real": "圣女厄莉亚·厄崔迪", "en": "ALIA ATREIDES // ST. ALIA OF THE KNIFE", "group": "atreides", "groups": ["atreides", "fremen", "bene_gesserit"], "groupLabel": "厄崔迪 · 姐妹会", "faction": "厄崔迪帝国 / 胎生圣母", "homeworld": "厄拉科斯", "role": "利刃圣女 / 帝国摄政王", "discipline": "胎生他者记忆 / 奇异之道", "mbti": "INTP", "shortStatus": "帝国摄政", "debut": "《沙丘》(1965 / 2024)", "color": "#7f88d6", "tagline": "还未出生便承受了数千年先祖的喧嚣，她是令圣母颤栗的“异端”，也是保罗离去后独撑帝国的利刃圣女。", "quote": "\"How can this be? For he is the Kwisatz Haderach!\"", "align": 5, "alignDesc": "用孩童的躯壳装着几千岁先祖的冷峻智慧，既深爱兄长，又终生在与意识深处的群魂噪音搏斗。", "chronicleNote": "人们跪拜她为利刃圣女，却从未想过，一个从未拥有过童年的灵魂要如何独自抵挡千万个死者的低语。", "peerNotes": [{"by": "莫希阿姆圣母", "text": "“退后！异端！你不该存在于这个世界上！”"}, {"by": "保罗", "text": "“我把妹妹留在神殿与群魂之间，这是我最愧对她的事。”"}], "arc": [{"year": "10193 AG", "work": "《沙丘》原著 / 电影第二部", "title": "子宫里的觉醒与圣母震颤", "story": "杰西卡在怀胎时饮下生命之水，令尚未成形的厄莉亚直接继承了历代圣母的全部记忆，被姐妹会畏惧地称为“异端”。在原著中，年幼的她便在厄拉奇恩决战中亲手用戈姆刺毒针刺死了外祖父哈克南男爵。"}, {"year": "10207 AG", "work": "《沙丘救世主》", "title": "利刃圣女与帝国摄政", "story": "圣战十二年后，成长为少女的厄莉亚执掌穆阿迪布神殿，以惊人的冷酷与敏锐协助兄长周旋于四方阴谋之间，并与重生觉醒的邓肯·艾达荷坠入爱河。保罗失明走入深漠后，她独自接过帝国摄政重担，却也越来越难压制体内危险先祖的低语。"}], "gear": [{"stage": "胎生他者记忆与戈姆刺", "desc": "天生拥有数千年母系与父系先祖知识，举手投足皆带远超年龄的威压。"}, {"stage": "高阶格斗训练机与晶牙匕", "desc": "每日与致命自动训练傀儡对练，将奇异之道磨砺到令人胆寒的境地。"}], "feats": ["以胎生圣母之姿令帝国真言师莫希阿姆当场失态战栗", "在《沙丘救世主》中协助识破瓦拉赫九号密谋并稳定帝国神权", "保罗离去后独力接任阿特雷迪斯帝国摄政王"], "weaknesses": ["缺乏独立成长的自我护盾，长期面临先祖人格夺舍的精神危机", "极度孤独，既无法融入凡人，又被贝尼·杰瑟里特视为禁忌"], "eras": [{"year": 10193, "label": "胎生圣女 · 10193 AG", "scores": [5, 4, 6, 4, 5, 4], "summary": "生而知之的神秘幼童，令姐妹会视若梦魇。"}, {"year": 10207, "label": "帝国摄政 · 10207 AG", "scores": [6, 6, 6, 7, 5, 5], "summary": "神殿之主与帝国摄政，智武超群但内心暗流汹涌。"}]}, {"id": "chani", "name": "契妮", "real": "契妮·凯恩斯", "en": "CHANI", "group": "fremen", "groups": ["fremen", "atreides"], "groupLabel": "弗雷曼人", "faction": "弗雷曼人 / 塔布尔穴窟", "homeworld": "厄拉科斯", "role": "菲达金战士 / 保罗挚爱", "discipline": "深漠游击战 / 晶牙匕", "mbti": "ISTP", "shortStatus": "产子离世", "debut": "《沙丘》(1965 / 2021)", "color": "#d4844a", "tagline": "当全宇宙都在跪拜穆阿迪布，只有她还倔强地看着那个叫保罗的男孩，提醒他别被神权吞噬。", "quote": "\"This prophecy is how they enslave us!\"", "align": 2, "alignDesc": "清醒、炽烈、拒绝一切神权盲从的沙漠战士；爱得毫无保留，也敢在千军万马前转身离去。", "chronicleNote": "保罗给了我皇后的名分，却把所有的晨昏、泪水与真心，都留给了那个叫契妮的沙漠姑娘。", "peerNotes": [{"by": "保罗", "text": "“只要我还有一口气，我爱的就只有你。史书会把你称为妃子，可我们彼此都知道真相。”"}, {"by": "伊如兰公主", "text": "“她什么头衔都没有，却拥有我这辈子最想要的东西。”"}], "arc": [{"year": "10191–10193 AG", "work": "《沙丘》第一、二部", "title": "沙漠引路人与清醒的叛逆者", "story": "帝国生态官列特·凯恩斯之女、塔布尔穴窟最敏捷的菲达金战士。她教保罗在沙海里用弗雷曼的方式行走、潜伏与战斗，也与他坠入炙热爱河。当杰西卡在南方掀起救世主狂潮时，契妮始终拒绝向宗教预言低头，在保罗宣布迎娶伊如兰以换取皇位的那一刻，她毅然骑上沙虫独自奔向深漠。"}, {"year": "10207 AG", "work": "《沙丘救世主》", "title": "十二年相守与双子降生", "story": "称帝后的十二年里，契妮是唯一能拉住保罗不彻底滑向非人神性的锚点。尽管长期遭到伊如兰暗中投放避孕药，她仍以弗雷曼古法调理受孕，最终在石燃器阴影笼罩的动荡之夜生下雷托二世与甘妮玛，燃尽生命走完了一生。"}], "gear": [{"stage": "弗雷曼晶牙匕与毛瑟毒镖枪", "desc": "极度擅长沙丘伏击与无盾近身搏杀，一击致命。"}, {"stage": "深漠蒸馏服与沙虫钩矛", "desc": "生于沙海、长于沙海的顶级沙漠生存专家。"}], "feats": ["作为菲达金精锐多次重创哈克南香料收割机与巡逻艇", "在南方圣战狂热中成为几乎唯一保持人间清醒的核心人物", "冲破宫廷避孕阴谋生下阿特雷迪斯双子，延续人类血脉"], "weaknesses": ["在帝国顶层宫廷权谋与姐妹会隐秘下毒面前缺乏制度防备", "无法阻止保罗被更大的历史惯性与预知视野推向神坛"], "eras": [{"year": 10193, "label": "菲达金战士 · 10193 AG", "scores": [5, 6, 2, 3, 7, 7], "summary": "沙漠里的自由利刃，意志炽烈、身手矫健。"}, {"year": 10207, "label": "先知挚爱 · 10207 AG", "scores": [5, 5, 2, 5, 7, 6], "summary": "宫廷风暴中守护保罗人性的最后锚点。"}]}, {"id": "stilgar", "name": "斯第尔格", "real": "斯第尔格", "en": "STILGAR", "group": "fremen", "groups": ["fremen"], "groupLabel": "弗雷曼人", "faction": "弗雷曼人 / 塔布尔穴窟", "homeworld": "厄拉科斯", "role": "穴窟酋长 / 帝国国务卿", "discipline": "沙虫骑术 / 部落统御", "mbti": "ESFJ", "shortStatus": "帝国重臣", "debut": "《沙丘》(1965 / 2021)", "color": "#c97a3d", "tagline": "他最初只把保罗当成可造之材的沙漠兄弟，最终却亲手把自己变成了圣战最虔诚的布道者。", "quote": "\"Lisan al-Gaib! As it was written!\"", "align": 0, "alignDesc": "重水律、守古训、对部落生死负责的硬汉酋长；一旦认定救世主降临，便献上毫无保留的狂热效忠。", "chronicleNote": "保罗曾哀叹自己把一位骄傲的沙漠自由民酋长，变成了一个只懂仰望神迹的狂信徒。", "peerNotes": [{"by": "邓肯·艾达荷", "text": "“在厄拉科斯，斯第尔格吐在地上的那一口唾沫，比皇帝的金印更有分量。”"}, {"by": "保罗", "text": "“我失去了一位平等的朋友，换来了一位无敌的信徒。”"}], "arc": [{"year": "10191–10193 AG", "work": "《沙丘》第一、二部", "title": "塔布尔酋长与利桑·阿尔-盖布信徒", "story": "厄拉科斯最负盛名的穴窟酋长，以严明水律和强悍战力带领族人在哈克南铁蹄下生存。收留保罗母子后，他亲眼见证保罗击杀詹米斯、驾驭巨型沙虫并饮下生命之水，内心从审慎观察彻底转为虔诚狂热，主动退让酋长之位拥护保罗开启圣战。"}, {"year": "10207 AG", "work": "《沙丘救世主》", "title": "从自由战士到帝国总管", "story": "保罗登基后，斯第尔格被任命为帝国核心国务重臣。他在金碧辉煌的皇宫里一边怀念昔日简朴的沙漠穴窟，一边死守阿特雷迪斯王朝的安危，最终在保罗步入深漠后继续忠心守护厄莉亚与双胞胎。"}], "gear": [{"stage": "弗雷曼晶牙匕与沙虫钩矛", "desc": "精通巨虫召唤与集群冲锋战术的顶级沙漠指挥官。"}, {"stage": "塔布尔穴窟水契与号令权", "desc": "在全厄拉科斯弗雷曼部落间拥有极高威望。"}], "feats": ["数十年来领导塔布尔穴窟在哈克南高压绞杀下屹立不倒", "率领弗雷曼沙虫重骑在厄拉奇恩决战正面击溃萨多卡禁卫军", "协助稳定穆阿迪布称帝后的庞大帝国行政体系"], "weaknesses": ["对救世主预言的深层虔诚令他几乎丧失对保罗决策的独立质疑能力", "不擅长应对姐妹会与特莱拉克斯式的宫廷阴谋"], "eras": [{"year": 10193, "label": "穴窟酋长 · 10193 AG", "scores": [5, 6, 1, 5, 6, 7], "summary": "沙漠游击战大师与部落领袖，深漠生存无可挑剔。"}, {"year": 10207, "label": "帝国国务卿 · 10207 AG", "scores": [5, 5, 1, 6, 6, 6], "summary": "坐镇帝国中枢的忠臣，却也背负着自由逝去的怅惘。"}]}, {"id": "liet", "name": "列特·凯恩斯", "real": "列特·凯恩斯博士", "en": "DR. LIET-KYNES", "group": "fremen", "groups": ["fremen", "imperium"], "groupLabel": "弗雷曼 · 帝国", "faction": "帝国生态学家 / 弗雷曼暗领", "homeworld": "厄拉科斯", "role": "变革裁决官 / 行星生态学家", "discipline": "行星生态改造 / 沙漠科学", "mbti": "INTJ", "shortStatus": "已牺牲", "debut": "《沙丘》(1965 / 2021)", "color": "#5b9a8b", "tagline": "名义上是中立的帝国裁决官，心底却藏着把整颗沙丘变成绿洲的百年大梦。", "quote": "\"I serve only one master. His name is Shai-Hulud.\"", "align": 1, "alignDesc": "站在科学、生态与人民一侧的理想主义者，在帝国背信弃义的那一夜毅然撕下中立面具。", "chronicleNote": "所有大宗族都在沙丘上争夺香料，唯有凯恩斯父女（子）把耳朵贴在沙地上，倾听这颗星球自己的呼吸。", "peerNotes": [{"by": "雷托公爵", "text": "“如果厄拉科斯还有一位真正懂这颗星球的人，那就是凯恩斯。”"}, {"by": "保罗", "text": "“你的生态之梦，我会用帝国的权柄替你变成现实——哪怕它会彻底改变沙丘。”"}], "arc": [{"year": "10191 AG", "work": "《沙丘》第一部", "title": "撕下中立面具与慷慨赴死", "story": "身兼帝国行星生态学家与弗雷曼隐秘精神领袖双重身份，毕生推动将厄拉科斯改造为绿色天堂的百年计划。目睹雷托公爵舍弃香料抢救矿工后深受触动；厄拉奇恩陷落之夜，凯恩斯冒死将保罗与杰西卡送入秘密生态观测站，最终在荒漠中被萨多卡围攻时主动引来巨型沙虫与敌同归于尽。"}], "gear": [{"stage": "帝国生态观测站与水文档案", "desc": "掌握整个厄拉科斯地下水脉、沙鳟循环与绿色改造蓝图。"}, {"stage": "弗雷曼锤击器与蒸馏服", "desc": "精通沙虫习性，临终前以锤击器召唤沙虫反杀追兵。"}], "feats": ["延续百年生态改造计划，在深漠秘密构筑庞大地下蓄水网络", "在厄拉奇恩灭顶之夜冒死接应并掩护保罗母子成功逃入深漠", "面对萨多卡围杀毫无惧色，召唤沙虫与敌同归于尽"], "weaknesses": ["夹在帝国公职与弗雷曼秘密使命之间，孤身难抗萨多卡主力清剿", "未能预见到绿色生态改造本身也会反过来威胁沙虫与香料的存续"], "eras": [{"year": 10191, "label": "变革裁决官 · 10191 AG", "scores": [6, 4, 1, 5, 7, 7], "summary": "厄拉科斯最博学的生态先驱，以生命护住了沙丘的未来。"}]}, {"id": "jamis", "name": "詹米斯", "real": "詹米斯", "en": "JAMIS", "group": "fremen", "groups": ["fremen"], "groupLabel": "弗雷曼人", "faction": "弗雷曼人 / 塔布尔穴窟", "homeworld": "厄拉科斯", "role": "穴窟战士", "discipline": "无盾晶牙匕搏杀", "mbti": "ESTP", "shortStatus": "决斗阵亡", "debut": "《沙丘》(1965 / 2021)", "color": "#c76e38", "tagline": "他既是保罗灵视中温柔的“沙漠引路人”，也是现实里逼着少年流下第一滴血的残酷考官。", "quote": "\"I invoke the Amtal Rule!\"", "align": 5, "alignDesc": "脾气暴烈、捍卫部落纯血荣誉的典型深漠战士，虽死于决斗，却以另一种方式成就了穆阿迪布。", "chronicleNote": "保罗在詹米斯的葬礼上流下了珍贵的泪水——弗雷曼人视之为给死者献水，却不知那是少年在祭奠自己逝去的纯真。", "peerNotes": [{"by": "保罗", "text": "“在另一条未来的时间线里，他本是我的朋友与导师。”"}, {"by": "斯第尔格", "text": "“詹米斯是个好战士，只是火气太旺，不懂得什么时候该收起刀。”"}], "arc": [{"year": "10191 AG", "work": "《沙丘》第一部", "title": "塔布尔穴窟外的阿姆拉尔试炼", "story": "塔布尔穴窟里骁勇善战却桀骜不驯的战士。见杰西卡制服斯第尔格后怒不可遏，按部落法典向保罗发起塔哈迪生死决斗。战斗中他多次逼近保罗死穴，却最终败在保罗极速适应无盾格斗的一记反杀之下，倒在厄拉科斯的乱石堆中，成为保罗跨入沙漠人生的第一块血色里程碑。"}], "gear": [{"stage": "弗雷曼晶牙匕", "desc": "纯熟的无护盾贴身快刀技法，极具实战压迫感。"}], "feats": ["以传统无盾快刀逼出保罗在绝境中的全部战斗潜能", "用死亡为保罗完成进入弗雷曼社会的血色成人礼"], "weaknesses": ["性情冲动易怒，轻视外来少年的奇异之道底蕴"], "eras": [{"year": 10191, "label": "塔布尔战士 · 10191 AG", "scores": [3, 5, 1, 2, 5, 6], "summary": "典型的深漠硬汉，死于自己发起的阿姆拉尔试炼。"}]}, {"id": "shishakli", "name": "希沙克利", "real": "希沙克利", "en": "SHISHAKLI", "group": "fremen", "groups": ["fremen"], "groupLabel": "弗雷曼人", "faction": "弗雷曼人 / 菲达金", "homeworld": "厄拉科斯", "role": "菲达金女战士 / 契妮挚友", "discipline": "深漠突击 / 沙虫召唤", "mbti": "ESFP", "shortStatus": "英勇就义", "debut": "《沙丘》第二部 (2024)", "color": "#d28848", "tagline": "她把自己的钩矛递给了初入深漠的保罗，最终却为了掩护北方穴窟撤离，在菲德-罗萨面前昂首赴死。", "quote": "\"May thy knife chip and shatter.\"", "align": 2, "alignDesc": "豪爽、无畏、重情义的北方弗雷曼战士，象征着尚未被帝国神权驯化的自由沙漠魂。", "chronicleNote": "史书往往只记载圣战的统帅，却很少留下那些在北方火海里为同伴断后的普通弗雷曼名字。", "peerNotes": [{"by": "契妮", "text": "“她是最好的姐妹，也是哈克南永远打不弯的脊梁。”"}, {"by": "保罗", "text": "“是她借给我第一副沙虫钩矛，让我真正站上了巨虫的脊背。”"}], "arc": [{"year": "10192–10193 AG", "work": "《沙丘》第二部", "title": "赠予钩矛与北方穴窟就义", "story": "契妮最亲密的菲达金战友。在保罗接受骑乘沙虫试炼前，她爽快地将自己的钩矛与锤击器递给这个外星少年，见证穆阿迪布的诞生。菲德-罗萨接管北方发动大清剿时，希沙克利为掩护族人撤离落入敌手，面对折磨拒不吐露保罗行踪，最终惨烈牺牲在哈克南的屠刀下。"}], "gear": [{"stage": "沙虫双钩与锤击器", "desc": "弗雷曼骑虫标配，也是她亲手托付给保罗的信任之物。"}], "feats": ["在北方游击战中屡次协助保罗与契妮伏击哈克南采矿队", "被菲德-罗萨俘虏后宁死不屈，守住了北方穴窟的秘密"], "weaknesses": ["面对哈克南重炮轰炸与压倒性兵力围剿难以孤身突围"], "eras": [{"year": 10193, "label": "菲达金战士 · 10193 AG", "scores": [4, 5, 1, 2, 7, 7], "summary": "坚贞无畏的沙漠女战士，以牺牲点燃北方最后的怒火。"}]}, {"id": "baron", "name": "哈克南男爵", "real": "弗拉基米尔·哈克南", "en": "BARON VLADIMIR HARKONNEN", "group": "harkonnen", "groups": ["harkonnen"], "groupLabel": "哈克南家族", "faction": "哈克南家族 / 兰兹拉德", "homeworld": "杰迪主星", "role": "哈克南家族家主 / 沙丘前总督", "discipline": "权谋操纵 / 反重力悬浮", "mbti": "ENTJ", "shortStatus": "已被刺杀", "debut": "《沙丘》(1965 / 2021)", "color": "#9e4332", "tagline": "他用八十年香料暴利与冷酷算计吞掉了厄崔迪，却在最得意的时刻，栽在了自己亲外孙手里。", "quote": "\"My desert. My Arrakis. My Dune.\"", "align": 6, "alignDesc": "贪婪、残忍且极富耐心的老辣阴谋家，将人命、家族与星球都视作 CHOAM 账本上的筹码。", "chronicleNote": "人们总被男爵臃肿浮空的皮囊迷惑，忘了在那副病态躯体里藏着兰兹拉德最冷血的商业与政治大脑。", "peerNotes": [{"by": "保罗", "text": "“外祖父，你死了——而你最看不起的沙漠正踩在你的喉咙上。”"}, {"by": "沙达姆四世", "text": "“我需要一条足够凶狠的恶犬替我咬死雷托，却没想到这条恶犬还惦记着我的皇位。”"}], "arc": [{"year": "10191 AG", "work": "《沙丘》第一部", "title": "设局覆灭厄崔迪与毒牙惊魂", "story": "为彻底清除百年宿敌，男爵不惜向皇帝低头换取萨多卡援军、买通岳医生破除苏克铁律，一夜之间血洗厄拉奇恩。然而就在他得意地俯视被俘的雷托公爵时，差点死在公爵咬碎的毒牙之下，虽靠悬浮器保命却失去了得力门泰特彼得。"}, {"year": "10193 AG", "work": "《沙丘》第二部", "title": "押注菲德与血脉反噬", "story": "男爵故意纵容残暴的拉班压榨沙丘，企图待民怨沸腾后再推英俊聪慧的侄子菲德-罗萨出来充当“救世主”，借机染指皇位。然而穆阿迪布掀起的沙虫风暴彻底击碎了他的美梦；厄拉奇恩决战中，他被亲外孙保罗当面揭穿血脉真相，最终倒在复仇利刃之下。"}], "gear": [{"stage": "反重力悬浮腰带与油浴疗养舱", "desc": "抵消惊人体重，令他在空中无声滑行，并在毒牙事件中救了他一命。"}, {"stage": "杰迪主星香料财库与暗杀网", "desc": "以庞大香料财富收买宇航公会、压迫大宗族并操纵奴隶经济。"}], "feats": ["策划并执行了堪称帝国史教科书级的“厄拉奇恩一夜覆灭”大阴谋", "成为宇宙史上极少数成功攻破苏克医师心理防线的权谋家", "在雷托公爵的剧毒暗算下凭借悬浮器极限逃生"], "weaknesses": ["致命的傲慢令他未确认保罗母子尸身，放任心腹大患在深漠壮大", "为发动突袭背负巨额宇航运费债务，反被皇帝与公会掐住命门"], "eras": [{"year": 10191, "label": "沙丘霸主 · 10191 AG", "scores": [7, 2, 1, 7, 5, 2], "summary": "冷酷精密的幕后巨鳄，一夜覆灭厄崔迪。"}, {"year": 10193, "label": "暮年失算 · 10193 AG", "scores": [6, 1, 1, 6, 4, 1], "summary": "低估沙漠力量与弗雷曼规模，最终死于外孙之手。"}]}, {"id": "feyd", "name": "菲德-罗萨", "real": "菲德-罗萨·哈克南", "en": "FEYD-RAUTHA HARKONNEN", "group": "harkonnen", "groups": ["harkonnen"], "groupLabel": "哈克南家族", "faction": "哈克南家族 / 姐妹会备选血脉", "homeworld": "杰迪主星", "role": "哈克南继承人 / 帝国决斗勇士", "discipline": "角斗场杀戮 / 毒刃快攻", "mbti": "ESTP", "shortStatus": "决斗阵亡", "debut": "《沙丘》(1965 / 2024)", "color": "#b34936", "tagline": "他本是姐妹会为厄崔迪女儿准备的另一半血脉——保罗的黑暗镜像，一个享受纯粹杀戮的猎手。", "quote": "\"May thy knife chip and shatter.\"", "align": 8, "alignDesc": "在杰迪主星黑太阳与角斗场里长大的顶级掠食者，既嗜血残忍，又对势均力敌的荣誉决斗抱有病态狂热。", "chronicleNote": "若杰西卡当年听从姐妹会生下女儿，菲德-罗萨本会成为那位新救世主的父亲——命运的讽刺莫过于此。", "peerNotes": [{"by": "玛戈特·芬伦夫人", "text": "“他是个彻底的疯子，却也是一把能扛住痛感盒的绝世凶刃。”"}, {"by": "哈克南男爵", "text": "“拉班只懂挥鞭子，而菲德懂得怎么一边微笑一边割断喉咙。”"}], "arc": [{"year": "10193 AG", "work": "《沙丘》第二部", "title": "黑太阳角斗场与清剿北方", "story": "哈克南男爵精心培养的继承人，在杰迪主星成年礼角斗场上徒手斩杀未下药的厄崔迪残兵，令全星狂热，并冷静通过玛戈特·芬伦夫人的戈姆刺试炼留下基因血脉。取代拉班接管厄拉科斯后，他以雷霆重炮夷平北方穴窟，逼得保罗不得不南下饮用生命之水。"}, {"year": "10193 AG · 终战", "work": "《沙丘》第二部", "title": "厄拉奇恩皇座厅生死决斗", "story": "沙达姆四世兵败后，菲德-罗萨主动请缨代表皇帝与保罗进行传统冷兵器决斗。面对全盛时期的穆阿迪布，他凭借鬼魅般的步伐与双刃压迫屡次逼退对手并刺伤保罗肩腹，最终在电光石火的错身间被保罗反手一刀贯穿胸膛，带着兴奋的笑意倒在皇座前。"}], "gear": [{"stage": "哈克南黑钢双刃与暗藏毒针", "desc": "角斗场千锤百炼的近战凶器，出手刁钻狠辣、毫无多余动作。"}, {"stage": "重型轨道火炮与北方清剿舰队", "desc": "接管沙丘后迅速扭转拉班的被动局面，一度把弗雷曼逼入绝境。"}], "feats": ["在杰迪主星黑太阳角斗场连斩厄崔迪精锐战士", "冷静承受玛戈特夫人的戈姆刺痛感盒试炼", "皇座厅单挑全盛保罗·厄崔迪，险些逆转整场帝国政局"], "weaknesses": ["迷恋鲜血与舞台感，在决斗与政治博弈中缺乏保罗的全局灵视", "自负于哈克南式暴力威慑，未能理解弗雷曼宗教狂热的毁灭性"], "eras": [{"year": 10193, "label": "哈克南继承人 · 10193 AG", "scores": [5, 7, 2, 5, 6, 4], "summary": "杰迪主星淬炼出的巅峰杀戮机器，保罗最致命的单挑对手。"}]}, {"id": "rabban", "name": "格洛苏·拉班", "real": "格洛苏·“野兽”·拉班", "en": "GLOSSU \"BEAST\" RABBAN", "group": "harkonnen", "groups": ["harkonnen"], "groupLabel": "哈克南家族", "faction": "哈克南家族", "homeworld": "兰基韦尔（哈克南领）", "role": "厄拉科斯军事总督", "discipline": "铁血镇压 / 重装强攻", "mbti": "ESTJ", "shortStatus": "战死沙丘", "debut": "《沙丘》(1965 / 2021)", "color": "#a64b37", "tagline": "男爵手里用来榨干沙丘、拉满仇恨的粗暴铁锤——直到被彻底榨干利用价值，死在哥尼的复仇刀下。", "quote": "\"Squeeze, Rabban. Squeeze hard!\"", "align": 7, "alignDesc": "只信奉蛮力、鞭刑与炮火的暴躁军阀，既是厄拉科斯的噩梦，也是叔叔棋盘上随时可弃的棋子。", "chronicleNote": "拉班一生都在替男爵背负最肮脏的骂名，却到死也没看懂自己从来不是真正的继承人。", "peerNotes": [{"by": "哈克南男爵", "text": "“我留着他，就是为了让厄拉科斯的人恨透他，好盼着菲德去拯救他们。”"}, {"by": "哥尼·哈莱克", "text": "“这道脸上的鞭疤，我留了半辈子，就为了今天还给你。”"}], "arc": [{"year": "10191–10193 AG", "work": "《沙丘》第一、二部", "title": "高压榨取、节节败退与终局伏诛", "story": "绰号“野兽”的哈克南长侄，在厄拉奇恩陷落夜率军疯狂屠戮厄崔迪守军，并受命以最残酷的手段榨取香料产量。面对穆阿迪布神出鬼没的弗雷曼游击战，只会蛮干的拉班屡屡遭重创、香料产量暴跌，被男爵当众剥夺兵权羞辱。厄拉奇恩大决战中，仓皇撤退的拉班撞上宿敌哥尼·哈莱克，数回合便被一刀毙命。"}], "gear": [{"stage": "哈克南重装护甲与墨藤长鞭", "desc": "以绝对火力与酷刑压制平民和矿工的恐怖象征。"}], "feats": ["参与率军一夜攻陷厄拉奇恩并接管全星香料开采", "以铁腕高压在早期一度震慑厄拉科斯各大定居点"], "weaknesses": ["有勇无谋、情绪极易失控，面对游击战只会无能狂怒", "始终被男爵当成给菲德-罗萨垫脚的弃子"], "eras": [{"year": 10191, "label": "沙丘总督 · 10191 AG", "scores": [2, 5, 1, 5, 4, 3], "summary": "凶狠残暴的哈克南先锋，擅长强攻却毫无战略眼光。"}]}, {"id": "piter", "name": "彼得·德·弗里斯", "real": "彼得·德·弗里斯", "en": "PITER DE VRIES", "group": "harkonnen", "groups": ["harkonnen"], "groupLabel": "哈克南家族", "faction": "哈克南家族 / 特莱拉克斯扭曲门泰特", "homeworld": "特莱拉克斯育造", "role": "哈克南首席门泰特 / 酷刑设计师", "discipline": "扭曲门泰特推演 / 心理摧毁", "mbti": "ENTP", "shortStatus": "毒发身亡", "debut": "《沙丘》(1965 / 2021)", "color": "#8c5864", "tagline": "特莱拉克斯专门为哈克南定制的“扭曲门泰特”：把天才般的算力全用在了虐杀与攻心上。", "quote": "\"It is by will alone I set my mind in motion.\"", "align": 8, "alignDesc": "嗜食香料成瘾、毫无道德底线的病态智囊，以摧毁苏克医生的精神防线为毕生得意之作。", "chronicleNote": "正统门泰特以逻辑守卫秩序，而特莱拉克斯卖给哈克南的这台人脑，却把痛苦当成了最优解。", "peerNotes": [{"by": "哈克南男爵", "text": "“彼得太聪明也太疯狂了，还好特莱拉克斯总能再给我造一个新的。”"}, {"by": "杜菲·哈瓦特", "text": "“他玷污了门泰特学派千年的名声。”"}], "arc": [{"year": "10191 AG", "work": "《沙丘》第一部", "title": "攻破苏克防线与葬身毒牙", "story": "由特莱拉克斯通过禁忌手段改造的扭曲门泰特，既是男爵的战略参谋也是冷血行刑者。正是他设计绑架并折磨岳医生的妻子万娜，成功攻破被帝国视作绝对牢不可破的苏克医学誓约，一举促成厄拉奇恩陷落。然而他在冷酷刺杀岳医生后，很快因站在被俘雷托公爵身侧，吸入公爵咬碎的剧毒烟雾当场毙命。"}], "gear": [{"stage": "扭曲门泰特算力与沙弗成瘾体系", "desc": "抛弃一切伦理限制的极端情报推演与心理折磨手段。"}], "feats": ["设计攻破苏克医学会千年不败的心理誓约，制造厄拉奇恩内应", "精密协调哈克南与萨多卡联手突袭厄崔迪的整体时间表"], "weaknesses": ["极度自负且沉溺于施虐快感，对垂死雷托公爵丧失基本防备", "深陷香料成瘾，本质上只是男爵随时可替换的昂贵工具"], "eras": [{"year": 10191, "label": "扭曲门泰特 · 10191 AG", "scores": [7, 2, 1, 4, 4, 2], "summary": "算力惊人的疯狂智囊，成于阴谋亦死于大意。"}]}, {"id": "shaddam", "name": "沙达姆四世", "real": "帕迪沙皇帝沙达姆·柯瑞诺四世", "en": "EMPEROR SHADDAM IV", "group": "imperium", "groups": ["imperium"], "groupLabel": "柯瑞诺皇室", "faction": "柯瑞诺皇室 / 帝国中央", "homeworld": "凯坦星", "role": "第八十一任帕迪沙皇帝", "discipline": "皇室权术 / 萨多卡统帅", "mbti": "ESTJ", "shortStatus": "流放退位", "debut": "《沙丘》(1965 / 2024)", "color": "#dfc07a", "tagline": "他为了保住万年柯瑞诺王朝的威权，暗中联合哈克南抹杀雷托，却亲手点燃了埋葬自己皇位的沙暴。", "quote": "\"Your father was a weak man. He ruled with the heart, not the head.\"", "align": 6, "alignDesc": "多疑、体面却暗藏狠辣的守成帝王；因无子嗣且忌惮厄崔迪声望，铤而走险破坏大宗族潜规则。", "chronicleNote": "父亲一生都在担心厄崔迪抢走金狮王座，直到萨多卡在沙丘溃败，他才明白真正推翻王朝的是他自己的恐惧。", "peerNotes": [{"by": "伊如兰公主", "text": "“陛下赢过无数次宫廷博弈，唯独输给了自己不敢面对的恐惧。”"}, {"by": "保罗", "text": "“你为了保住皇位背叛了大宗族，今天整个宇宙都在看你向沙漠低头。”"}], "arc": [{"year": "10191 AG", "work": "《沙丘》第一部", "title": "借刀杀人与暗遣萨多卡", "story": "柯瑞诺王朝第八十一任帕迪沙皇帝。因贝尼·杰瑟里特暗中控制其王后只生下五个女儿而无男性继承人，又见雷托公爵在兰兹拉德威望日隆、练出堪比萨多卡的精兵，沙达姆四世以转封厄拉科斯为饵，暗中借出萨多卡精锐助哈克南血洗厄崔迪。"}, {"year": "10193 AG", "work": "《沙丘》第二部", "title": "亲征沙丘与黯然退位", "story": "见哈克南治下香料几近断供，沙达姆四世亲率主力舰队与皇室真言师降临厄拉奇恩问责。不料保罗趁沙暴以原子弹破壁、骑虫奇袭，一夜击溃无敌的萨多卡大营。失去筹码的皇帝被迫向保罗俯首称臣、交出皇位与女儿伊如兰，最终被流放至监狱星萨卢萨二号度过余生。"}], "gear": [{"stage": "金狮王座与萨多卡禁卫军", "desc": "维系柯瑞诺王朝一万年统治的最高政治法理与武力支柱。"}, {"stage": "CHOAM 皇室控股权", "desc": "掌控全宇宙贸易动脉的核心经济杠杆。"}], "feats": ["在兰兹拉德与宇航公会之间维系了长达数十年的帝国脆弱平衡", "策动厄拉奇恩密谋，一度几乎彻底抹除厄崔迪家族"], "weaknesses": ["严重低估弗雷曼人的真实人口与战力，把厄拉科斯误当成普通矿星", "秘密动用萨多卡私斗大宗族，一旦败露便在兰兹拉德彻底丧失道义"], "eras": [{"year": 10193, "label": "帕迪沙皇帝 · 10193 AG", "scores": [5, 3, 1, 7, 4, 2], "summary": "坐拥万年帝国权势却因多疑与短视葬送王朝。"}]}, {"id": "irulan", "name": "伊如兰公主", "real": "伊如兰·柯瑞诺", "en": "PRINCESS IRULAN CORRINO", "group": "imperium", "groups": ["imperium", "bene_gesserit"], "groupLabel": "皇室 · 姐妹会", "faction": "柯瑞诺皇室 / 贝尼·杰瑟里特", "homeworld": "凯坦星", "role": "帝国皇后 / 宫廷史官", "discipline": "姐妹会政治训练 / 史学著述", "mbti": "INFJ", "shortStatus": "帝国史官", "debut": "《沙丘》(1965 / 2024)", "color": "#e2c278", "tagline": "她顶着皇后的桂冠守了十二年空房，既是企图拉下保罗的阴谋同盟一员，也是唯一把穆阿迪布写进永恒史书的人。", "quote": "\"A beginning is the time for taking the most delicate care that the balances are correct.\"", "align": 3, "alignDesc": "出身皇室与姐妹会双重夹缝的悲剧贵族：政治上清醒敏锐，情感上却终生渴望被真正看见。", "chronicleNote": "我用一支笔记录了沙丘的全部荣光与血泪——因为除了历史，这座皇宫里没有任何东西真正属于我。", "peerNotes": [{"by": "保罗", "text": "“你会有皇后的冠冕、宫殿和全宇宙的敬仰，但你永远不会得到我的爱与子嗣。”"}, {"by": "莫希阿姆圣母", "text": "“别忘了你的使命，伊如兰——你首先属于贝尼·杰瑟里特，其次才是皇帝的妻子。”"}], "arc": [{"year": "10193 AG", "work": "《沙丘》第二部", "title": "洞悉父皇败局与自请联姻", "story": "沙达姆四世长女，自幼接受贝尼·杰瑟里特高阶政治与真言训练。早在厄拉奇恩陷落之初，她便敏锐察觉父亲暗害厄崔迪的愚蠢与危险。决战落败后，她主动站出来以联姻换取父亲一命，成为保罗登基的合法法理桥梁，也开启了自己长达十二年的无爱婚姻。"}, {"year": "10207 AG", "work": "《沙丘救世主》", "title": "瓦拉赫九号密谋与良心转身", "story": "在姐妹会压力与长期冷落的双重煎熬下，伊如兰加入瓦拉赫九号四方阴谋，并暗中向契妮饮食投放避孕药。然而在契妮难产离世、保罗盲眼步入深漠的那一刻，她彻底背离姐妹会阴谋集团，毅然留下来抚养保罗与契妮留下的双胞胎，并以史官之笔为后世写下流传千年的《穆阿迪布手记》。"}], "gear": [{"stage": "姐妹会政治素养与皇室法理", "desc": "她是新旧两个王朝交接的关键法理纽带。"}, {"stage": "帝国史官全集与密录档案", "desc": "塑造整个已知宇宙对穆阿迪布历史记忆的话语权核心。"}], "feats": ["厄拉奇恩兵败关头以政治联姻保全柯瑞诺皇室血脉", "撰写出流传万年的《穆阿迪布史记》系列权威史学著作", "在《沙丘救世主》终局彻底倒向厄崔迪双子，守护王朝未来"], "weaknesses": ["长期夹在父亲、姐妹会与保罗三方之间，缺乏独立的实权根基", "对契妮暗中下药的举动一度令她彻底失去保罗的信任"], "eras": [{"year": 10193, "label": "皇室长女 · 10193 AG", "scores": [6, 3, 4, 6, 5, 2], "summary": "头脑极为清醒的皇室政治家，自请联姻稳住大局。"}, {"year": 10207, "label": "帝国皇后 · 10207 AG", "scores": [6, 3, 4, 5, 6, 2], "summary": "历经十二年宫廷冷落，最终在史笔与守护双子中找到归宿。"}]}, {"id": "fenring", "name": "芬伦伯爵", "real": "哈西米尔·芬伦伯爵", "en": "COUNT HASIMIR FENRING", "group": "imperium", "groups": ["imperium"], "groupLabel": "柯瑞诺皇室", "faction": "柯瑞诺皇室 / 姐妹会基因遗珠", "homeworld": "凯坦星", "role": "皇帝密友 / 帝国暗杀大师", "discipline": "基因太监隐身 / 顶级刺杀", "mbti": "INTP", "shortStatus": "随帝流放", "debut": "《沙丘》(1965)", "color": "#b39a68", "tagline": "他本是差点成为魁萨茨·哈德拉克的基因死胡同——也是唯一站在保罗面前，让先知彻底“看不见”的绝世刺客。", "quote": "\"Ah-h-h-h... m-m-m-m...\"", "align": 4, "alignDesc": "表面结巴滑稽的宫廷丑角，实则是沙达姆四世最致命的影子杀手；唯独在最后关头，因对同类的深沉共情收起了刀。", "chronicleNote": "保罗一生从未真正畏惧过菲德-罗萨，却在芬伦伯爵跨出一步的刹那，第一次在灵视里看到了彻底的虚无。", "peerNotes": [{"by": "保罗", "text": "“他原本可以杀了我——我看不见他的未来，我们是同一种被造出来的孤独怪物。”"}, {"by": "沙达姆四世", "text": "“哈西米尔是我这辈子唯一真正信任的朋友，哪怕最后他拒绝了我的命令。”"}], "arc": [{"year": "10191–10193 AG", "work": "《沙丘》原著", "title": "帝国暗影特使与皇座厅收刃", "story": "沙达姆四世的童年密友与帝国首席刺客，同时也是贝尼·杰瑟里特育种计划中因先天不育而失败的“准魁萨茨·哈德拉克”。厄拉奇恩决战尾声，沙达姆四世绝望地命令芬伦上前刺杀筋疲力尽的保罗。保罗骇然发现自己竟完全无法在预知中看到芬伦——他确实能杀死自己。但芬伦在保罗眼中看到了与自己如出一辙的基因诅咒与孤独，平静地拒绝了皇帝的死令，转身随旧主一同踏上流放之路。"}], "gear": [{"stage": "反灵视基因盲区与暗杀绝技", "desc": "宇宙中极少数能让先知彻底失明的致命存在，武艺不亚于任何剑圣。"}], "feats": ["多年替皇帝处理兰兹拉德最棘手的秘密外交与暗杀任务", "在厄拉奇恩皇座厅站在保罗的灵视盲区中，握有足以改写历史的一击却主动放弃"], "weaknesses": ["身为先天不育的基因残次品，无法延续血脉也无意争夺皇权"], "eras": [{"year": 10193, "label": "帝国暗影 · 10193 AG", "scores": [7, 7, 5, 5, 6, 4], "summary": "深藏不露的准先知与绝世刺客，以一念慈悲留住了保罗性命。"}]}, {"id": "mohiam", "name": "莫希阿姆圣母", "real": "盖乌斯·海伦·莫希阿姆", "en": "REVEREND MOTHER MOHIAM", "group": "bene_gesserit", "groups": ["bene_gesserit", "imperium"], "groupLabel": "贝尼·杰瑟里特", "faction": "贝尼·杰瑟里特 / 帝国真言师", "homeworld": "瓦拉赫九号", "role": "皇帝真言师 / 育种计划总管", "discipline": "真言感知 / 魅音术 / 戈姆刺", "mbti": "INTJ", "shortStatus": "密谋伏诛", "debut": "《沙丘》(1965 / 2021)", "color": "#a67db8", "tagline": "站在皇帝宝座阴影里操控万年血脉的铁血圣母——她亲手试炼出保罗，也终生试图收回这个失控的造物。", "quote": "\"The mystery of life isn't a problem to solve, but a reality to experience.\"", "align": 3, "alignDesc": "一切道德与情感都让位于“姐妹会存续与人类育种大计”，冷酷得像一座没有温度的古老钟楼。", "chronicleNote": "莫希阿姆一生都在用真言术审视帝王的谎言，却在保罗的一声魅音里，生平第一次失去了开口的权利。", "peerNotes": [{"by": "保罗", "text": "“闭嘴！”——这是她这辈子听过最恐怖的两个字。"}, {"by": "杰西卡", "text": "“她既是我的严师，也是我最想逃离的牢笼。”"}], "arc": [{"year": "10191–10193 AG", "work": "《沙丘》第一、二部", "title": "戈姆刺试炼与皇座厅噤声", "story": "帕迪沙皇帝的贴身真言师，也是杰西卡的导师。在卡拉丹用痛感盒试炼保罗后，她一方面暗中保住保罗母子的逃生余地，一方面又派玛戈特夫人去杰迪主星回收菲德-罗萨的基因作为备选方案。然而在厄拉奇恩皇座厅，她被保罗用绝对压倒性的魅音喝令闭嘴，亲眼见证姐妹会万年布局彻底崩盘。"}, {"year": "10207 AG", "work": "《沙丘救世主》", "title": "瓦拉赫九号阴谋与终局", "story": "保罗称帝十二年后，莫希阿姆联合宇航公会与特莱拉克斯策划瓦拉赫九号密谋，试图夺取保罗或契妮的基因血脉以重建可控的育种秩序。最终阴谋败露，这位纵横帝国半个世纪的老圣母在狱中迎来了斯第尔格奉厄莉亚之命执行的死刑。"}], "gear": [{"stage": "戈姆刺毒针与神经痛感盒", "desc": "姐妹会筛选“人类”与“牲畜”的最高仪式法器。"}, {"stage": "真言师特权与姐妹会情报网", "desc": "可直通皇帝寝宫与各大宗族婚配档案的隐秘权力中枢。"}], "feats": ["主持卡拉丹戈姆刺试炼并第一时间嗅出保罗的失控潜质", "在厄拉科斯变局中迅速启动菲德-罗萨备选血脉计划", "串联四方势力发动瓦拉赫九号大阴谋，险些颠覆穆阿迪布皇权"], "weaknesses": ["过度执着于“可控的先知”，低估了保罗在深漠觉醒后的绝对神威", "在胎生圣母厄莉亚面前彻底丧失平日的从容与冷静"], "eras": [{"year": 10193, "label": "帝国真言师 · 10193 AG", "scores": [7, 3, 6, 6, 7, 2], "summary": "贝尼·杰瑟里特的铁腕掌舵者，深谙万年暗影政治。"}]}, {"id": "margot", "name": "玛戈特夫人", "real": "玛戈特·芬伦夫人", "en": "LADY MARGOT FENRING", "group": "bene_gesserit", "groups": ["bene_gesserit", "imperium"], "groupLabel": "姐妹会 · 皇室", "faction": "贝尼·杰瑟里特 / 芬伦伯爵府", "homeworld": "瓦拉赫九号", "role": "姐妹会高阶特工 / 伯爵夫人", "discipline": "印记催眠 / 戈姆刺试炼", "mbti": "ENFJ", "shortStatus": "隐入暗影", "debut": "《沙丘》(1965 / 2024)", "color": "#b583a8", "tagline": "在杰迪主星黑太阳下，她优雅地走进最危险的疯子寝室，用痛感盒与温柔陷阱收走了哈克南最珍贵的血脉。", "quote": "\"We have other prospects if he fails.\"", "align": 4, "alignDesc": "从容、迷人且绝对冷静的姐妹会精锐特工，能在谈笑间把致命猎手驯成育种计划的备选棋子。", "chronicleNote": "当全宇宙都在盯着沙丘的刀光剑影时，玛戈特夫人已在黑太阳下悄无声息地完成了姐妹会的第二手保险。", "peerNotes": [{"by": "菲德-罗萨", "text": "“那个女人看着我时没有一丝害怕——她比角斗场里所有战士都危险。”"}, {"by": "莫希阿姆圣母", "text": "“把菲德-罗萨交给玛戈特，是姐妹会最稳妥的一步棋。”"}], "arc": [{"year": "10191–10193 AG", "work": "《沙丘》原著 / 电影第二部", "title": "留信警示与杰迪主星血脉回收", "story": "芬伦伯爵之妻，也是贝尼·杰瑟里特最出色的外勤特工。离开厄拉奇恩前，她曾暗中在温室留下密信警告杰西卡小心内鬼；而在厄崔迪覆灭后，她奉命前往杰迪主星，冒着生命危险以痛感盒验试嗜血的菲德-罗萨，并借姐妹会印记术成功怀上他的女儿，为姐妹会保住了濒临断绝的哈克南基因链。"}], "gear": [{"stage": "姐妹会印记术与痛感盒", "desc": "兼具情感操控、深层心理锚定与瞬间反杀的顶级特工手段。"}], "feats": ["在厄拉奇恩温室留下关键暗语，提前向杰西卡发出内鬼预警", "孤身深入杰迪主星成功试炼并驯服菲德-罗萨，完成基因回收使命"], "weaknesses": ["行动完全服务于姐妹会宏大布局，难以独立左右前线军事大局"], "eras": [{"year": 10193, "label": "姐妹会特工 · 10193 AG", "scores": [6, 4, 5, 5, 6, 3], "summary": "优雅致命的暗影棋手，在最危险的敌营全身而退。"}]}, {"id": "edric", "name": "领航员埃德里克", "real": "宇航公会领航员埃德里克", "en": "GUILD NAVIGATOR EDRIC", "group": "guild_tli", "groups": ["guild_tli"], "groupLabel": "宇航公会", "faction": "宇航公会 / 瓦拉赫九号同盟", "homeworld": "公会星际巨舰", "role": "三阶宇航领航员 / 密谋遮蔽者", "discipline": "折叠空间导航 / 灵视盲区", "mbti": "INTP", "shortStatus": "密谋败露", "debut": "《沙丘救世主》(1969)", "color": "#5ca4c8", "tagline": "终生漂浮在橙色香料气雾槽里的变异人类——他不需要刀剑，只需站在房间里，就能让穆阿迪布变成瞎子。", "quote": "\"The spice must flow—and no emperor should hold its throat alone.\"", "align": 4, "alignDesc": "早已脱离凡人形态与情感的高阶领航员，唯一关心的只有香料供应安全与宇航公会的万年垄断。", "chronicleNote": "保罗能够看穿千军万马，却看不透那只泡在橘黄色毒雾缸里的鱼形身影。", "peerNotes": [{"by": "赛泰尔", "text": "“只要埃德里克待在会议室里，穆阿迪布的眼睛就永远伸不进来。”"}, {"by": "保罗", "text": "“公会领航员只看得见安全的小路，所以他们永远不敢真正跳进深渊。”"}], "arc": [{"year": "10207 AG", "work": "《沙丘救世主》", "title": "灵视保护伞与瓦拉赫九号同盟", "story": "长期浸泡在高浓度美琅脂气雾中、已进化出蹼状四肢与庞大头颅的三阶宇航领航员。因保罗手握毁灭香料的筹码令宇航公会沦为附庸，埃德里克代表公会加入瓦拉赫九号四方同盟。凭借“预知者之间相互遮蔽”的宇宙法则，他亲自坐镇密谋核心并出使厄拉奇恩，成功屏蔽了保罗的灵视侦测，为死灵海特与石燃器计划争取到宝贵窗口，但最终仍因低估保罗的决绝而全盘皆输。"}], "gear": [{"stage": "高浓度香料气雾维生槽", "desc": "维持其折叠空间计算力与持续灵视遮蔽场的移动生命舱。"}], "feats": ["以自身灵视力场成功屏蔽穆阿迪布的全景预知长达数月", "促成宇航公会、姐妹会与特莱拉克斯罕见的跨阵营秘密结盟"], "weaknesses": ["离开香料维生槽即刻濒死，毫无物理自卫能力", "领航员天性极度厌恶风险，面对孤注一掷的棋手往往率先动摇"], "eras": [{"year": 10207, "label": "三阶领航员 · 10207 AG", "scores": [6, 1, 6, 6, 4, 1], "summary": "宇航公会的活体遮蔽罩，以反预知能力撼动先知皇权。"}]}, {"id": "scytale", "name": "赛泰尔", "real": "特莱拉克斯变脸者赛泰尔", "en": "SCYTALE", "group": "guild_tli", "groups": ["guild_tli"], "groupLabel": "特莱拉克斯", "faction": "贝尼·特莱拉克斯 / 瓦拉赫九号同盟", "homeworld": "特莱拉克斯星域", "role": "变脸者大师 / 心理战策划人", "discipline": "细胞级易容 / 死灵工程", "mbti": "ENTP", "shortStatus": "被盲刃斩杀", "debut": "《沙丘救世主》(1969)", "color": "#7d8c9e", "tagline": "他能在一秒内换上任何人的面孔与声音，却没算到自己最得意的死灵作品与一双盲眼，会同时背叛他。", "quote": "\"We do not merely kill a messiah. We make him destroy himself.\"", "align": 6, "alignDesc": "冷峻、圆滑、深谙人性弱点的特莱拉克斯大师，坚信摧毁神明最好的办法不是暗杀肉体，而是腐蚀信仰。", "chronicleNote": "特莱拉克斯人擅长复制血肉与皮囊，却始终不懂得如何计算一颗真正忠义或深爱的灵魂。", "peerNotes": [{"by": "埃德里克", "text": "“我从不信任变脸者，哪怕他此刻正戴着我最熟悉的脸。”"}, {"by": "保罗", "text": "“你拿契妮的再生来诱惑我——可你不知道，有些告别一旦完成，就绝不该被亵渎。”"}], "arc": [{"year": "10207 AG", "work": "《沙丘救世主》", "title": "死灵毒计与盲眼飞刀", "story": "瓦拉赫九号四方同盟的真正大脑。赛泰尔深知直接刺杀保罗只会把他变成永恒殉道者，于是主导培育出邓肯·艾达荷的死灵“海特”送入皇宫，企图从内部瓦解保罗的精神防线，同时暗中潜入弗雷曼反抗派策划石燃器袭击。在契妮难产离世的终局时刻，他挟持刚出生的双胞胎、以“用特莱拉克斯再生槽复活契妮”为条件逼迫失明的保罗交出帝国与CHOAM，却被保罗借刚出生儿子雷托二世的双眼锁定位置，一记晶牙匕当场贯穿眉心。"}], "gear": [{"stage": "变脸者细胞拟态术", "desc": "可瞬间改变骨骼、容貌、声线与体态，潜伏渗透几乎无懈可击。"}, {"stage": "阿克索洛特再生槽技术", "desc": "特莱拉克斯独步全宇宙的死灵复活与基因改造黑科技。"}], "feats": ["构思出堪称《沙丘》系列最精巧的心理战——死灵海特与瓦拉赫九号同盟", "成功潜入弗雷曼地下反抗网并主导石燃器袭击令保罗双目失明", "在终局用“复活契妮”的终极诱饵险些攻破盲眼先知的心理防线"], "weaknesses": ["低估了邓肯死灵冲破基因编程的忠诚奇迹", "完全未曾料到刚出生的双胞胎已觉醒灵视并与盲眼父亲共享视野"], "eras": [{"year": 10207, "label": "变脸者大师 · 10207 AG", "scores": [7, 4, 2, 5, 6, 4], "summary": "极具压迫感的心理战宗师，险些凭一己之智撬翻阿特雷迪斯王朝。"}]}], "cases": [{"id": "case-gomjabbar", "code": "CASE 01", "year": "10191 AG", "cutoff": 10191, "title": "卡拉丹戈姆刺试炼：姐妹会的血脉验真", "work": "《沙丘》第一部", "involved": ["paul", "mohiam", "jessica", "leto"], "nextCase": "case-arrakeen", "nextReason": "试炼虽保住了保罗性命，却令姐妹会确信厄崔迪血脉已经失控；与此同时，帝国针对厄拉科斯的致命陷阱已然合拢。", "summary": "厄崔迪启程接管沙丘前夜，帝国真言师莫希阿姆圣母秘密登岛。她以痛感盒与戈姆刺毒针逼迫十五岁的保罗在生与死之间证明自己配称“人类”，并在暗中对杰西卡的违命产子展开问责。", "factions": [{"side": "贝尼·杰瑟里特审判方", "color": "#a67db8", "members": [["mohiam", "亲持戈姆刺与痛感盒，以超常规痛感试探保罗是否具备魁萨茨·哈德拉克潜质"]]}, {"side": "厄崔迪受试与护卫方", "color": "#6f9a78", "members": [["paul", "强忍神经灼烧剧痛默诵恐惧祈祷文，未退半步通过试炼"], ["jessica", "站在门外煎熬守候，以母爱与姐妹会教义的撕裂护住儿子"]]}], "perspectives": [{"person": "paul", "stance": "第一次直面帝国暗影势力的冷酷规则，也首次意识到自己脑海里的梦境并非寻常噩梦。"}, {"person": "mohiam", "stance": "震惊于保罗承受的痛感极限，一方面忌惮这个早产的失控变数，一方面仍试图保全珍贵的基因血脉。"}, {"person": "jessica", "stance": "为了雷托公爵打破姐妹会铁律生下儿子，从那一夜起便把母子二人推向了整个帝国的对立面。"}]}, {"id": "case-arrakeen", "code": "CASE 02", "year": "10191 AG", "cutoff": 10191, "title": "厄拉奇恩陷落之夜：护盾背叛与萨多卡突袭", "work": "《沙丘》第一部", "involved": ["leto", "yueh", "baron", "piter", "rabban", "shaddam", "thufir", "duncan", "gurney", "paul", "jessica", "liet"], "nextCase": "case-jamis", "nextReason": "厄崔迪明面覆灭、公爵陨落，保罗与杰西卡被迫逃入深漠，直接触发了与弗雷曼部落的生死相遇。", "summary": "沙达姆四世暗中借出萨多卡精锐协助哈克南反扑。岳医生因妻子被挟持破除苏克医训，在深夜关闭厄拉奇恩防空护盾并麻痹雷托公爵。一夜火海之后，厄崔迪精锐近乎全灭，唯有保罗母子在邓肯舍命断后下遁入沙暴。", "hasArrakeenMatrix": true, "factions": [{"side": "厄崔迪守城与突围方", "color": "#6f9a78", "members": [["leto", "遭岳医生背叛被俘，临终咬碎毒牙反杀男爵随从与彼得"], ["duncan", "在生态观测站外独自阻挡数倍萨多卡精锐，为保罗母子杀出生路"], ["thufir", "误判内鬼方向，率残部苦战至被俘"], ["gurney", "在火海中护送残兵杀出重围，此后隐入走私者行列"]]}, {"side": "哈克南 × 帝国暗袭同盟", "color": "#b34936", "members": [["baron", "倾尽家族财力雇佣宇航公会运兵，企图彻底抹除厄崔迪"], ["piter", "设计挟持岳医生妻子的冷酷智囊，最终死于雷托公爵的毒牙"], ["shaddam", "秘密派遣萨多卡换装参战，亲手违背兰兹拉德潜规则"]]}, {"side": "关键变数与接应者", "color": "#d89b48", "members": [["yueh", "亲手放倒护盾却暗中备好蒸馏服、公爵印戒与毒牙，留下翻盘火种"], ["liet", "打破帝国生态官中立立场，暗中指引保罗母子逃往深漠并慷慨赴死"]]}], "perspectives": [{"person": "leto", "stance": "明知厄拉科斯是皇帝设下的死局仍选择迎难而上，唯独算漏了“绝不可能背叛”的苏克医生。"}, {"person": "yueh", "stance": "背负千年叛徒污名只为确认妻子生死，却用毒牙与逃生包完成了对哈克南最狠的复仇。"}, {"person": "baron", "stance": "以为自己赢得了最辉煌的胜利，却因没能亲眼确认保罗尸体埋下了灭顶之灾。"}]}, {"id": "case-jamis", "code": "CASE 03", "year": "10191 AG", "cutoff": 10191, "title": "塔布尔穴窟决斗：阿姆拉尔试炼与保罗之死", "work": "《沙丘》第一部", "involved": ["paul", "jamis", "chani", "stilgar", "jessica"], "nextCase": "case-wateroflife", "nextReason": "赢下第一场生死决斗后，保罗正式融入弗雷曼穴窟，也第一次听见脑海里愈发清晰的圣战轰鸣。", "summary": "逃入深漠的保罗母子遇上斯第尔格的弗雷曼部落。杰西卡凭借奇异之道制服斯第尔格换取生机，却激怒好战的詹米斯。按照沙漠铁律，保罗不得不拿起契妮递来的晶牙匕，与詹米斯展开生死决斗。", "factions": [{"side": "外来受试者", "color": "#6f9a78", "members": [["paul", "首次在无护盾状态下以命相搏，克服“慢刀破盾”肌肉记忆击杀詹米斯"], ["jessica", "以姐妹会武技震慑部落，却无法替儿子代打这场成人礼"]]}, {"side": "塔布尔穴窟弗雷曼", "color": "#c97a3d", "members": [["jamis", "质疑外来者资格，以塔哈迪法典发起决斗并最终倒在沙地上"], ["stilgar", "主持公证决斗，自此认定保罗母子必非池中之物"], ["chani", "借出自己的晶牙匕，冷眼旁观这个外星贵族如何跨过沙漠的第一道血门槛"]]}], "perspectives": [{"person": "paul", "stance": "这一刀杀死的不仅是詹米斯，也是那个温文尔雅、从未手染鲜血的卡拉丹少年。"}, {"person": "chani", "stance": "原本以为保罗活不过三分钟，却在他不忍下杀手的犹豫里看到了与帝国贵族截然不同的灵魂。"}, {"person": "stilgar", "stance": "看重保罗的身手，更在内心深处开始将他与南方流传的救世主预言一一对应。"}]}, {"id": "case-wateroflife", "code": "CASE 04", "year": "10193 AG", "cutoff": 10193, "title": "南部圣战前夜：生命之水与先知觉醒", "work": "《沙丘》第二部", "involved": ["paul", "jessica", "chani", "stilgar", "feyd", "gurney", "shishakli", "alia"], "nextCase": "case-arrakeen-battle", "nextReason": "喝下生命之水的保罗看清了唯一胜算，彻底告别克制，率领南方数百万狂热信徒北上向皇帝宣战。", "summary": "菲德-罗萨接管厄拉科斯后以重炮夷平北方穴窟，逼得弗雷曼残部退守南方。面对“不去南方就会被剿灭、去了南方就会引爆银河圣战”的死结，保罗冒险饮下足以令男性立毙的生命之水，在生死边缘彻底睁开了全景灵视之眼。", "factions": [{"side": "先知觉醒与狂热阵营", "color": "#d89b48", "members": [["paul", "饮下生命之水陷入假死，苏醒后洞穿哈克南血脉真相并接管南方全部族"], ["jessica", "化身弗雷曼圣母，在南方积极布道为儿子铺平神权之路"], ["stilgar", "彻底皈依利桑·阿尔-盖布信仰，成为最狂热的圣战先锋"]]}, {"side": "清醒质疑与悲剧见证者", "color": "#4b9ce8", "members": [["chani", "以泪水与毒药唤醒保罗，却眼睁睁看着挚爱在南方会议上变成令人敬畏的弥赛亚"], ["gurney", "重逢旧主后力主复仇，交出厄崔迪家族隐藏的原子武器库"]]}, {"side": "北方高压清剿方", "color": "#b34936", "members": [["feyd", "接替拉班掌权，用无差别炮击摧毁北方穴窟，把保罗逼上绝路"]]}], "perspectives": [{"person": "paul", "stance": "我曾死命抗拒南方与圣战，直到看清所有未来里只有那一条最窄的路能让我们活下来。"}, {"person": "chani", "stance": "弗雷曼人需要的是解放，而不是另一个骑在头顶的帝国皇帝。"}, {"person": "jessica", "stance": "在姐妹会与母亲身份之间，她亲手把儿子推上了神坛——即便代价是彻底失去他的人性温度。"}]}, {"id": "case-arrakeen-battle", "code": "CASE 05", "year": "10193 AG", "cutoff": 10193, "title": "厄拉奇恩大决战：沙虫破壁与决斗封帝", "work": "《沙丘》第二部", "involved": ["paul", "shaddam", "feyd", "baron", "irulan", "chani", "stilgar", "gurney", "mohiam", "rabban"], "nextCase": "case-jihad", "nextReason": "兰兹拉德大宗族拒绝承认新帝，保罗一声令下，弗雷曼圣战舰队直扑轨道舰队，十二年银河血火就此点燃。", "summary": "沙达姆四世亲率萨多卡主力降临厄拉奇恩问责哈克南。保罗趁科里奥利沙暴瘫痪敌军雷达，以家族原子弹炸塌盾墙，率领弗雷曼大军骑乘巨型沙虫冲垮皇室防线。在皇座厅内，保罗亲手刺死男爵并在生死决斗中击杀菲德-罗萨，以毁灭香料要挟整个帝国屈服。", "factions": [{"side": "穆阿迪布 · 弗雷曼联军", "color": "#d89b48", "members": [["paul", "原子弹破壁、骑虫奇袭，皇座厅决斗斩杀菲德-罗萨并逼宫封帝"], ["gurney", "率军攻入阵地，亲手斩杀宿敌“野兽”拉班"], ["stilgar", "统率沙虫重骑正面碾碎萨多卡防线"], ["chani", "在战场上并肩冲锋，却在保罗宣布迎娶伊如兰公主时心碎转身离去"]]}, {"side": "柯瑞诺皇室 × 哈克南联军", "color": "#dfc07a", "members": [["shaddam", "傲慢降临沙丘，瞬间兵败被俘，被迫交出皇位与女儿"], ["feyd", "自请代表皇帝出战，与保罗展开顶级晶牙匕生死对决后战死"], ["baron", "遭保罗当面揭穿外祖父身份后被一刃封喉"], ["irulan", "主动以政治联姻换取父亲性命，成为无实权的帝国皇后"]]}], "perspectives": [{"person": "paul", "stance": "握住彻底毁灭香料的扳机，才是让宇航公会与万千大宗族听懂人话的唯一语言。"}, {"person": "shaddam", "stance": "直到萨多卡在沙虫洪流面前土崩瓦解，他才明白自己亲手把厄崔迪送进了全宇宙最致命的兵工厂。"}, {"person": "feyd", "stance": "临死前没有恐惧，只有棋逢对手的畅快——“愿你的刀刃碎裂折断”。"}]}, {"id": "case-jihad", "code": "CASE 06", "year": "10193–10205 AG", "cutoff": 10207, "title": "穆阿迪布圣战：十二年银河血火与先知囚笼", "work": "《沙丘救世主》背景", "involved": ["paul", "chani", "stilgar", "alia", "irulan"], "nextCase": "case-messiah-plot", "nextReason": "十二年圣战令旧帝国秩序彻底崩碎，宇航公会、姐妹会与特莱拉克斯在绝望中结成秘密反扑同盟。", "summary": "登上金狮王座的保罗未能阻止自己最恐惧的未来。弗雷曼狂热军团乘着宇航公会巨舰横扫已知宇宙，短短十二年间六百一十亿人丧生、四十种宗教灰飞烟灭。保罗成为横跨星海的活体神明，内心却早已被无穷无尽的血债与预知枷锁掏空。", "factions": [{"side": "阿特雷迪斯帝国神权", "color": "#d89b48", "members": [["paul", "深知圣战已脱离个人意志，试图以自身作为缓冲将流血控制在“最小规模”"], ["stilgar", "从自由的深漠酋长沦为帝国官僚与神权总管，既忠诚又迷茫"], ["alia", "作为“利刃圣女”掌管宗教神殿，承受着先祖群魂的剧烈回响"]]}, {"side": "皇宫内的静默裂痕", "color": "#e2c278", "members": [["chani", "始终拒绝皇后虚名，只想在宫廷阴谋中为保罗留住最后一点人性"], ["irulan", "被冷落十二年的正宫皇后，暗中以避孕药阻断契妮产子并倒向阴谋集团"]]}], "perspectives": [{"person": "paul", "stance": "昔日希特勒与成吉思汗在史书上留下的数字，与他名下这十二年相比不过是微不足道的注脚。"}, {"person": "stilgar", "stance": "当年的沙漠兄弟如今高坐千米宫殿，他只能把所有困惑藏进对穆阿迪布的绝对服从里。"}]}, {"id": "case-messiah-plot", "code": "CASE 07", "year": "10207 AG", "cutoff": 10207, "title": "瓦拉赫九号密谋：四方同盟、石燃器与盲眼先知", "work": "《沙丘救世主》", "involved": ["paul", "chani", "duncan", "alia", "irulan", "mohiam", "edric", "scytale"], "nextCase": null, "nextReason": "盲眼先知步入深漠，神权交由厄莉亚摄政，而契妮留下的双胞胎将在下一代扛起真正的“金色之路”。", "summary": "贝尼·杰瑟里特、宇航公会、特莱拉克斯与伊如兰公主在瓦拉赫九号密会：他们利用领航员埃德里克的灵视遮蔽场隐藏阴谋，并把经过特莱拉克斯重塑的“邓肯·艾达荷死灵（海特）”作为心理炸弹送入皇宫。最终石燃器核爆夺走了保罗的双眼，契妮在产下双胞胎后离世，保罗凭灵视精准刺死赛泰尔，随即依弗雷曼古律独自走进漫天黄沙。", "factions": [{"side": "瓦拉赫九号四方阴谋同盟", "color": "#5ca4c8", "members": [["edric", "以宇航领航员的灵视盲区为整场密谋撑起“反预知保护伞”"], ["scytale", "特莱拉克斯变脸者，策划死灵心理战并在终局以复活契妮诱惑保罗"], ["mohiam", "企图夺回厄崔迪基因血脉，终结失控的先知王朝"], ["irulan", "作为宫廷内应暗中下药，却在终局关头良心震动"]]}, {"side": "阿特雷迪斯皇室与死灵变量", "color": "#d89b48", "members": [["paul", "双目失明后仍靠预知视野“看见”世界，拒绝交出灵魂与帝国，选择走入深漠"], ["duncan", "作为死灵“海特”被设定刺杀保罗，却在生死瞬间打破洗脑、找回真正前世记忆"], ["chani", "明知怀孕危机仍坚持生下雷托二世与甘妮玛，在产床上走完一生"], ["alia", "在保罗离去后接过帝国摄政权，并与觉醒记忆的邓肯走到一起"]]}], "perspectives": [{"person": "paul", "stance": "我失去双眼的那一刻，反而终于看清了如何从“神明”的身份里逃脱——以一个普通弗雷曼盲人的方式走进沙漠。"}, {"person": "duncan", "stance": "特莱拉克斯以为他们造出了一把杀死保罗的匕首，却亲手把世上最忠于厄崔迪的灵魂唤醒了。"}, {"person": "scytale", "stance": "算准了先知的一切弱点，却没算到盲眼先知竟能借刚出生的儿子之眼完成精准一击。"}]}], "timeline": [{"id": "tl-butler", "year": "约 200–108 BG", "cutoff": 10191, "saga": "pre_imperial", "sagaLabel": "上古奠基", "title": "巴特勒圣战与思维机器覆灭", "works": "《沙丘》背景编年", "summary": "人类爆发反对智能机器的银河圣战，彻底销毁一切计算机与人工智能。此后文明转向极限开发人脑潜能，宇航公会、贝尼·杰瑟里特、门泰特与苏克医学会相继诞生。", "people": ["thufir", "mohiam", "edric"], "lore": ["butlerian-jihad", "mentat"], "caseId": null}, {"id": "tl-guild", "year": "1 AG（宇航纪元元年）", "cutoff": 10191, "saga": "pre_imperial", "sagaLabel": "上古奠基", "title": "宇航公会垄断星际折跃与科林战役", "works": "《沙丘》背景编年", "summary": "宇航领航员借美琅脂香料开启安全折叠空间航行，确立宇航纪元；柯瑞诺家族在科林战役胜出登基为帕迪沙皇帝，与兰兹拉德大宗族、CHOAM 共同构成万年三权帝国。", "people": ["shaddam", "edric", "leto"], "lore": ["melange", "landsraad", "choam"], "caseId": null}, {"id": "tl-breeding", "year": "10175 AG", "cutoff": 10191, "saga": "pre_imperial", "sagaLabel": "上古奠基", "title": "杰西卡违命产子：保罗诞生于卡拉丹", "works": "《沙丘》(原著 / 电影第一部背景)", "summary": "贝尼·杰瑟里特命令杰西卡为雷托公爵生下女儿以完成万年育种计划，杰西卡却因深爱雷托诞下男婴保罗。姐妹会九十代基因布局提前一代偏航。", "people": ["jessica", "leto", "paul", "mohiam"], "lore": ["kwisatz-haderach", "caladan-giedi"], "caseId": null}, {"id": "tl-gomjabbar", "year": "10191 AG · 初春", "cutoff": 10191, "saga": "dune_saga", "sagaLabel": "沙丘正传", "title": "皇帝转封厄拉科斯与卡拉丹戈姆刺试炼", "works": "《沙丘》第一部", "summary": "沙达姆四世下诏令厄崔迪接管厄拉科斯。启程前夜，莫希阿姆圣母亲赴卡拉丹以痛感盒与戈姆刺毒针试炼十五岁的保罗，确认其意志深不可测，并私下向男爵要求饶过保罗母子性命。", "people": ["paul", "mohiam", "jessica", "leto"], "lore": ["gom-jabbar", "arrakis", "the-voice"], "caseId": "case-gomjabbar"}, {"id": "tl-arrakeen-fall", "year": "10191 AG · 深秋", "cutoff": 10191, "saga": "dune_saga", "sagaLabel": "沙丘正传", "title": "厄拉奇恩陷落之夜：苏克背叛与萨多卡突袭", "works": "《沙丘》第一部", "summary": "岳医生因妻子被挟持关闭厄拉奇恩全城护盾，哈克南主力携伪装的萨多卡精锐血洗厄崔迪。雷托咬碎毒牙未竟全功而陨落，邓肯孤身断后战死，保罗与杰西卡遁入深漠。", "people": ["leto", "yueh", "baron", "duncan", "thufir", "paul", "jessica"], "lore": ["holtzman-shield", "sardaukar", "stillsuit"], "caseId": "case-arrakeen"}, {"id": "tl-jamis", "year": "10191 AG · 岁末", "cutoff": 10191, "saga": "dune_saga", "sagaLabel": "沙丘正传", "title": "塔布尔穴窟试炼：击杀詹米斯与穆阿迪布诞生", "works": "《沙丘》第一部终章", "summary": "保罗母子被斯第尔格率领的弗雷曼小队截获。面对詹米斯的塔哈迪生死决斗，保罗以晶牙匕结束对手性命，正式被穴窟接纳并结识契妮，卡拉丹贵族少年从此蜕变为沙漠战士。", "people": ["paul", "jamis", "chani", "stilgar", "jessica"], "lore": ["amthal-tahaddi", "crysknife-thopter"], "caseId": "case-jamis"}, {"id": "tl-wateroflife", "year": "10192–10193 AG", "cutoff": 10193, "saga": "dune_saga", "sagaLabel": "沙丘正传", "title": "驾驭沙虫、生命之水与南方圣战集结", "works": "《沙丘》第二部", "summary": "保罗学会骑乘巨型沙虫并与弗雷曼人重创哈克南香料开采。面对拉班失势、菲德-罗萨接管北方的绝境，保罗冒险饮下致命的生命之水，彻底觉醒全景灵视并在南方万众呼声中接受利桑·阿尔-盖布之名。", "people": ["paul", "jessica", "chani", "stilgar", "feyd", "gurney"], "lore": ["water-of-life", "sandworm", "missionaria-protectiva", "other-memory"], "caseId": "case-wateroflife"}, {"id": "tl-battle", "year": "10193 AG · 决战", "cutoff": 10193, "saga": "dune_saga", "sagaLabel": "沙丘正传", "title": "厄拉奇恩大决战：沙虫破壁、斩杀菲德与沙丘称帝", "works": "《沙丘》第二部终章", "summary": "保罗以家族原子弹炸开盾墙，借沙暴掩护率弗雷曼骑乘巨型沙虫击溃萨多卡大营；在皇座前以晶牙匕决斗刺杀菲德-罗萨，以毁灭香料要挟宇航公会，迎娶伊如兰公主登基，圣战舰队随即启航。", "people": ["paul", "shaddam", "feyd", "baron", "irulan", "chani", "mohiam", "gurney"], "lore": ["arrakis", "melange", "landsraad", "choam"], "caseId": "case-arrakeen-battle"}, {"id": "tl-jihad", "year": "10193–10205 AG", "cutoff": 10207, "saga": "messiah_era", "sagaLabel": "圣战与救世主", "title": "穆阿迪布十二年银河圣战", "works": "《沙丘救世主》背景", "summary": "以穆阿迪布之名席卷已知宇宙的宗教狂潮持续十二年，逾六百一十亿生灵陨落、九十颗星球彻底焦土化。保罗坐拥无上神权，却被自己的预知视野牢牢困在无法回头的铁轨上。", "people": ["paul", "chani", "stilgar", "alia", "irulan"], "lore": ["missionaria-protectiva", "golden-path"], "caseId": "case-jihad"}, {"id": "tl-messiah", "year": "10207 AG", "cutoff": 10207, "saga": "messiah_era", "sagaLabel": "圣战与救世主", "title": "瓦拉赫九号密谋、石燃器失明与先知步入深漠", "works": "《沙丘救世主》", "summary": "姐妹会、宇航公会、特莱拉克斯与伊如兰公主结成四方同盟，利用领航员埃德里克遮蔽保罗的灵视，并送来死而复生的邓肯死灵。石燃器夺走保罗双眼、契妮难产离世后，失明的保罗按弗雷曼古律独自走进漫天黄沙。", "people": ["paul", "chani", "duncan", "alia", "irulan", "mohiam", "edric", "scytale"], "lore": ["golden-path", "other-memory"], "caseId": "case-messiah-plot"}], "lore": [{"id": "melange", "cat": "ecology", "catLabel": "香料与生态", "name": "美琅脂香料", "en": "SPICE MELANGE", "era": "帝国纪元前 — 至今", "tagline": "宇宙中最昂贵的单一商品：延寿、开启预知、维系宇航公会星际折跃的唯一命脉。", "mechanism": "由深漠沙鳟分泌物与地下水在高压下发酵喷发形成，具肉桂芳香。长期服用可大幅延长寿命、强化神经感知并使眼白染为深蓝（伊巴德之眼）；高浓度香料气雾则能触发宇航领航员与魁萨茨·哈德拉克的时空预知，同时伴随不可逆的生理依赖。", "history": "因其仅产于厄拉科斯一星，谁扼住香料喉咙谁便握有帝国生杀权。哈克南家族凭八十年开采暴富，保罗·厄崔迪则在厄拉奇恩决战中以“彻底摧毁香料生态链”为筹码，迫使宇航公会与帕迪沙皇帝同时低头。", "people": ["paul", "baron", "shaddam", "edric", "liet"], "cases": ["case-arrakeen", "case-arrakeen-battle"], "color": "#d89b48"}, {"id": "sandworm", "cat": "ecology", "catLabel": "香料与生态", "name": "沙虫与沙鳟生态链", "en": "SHAI-HULUD & SANDTROUT", "era": "上古生态 — 至今", "tagline": "厄拉科斯的造物主与毁灭者：将整颗行星锁死在极度干旱循环中的巨型硅基生物。", "mechanism": "幼体沙鳟包裹地下水形成囊泡，既是香料喷发的源头，也令星球表层彻底荒漠化；成熟沙虫身长可达数百米，对有节奏的震动（如扑翼机低飞、护盾谐振、锤击器）极度敏感。弗雷曼人以钩矛撬开甲片，利用其惧怕露肉进沙的本能驾驭巨虫穿越深漠。", "history": "列特·凯恩斯之父帕多特最先破译沙鳟与水分循环的秘密，埋下改造沙丘的百年生态梦；保罗则将驾驭沙虫化为军事奇袭武器，在厄拉奇恩城墙外骑乘巨虫击碎萨多卡防线。", "people": ["paul", "stilgar", "chani", "liet"], "cases": ["case-arrakeen-battle", "case-wateroflife"], "color": "#c97a3d"}, {"id": "water-of-life", "cat": "ecology", "catLabel": "香料与生态", "name": "生命之水", "en": "WATER OF LIFE", "era": "弗雷曼秘仪 — 至今", "tagline": "溺毙幼年沙虫吐出的致命胆汁，唯有圣母与魁萨茨·哈德拉克能以分子级意志将其解毒。", "mechanism": "本质是剧毒的高浓度香料代谢液。普通人沾唇即毙，贝尼·杰瑟里特圣母需通过极端神经控制改变其毒素分子结构，化为令全穴窟陷入集体灵性狂欢的迷幻圣水，并借此解锁所有母系先祖记忆；男性服用者在保罗之前无一幸免。", "history": "杰西卡在怀孕期间饮下生命之水，令腹中的厄莉亚在出生前便觉醒圣母记忆，被姐妹会视作“异端”；保罗为看清南方战局冒险服毒昏迷，醒来后彻底打通男女双系记忆与全景预知。", "people": ["paul", "jessica", "alia", "chani"], "cases": ["case-wateroflife"], "color": "#4b9ce8"}, {"id": "stillsuit", "cat": "ecology", "catLabel": "香料与生态", "name": "蒸馏服与风阱水律", "en": "STILLSUIT & WATER DISCIPLINE", "era": "弗雷曼生存史", "tagline": "在深漠里，水就是灵魂的重量；一套穿戴得当的蒸馏服能把每日失水压到不足一顶针。", "mechanism": "多层微孔滤膜贴合皮肤，借助行走时脚跟泵压循环过滤汗液与排泄物，经导管回输至领口吸管。配合穴窟地下的风阱凝水系统与亡者“水契”，弗雷曼人将每一滴水分都编织进部落伦理与货币体系。", "history": "保罗初到厄拉科斯便凭直觉将蒸馏服穿成“弗雷曼方式”，令列特·凯恩斯首次起疑他是否真是预言之人；而在厄拉奇恩陷落夜，岳医生藏在逃生包里的两套蒸馏服直接保住了保罗母子的性命。", "people": ["liet", "stilgar", "chani", "paul", "yueh"], "cases": ["case-arrakeen", "case-jamis"], "color": "#5b9a8b"}, {"id": "landsraad", "cat": "politics", "catLabel": "大宗族与帝国", "name": "兰兹拉德大宗族议会", "en": "THE LANDSRAAD", "era": "帝国纪元 1 年 — 至今", "tagline": "万千贵族家族结成的制衡同盟，与皇室、宇航公会构成帝国最稳固的三脚架。", "mechanism": "大宗族以《大宪章》约束核武使用（原子武器严禁对人），并凭联合军力制衡帕迪沙皇帝的萨多卡军团。一旦皇帝被实锤私下偏袒某家族覆灭另一大宗族，整个兰兹拉德便有合法理由联合倒戈。", "history": "雷托公爵因在兰兹拉德声望如日中天，招致沙达姆四世忌惮；厄拉奇恩陷落后，哈克南与皇帝竭力掩盖萨多卡参战痕迹。直至保罗手握香料命脉，强迫兰兹拉德承认自己的皇位，才将百年三权平衡彻底掀翻。", "people": ["leto", "shaddam", "baron", "paul", "irulan"], "cases": ["case-arrakeen", "case-arrakeen-battle", "case-jihad"], "color": "#b89652"}, {"id": "choam", "cat": "politics", "catLabel": "大宗族与帝国", "name": "宇航商业联合体（CHOAM）", "en": "CHOAM", "era": "帝国纪元初 — 至今", "tagline": "掌控已知宇宙一切星际贸易与香料分红的超级董事局，大宗族荣枯皆系于持股比例。", "mechanism": "皇室与大宗族按份额持有董事席位，宇航公会掌控运输命脉，贝尼·杰瑟里特隐居幕后。政治博弈的表象之下，几乎所有星际阴谋的终点都是重新切分 CHOAM 的香料干股。", "history": "哈克南家族靠压榨厄拉科斯积累起惊人财力，却因发动厄拉奇恩突袭被迫向宇航公会支付天价运费而债台高筑；保罗登基后以香料控制权直接改组 CHOAM，彻底重塑帝国财富流向。", "people": ["shaddam", "baron", "leto", "edric", "paul"], "cases": ["case-arrakeen", "case-arrakeen-battle"], "color": "#c49a45"}, {"id": "arrakis", "cat": "politics", "catLabel": "大宗族与帝国", "name": "厄拉科斯星（沙丘）", "en": "ARRAKIS // DUNE", "era": "帝国封地史", "tagline": "老人星系第三行星：表面是不毛沙海，实则是撬动整个银河帝国的中枢支点。", "mechanism": "赤道与南极被狂暴科里奥利沙暴封锁，唯一常驻城市厄拉奇恩建于盾墙岩脊之内。帝国视其为开采香料的矿场，而隐藏在深漠穴窟中的数百万弗雷曼人，才是这颗星球真正的铁血主力。", "history": "沙达姆四世一纸诏书将厄拉科斯从哈克南转封厄崔迪，本意是借刀杀人；不料却把保罗送进了全宇宙最严酷的试炼场，亲手催生了推翻柯瑞诺王朝的风暴。", "people": ["paul", "leto", "baron", "stilgar", "liet"], "cases": ["case-arrakeen", "case-arrakeen-battle"], "color": "#d4844a"}, {"id": "caladan-giedi", "cat": "politics", "catLabel": "大宗族与帝国", "name": "卡拉丹与杰迪主星", "en": "CALADAN & GIEDI PRIME", "era": "大宗族世袭领地", "tagline": "水与雾的仁政家园，对比黑太阳下钢铁与竞技场的工业炼狱。", "mechanism": "卡拉丹雨雾丰沛、海洋辽阔，滋养了厄崔迪重荣誉、得民心的统治传统；杰迪主星在黑太阳照射下色彩抽离、重工业污染遍布，哈克南人以恐惧、奴役与角斗场暴力维系统治。", "history": "两种截然相反的星球生态，塑造了保罗与菲德-罗萨这对镜像对手——前者在卡拉丹学会克制与责任，后者在杰迪主星角斗场被锻造成嗜血猎手。", "people": ["leto", "paul", "baron", "feyd", "rabban"], "cases": ["case-gomjabbar", "case-arrakeen-battle"], "color": "#6f9a78"}, {"id": "sardaukar", "cat": "politics", "catLabel": "大宗族与帝国", "name": "萨多卡帝国禁卫军", "en": "IMPERIAL SARDAUKAR", "era": "柯瑞诺王朝全期", "tagline": "从炼狱监狱星萨卢萨二号筛选出的皇室死士，万年帝国秩序的血色威慑。", "mechanism": "在极寒与杀戮环境中优胜劣汰，十三个新兵中逾半数死于训练。一名萨多卡战士的战力足以以一敌十名普通大宗族士兵，对皇帝保持近乎宗教般的狂热效忠。", "history": "长期无敌的威名在厄拉科斯深漠首次崩塌——弗雷曼人在比萨卢萨二号更残酷的沙海中淬炼出更致命的战技，令保罗看穿“恶劣环境锻造精锐”的帝国底层秘密。", "people": ["shaddam", "duncan", "stilgar", "paul", "baron"], "cases": ["case-arrakeen", "case-arrakeen-battle"], "color": "#c9a45c"}, {"id": "kwisatz-haderach", "cat": "mysticism", "catLabel": "姐妹会与灵视", "name": "魁萨茨·哈德拉克", "en": "KWISATZ HADERACH", "era": "万年育种计划", "tagline": "“缩短道路之人”：贝尼·杰瑟里特耗时九十代培育、却在最后一环彻底失控的男性先知。", "mechanism": "姐妹会圣母只能读取母系基因记忆，唯独不敢凝视父系深渊；魁萨茨·哈德拉克理论上能同时承受双系先祖记忆，并跨越时间维度直视过去与未来的分岔路径。", "history": "姐妹会原计划让杰西卡生下女儿，再与哈克南的菲德-罗萨联姻终结两族世仇并诞下可控的先知。杰西卡因深爱雷托擅自生下儿子保罗，令整座万年棋盘提前一代失控崩塌。", "people": ["paul", "jessica", "mohiam", "feyd", "fenring"], "cases": ["case-gomjabbar", "case-wateroflife", "case-jihad"], "color": "#4b9ce8"}, {"id": "the-voice", "cat": "mysticism", "catLabel": "姐妹会与灵视", "name": "魅音术与普拉纳-宾杜", "en": "THE VOICE & PRANA-BINDU", "era": "姐妹会秘传", "tagline": "不靠魔法，而靠对发声频率与肌肉神经的极致掌控，直接绕过理性劫持他人潜意识。", "mechanism": "普拉纳-宾杜训练使修炼者能精确控制全身每一束肌肉与神经；结合对目标心理弱点的瞬时侧写，魅音术通过特定音高与重音震动，让听者身体先于意识服从指令。", "history": "杰西卡暗中将魅音术与奇异之道传授给保罗，让他在逃亡途中多次绝处逢生；在厄拉奇恩皇座厅，保罗一声魅音令莫希阿姆圣母当场噤声，彻底宣告姐妹会再也无法驯服自己的造物。", "people": ["jessica", "paul", "mohiam", "margot", "alia"], "cases": ["case-gomjabbar", "case-arrakeen-battle"], "color": "#a67db8"}, {"id": "gom-jabbar", "cat": "mysticism", "catLabel": "姐妹会与灵视", "name": "戈姆刺与人性试炼", "en": "GOM JABBAR", "era": "姐妹会验真仪轨", "tagline": "抵在颈侧的剧毒顶针与释放神经剧痛的黑盒：区分“人”与“牲畜”的残酷铁律。", "mechanism": "受试者必须将右手伸入制造神经灼烧错觉的痛感盒，只要因本能抽手便会被毒针立毙。姐妹会借此筛除被本能支配的危险个体，只保留能以绝对理智压倒痛觉的“人类”。", "history": "保罗在卡拉丹承受了超出常规强度的试炼而不曾退缩，令莫希阿姆圣母心生寒意；十余年后，玛戈特·芬伦夫人亦在杰迪主星以同样的方式暗中验试了菲德-罗萨。", "people": ["paul", "mohiam", "jessica", "feyd", "margot"], "cases": ["case-gomjabbar"], "color": "#9c5c9e"}, {"id": "other-memory", "cat": "mysticism", "catLabel": "姐妹会与灵视", "name": "他者记忆与圣母觉醒", "en": "OTHER MEMORY", "era": "姐妹会传承", "tagline": "千万代先祖人格在意识深处同时苏醒——既是无穷智慧，也是吞噬自我的深渊。", "mechanism": "通过生命之水仪式激活基因中封存的先祖意识。成年圣母凭稳固人格驾驭群魂；若胎儿在母体阶段便被迫觉醒（“胎生圣母”），则因尚未形成独立自我，极易遭危险先祖人格反噬夺舍。", "history": "厄莉亚因杰西卡孕期服毒成为“异端”，自幼便拥有数千年智慧却背负沉重诅咒；在《沙丘救世主》之后，这一隐患最终埋下了哈克南男爵人格回潮的悲剧伏笔。", "people": ["jessica", "alia", "mohiam", "paul"], "cases": ["case-wateroflife", "case-messiah-plot"], "color": "#7f88d6"}, {"id": "butlerian-jihad", "cat": "tech", "catLabel": "禁令与科技", "name": "巴特勒圣战与思维机器禁令", "en": "BUTLERIAN JIHAD", "era": "约 200 BG — 108 BG", "tagline": "“汝不可仿造人类心智制造机器”——塑造整个沙丘封建宇宙的文明分水岭。", "mechanism": "人类彻底摧毁人工智能与精密计算机，将一切计算、推演、星际导航与暗杀分析转交给人脑潜能开发，由此催生出门泰特、宇航领航员、贝尼·杰瑟里特与苏克医学会等特化阶层。", "history": "正是由于没有计算机与自动武器，帝国社会重新回落至中世纪式的封建大宗族与冷兵器决斗秩序，使《沙丘》呈现出独一无二的古典太空史诗质感。", "people": ["thufir", "piter", "edric", "mohiam"], "cases": ["case-arrakeen", "case-messiah-plot"], "color": "#b8682c"}, {"id": "mentat", "cat": "tech", "catLabel": "禁令与科技", "name": "门泰特人脑计算机", "en": "MENTAT ORDER", "era": "帝国纪元初 — 至今", "tagline": "在没有计算机的时代，以血肉之躯与沙弗汁液运转海量情报与概率推演的人类智囊。", "mechanism": "通过极端逻辑训练在意识中构建多维模型，辅以提神染唇的沙弗汁液加速思维。各大宗族皆以门泰特为幕僚长，但门泰特的结论高度依赖输入前提——一旦情报被刻意投毒，算力越强误判越深。", "history": "杜菲·哈瓦特与彼得·德·弗里斯代表正统与扭曲两类门泰特的巅峰对决；而保罗兼修门泰特推演与灵视预知，成为历史上最可怕的战略大脑。", "people": ["thufir", "piter", "paul", "baron"], "cases": ["case-arrakeen"], "color": "#8d9986"}, {"id": "holtzman-shield", "cat": "tech", "catLabel": "禁令与科技", "name": "霍尔茨曼护盾与激光禁忌", "en": "HOLTZMAN SHIELD & LASGUN", "era": "帝国常规军备", "tagline": "阻挡高速动能的个人力场，却在沙漠里沦为召唤沙虫的死亡信标。", "mechanism": "护盾可弹开一切高速子弹与挥砍，唯有“慢刀”能缓慢穿透，因此冷兵器格斗重回战场中心。若激光枪光束击中护盾，将引发次原子级核爆反应，同时炸毁射手与目标；而在厄拉科斯深漠，护盾的规律震动会瞬间激怒方圆数公里内的沙虫。", "history": "哈克南突袭厄拉奇恩时靠岳医生关闭全城护盾才得以动用炮火；而弗雷曼人天生弃用护盾、专精无盾极速搏杀，让习惯了“慢刀破盾”节奏的帝国精锐在沙海上处处被动。", "people": ["gurney", "duncan", "paul", "feyd", "yueh"], "cases": ["case-arrakeen", "case-jamis"], "color": "#5ca4c8"}, {"id": "crysknife-thopter", "cat": "tech", "catLabel": "禁令与科技", "name": "晶牙匕与扑翼机", "en": "CRYSKNIFE & ORNITHOPTER", "era": "厄拉科斯制式器物", "tagline": "沙虫利齿磨成的乳白圣刃，与仿蜻蜓振翼掠过沙暴的帝国主力飞行器。", "mechanism": "晶牙匕取自亡故沙虫的獠牙，未固定者离开人体电场便会碎裂，弗雷曼传统规定拔刃必见血；扑翼机靠高频扑动羽翼应对沙丘剧烈上升气流，在强风与沙暴中远比喷气式飞行器更灵活耐操。", "history": "保罗从杰西卡手中接过属于自己的晶牙匕，先以此在阿姆拉尔试炼击败詹米斯，最终在厄拉奇恩皇座前以同一把沙虫利齿刺穿菲德-罗萨。", "people": ["paul", "chani", "stilgar", "duncan", "jamis"], "cases": ["case-jamis", "case-arrakeen-battle"], "color": "#e2cfa8"}, {"id": "missionaria-protectiva", "cat": "prophecy", "catLabel": "宗教与预言", "name": "保护传教团与利桑·阿尔-盖布", "en": "MISSIONARIA PROTECTIVA", "era": "姐妹会百年布局", "tagline": "不是神迹，而是姐妹会在无数落后星球提前埋设的宗教应急逃生索。", "mechanism": "贝尼·杰瑟里特将量身定制的救世主传说植入边缘文明（如厄拉科斯南方的“天外之声 / 利桑·阿尔-盖布”），确保流落此地的姐妹会成员能凭借暗号与仪轨瞬间获得土著庇护。", "history": "杰西卡与保罗在绝境中启用这套被人为编织的预言，却亲眼看着谎言在数百万弗雷曼人的狂热信仰中反客为主，长成了连先知本人都无法勒停的血腥圣战。", "people": ["jessica", "paul", "stilgar", "chani", "mohiam"], "cases": ["case-wateroflife", "case-jihad"], "color": "#d89b48"}, {"id": "amthal-tahaddi", "cat": "prophecy", "catLabel": "宗教与预言", "name": "阿姆拉尔试炼与塔哈迪决斗", "en": "AMTAL & TAHADDI CHALLENGE", "era": "弗雷曼部族法典", "tagline": "沙漠不听空谈：检验一件事物真伪的唯一方式，就是把它逼到毁灭的边缘。", "mechanism": "塔哈迪是生死相搏的荣誉决斗，胜者不仅赢得挑战权，还要承接败者的水契、财物与照料其遗属的责任；阿姆拉尔则是检验预言与领袖成色的终极法则。", "history": "保罗在塔布尔穴窟外被迫迎战詹米斯，流下人生第一滴夺命之血，从此“卡拉丹的少爷”死去，沙漠战士保罗·穆阿迪布诞生；后来保罗在南方主动打破惯例，没有杀害斯第尔格便收服了全部族。", "people": ["paul", "jamis", "stilgar", "chani"], "cases": ["case-jamis", "case-wateroflife"], "color": "#c76e38"}, {"id": "golden-path", "cat": "prophecy", "catLabel": "宗教与预言", "name": "先知囚笼与金色之路雏形", "en": "PRESCIENCE TRAP & GOLDEN PATH", "era": "10193 AG — 10207 AG", "tagline": "当你看得见所有未来，你便成了最没有自由的人。", "mechanism": "绝对预知并非带来全能，而是把先知锁死在自己看清的单一轨道上——任何偏离都可能导向人类文明的彻底灭绝。唯有能躲避灵视探测的宇航领航员，才能在棋盘上制造盲区。", "history": "保罗在《沙丘救世主》中看清了延续人类数千年存续所需的冷酷“金色之路”，但他无法忍心将自己与挚爱彻底化为怪物，最终在双目失明后选择以弗雷曼传统独自走入深漠，把未竟的命运留给了下一代。", "people": ["paul", "chani", "edric", "scytale", "alia"], "cases": ["case-jihad", "case-messiah-plot"], "color": "#4b9ce8"}], "relations": [{"a": "paul", "b": "chani", "cutoff": 10191, "shortLabel": "挚爱", "tag": "沙漠灵魂伴侣 · 神权与人性的拉扯", "quote": "\"I will love you as long as I breathe.\"", "blurbA": "当全宇宙都把保罗捧上神坛，只有契妮还固执地把他当成那个会流泪的男孩。", "blurbB": "契妮爱的是沙漠里与她并肩而战的乌苏尔，而不是那个用预言统治银河的弥赛亚。", "timeline": [{"when": "10191 塔布尔穴窟", "text": "契妮将自己的晶牙匕借给保罗迎战詹米斯，见证少年跨过沙漠的第一道血门槛。"}, {"when": "10192 深漠同行", "text": "契妮教保罗走沙步、适应荒漠与骑乘沙虫，两人在战火中成为彼此唯一的港湾。"}, {"when": "10193 厄拉奇恩封帝", "text": "保罗宣布迎娶伊如兰以换取帝国法理，契妮心碎转身，骑虫独自奔向深漠。"}, {"when": "10207 救世主终局", "text": "十二年相守后，契妮冲破宫廷避孕阴谋生下双胞胎并燃尽生命，保罗随即盲眼步入荒漠。"}], "viewA": "保罗明知联姻会刺痛契妮，却仍以为只要保住她的性命与真心就能熬过风暴；直到她离世，他才彻底失去留在人间的理由。", "viewB": "契妮看透了姐妹会编织的救世主谎言，她宁可孤独地站在沙丘上，也不愿看着挚爱沦为另一座冰冷的帝国雕像。"}, {"a": "paul", "b": "jessica", "cutoff": 10191, "shortLabel": "母子", "tag": "违命血脉 · 从庇护到推上神坛", "quote": "\"You gave me the power to see, Mother—and now I can't look away.\"", "blurbA": "杰西卡把全部姐妹会秘术教给了保罗，却也在南方亲手把儿子推向了他最抗拒的圣战。", "blurbB": "保罗是她违背万年铁律生下的骄傲，也是她既深爱又渐渐感到陌生的先知。", "timeline": [{"when": "10175 卡拉丹", "text": "杰西卡为雷托公爵违命产下男婴保罗，提前一代打破姐妹会育种计划。"}, {"when": "10191 厄拉奇恩逃亡", "text": "母子二人在沙暴与追兵中相依为命，保罗初次爆发灵视质问母亲把自己变成了什么。"}, {"when": "10193 南方布道", "text": "成为弗雷曼圣母的杰西卡积极催化救世主信仰，彻底改变保罗的命运走向。"}], "viewA": "保罗爱母亲，却也永远无法释怀她与姐妹会共同编织的血脉枷锁——尤其是发现自己流着哈克南之血的那一刻。", "viewB": "杰西卡最初只是想让儿子在残酷的帝国里活下去，直到命运滚成雪球，她才发现母爱与权谋早已分不清边界。"}, {"a": "paul", "b": "leto", "cutoff": 10191, "shortLabel": "父子", "tag": "厄崔迪荣誉的传承与陨落", "quote": "\"I'll always be with you.\"", "blurbA": "雷托教会保罗什么是真正的领袖，而父亲的死逼着保罗走上了一条比荣誉残酷百倍的道路。", "blurbB": "雷托明知沙丘是死局，唯独希望儿子能活着走出这场帝国围猎。", "timeline": [{"when": "10191 卡拉丹墓园", "text": "雷托安慰迷茫的保罗：哪怕不想当公爵，也永远是他的儿子。"}, {"when": "10191 厄拉奇恩之夜", "text": "雷托遭背叛陨落，托岳医生将公爵印戒转交保罗，埋下复仇与称帝的火种。"}], "viewA": "保罗戴上公爵印戒的那一刻，便发誓不让父亲白死；可当他成为皇帝时，却发现自己早已变成了父亲最不愿成为的那种统治者。", "viewB": "雷托一生用仁政守护卡拉丹，他留给儿子最珍贵的遗产不是权力，而是“危难时先救人”的担当。"}, {"a": "paul", "b": "stilgar", "cutoff": 10191, "shortLabel": "君臣", "tag": "从沙漠兄弟到先知与狂信徒", "quote": "\"I do not care what you believe. I believe!\"", "blurbA": "斯第尔格曾是保罗最敬重的沙漠导师，却在预言狂热中渐渐退成了一名无条件仰望神明的信徒。", "blurbB": "在斯第尔格眼里，保罗的一举一动都是古老预言写给弗雷曼人的神迹。", "timeline": [{"when": "10191 塔布尔初遇", "text": "斯第尔格收留保罗母子，欣赏少年的镇定与胆识。"}, {"when": "10193 南方会议", "text": "斯第尔格主动退让酋长之位，率数百万弗雷曼人跪迎利桑·阿尔-盖布。"}, {"when": "10207 帝国宫廷", "text": "斯第尔格成为帝国重臣，在保罗步入深漠后继续忠心守护阿特雷迪斯王朝。"}], "viewA": "保罗最痛心的事之一，就是亲眼看着骄傲自由的斯第尔格一点点把自己交给了宗教狂热。", "viewB": "对斯第尔格而言，保罗带来的不仅是胜利，更是弗雷曼人等待了千年的绿洲承诺。"}, {"a": "paul", "b": "duncan", "cutoff": 10191, "shortLabel": "师徒", "tag": "生死相托的兄长与跨世死灵", "quote": "\"My lord Duke... it's an honor.\"", "blurbA": "邓肯为了保罗死在萨多卡的刀下，十二年后又冲破特莱拉克斯的洗脑回到他身边。", "blurbB": "对邓肯而言，厄崔迪就是家，保罗就是他愿意死上两次去守护的弟弟。", "timeline": [{"when": "10191 卡拉丹", "text": "邓肯不仅是保罗的剑术老师，更是少年最信任的倾诉对象与兄长。"}, {"when": "10191 生态观测站", "text": "邓肯孤身堵门血战萨多卡精锐，用生命替保罗母子杀出一条生路。"}, {"when": "10207 死灵海特归来", "text": "被设定刺杀保罗的死灵海特在最后一刻打破洗脑，彻底找回邓肯·艾达荷的灵魂。"}], "viewA": "哪怕坐拥全宇宙权柄，保罗看到海特金属义眼的那一刻，仍愿冒着生命危险赌一次老友的灵魂未灭。", "viewB": "哪怕记忆被特莱拉克斯抹得干干净净，邓肯刻在骨子里的忠诚依然在刀锋落下前救了少主。"}, {"a": "paul", "b": "gurney", "cutoff": 10191, "shortLabel": "师徒", "tag": "严师益友 · 盾战传人与帝国战帅", "quote": "\"You fight when the necessity arises, no matter the mood!\"", "blurbA": "哥尼用严苛的护盾实战把保罗逼成了顶级战士，重逢后又把厄崔迪最后的原子弹交到他手里。", "blurbB": "在荒漠漂泊两年以为少主已死，重逢那一刻老兵几乎喜极而泣。", "timeline": [{"when": "10191 卡拉丹", "text": "哥尼每日以真刀实战打磨保罗，毫不留情地敲碎少爷的侥幸心理。"}, {"when": "10193 深漠重逢", "text": "伏击采矿车时意外认出保罗，立刻献出厄崔迪家族原子弹秘钥，并肩打赢厄拉奇恩决战。"}], "viewA": "哥尼代表了卡拉丹最后的温度与忠义，也是少数敢在保罗称帝前后仍直呼其短的旧臣。", "viewB": "只要能亲手宰了拉班、帮厄崔迪复仇，哥尼愿意跟着保罗冲进任何一场沙暴。"}, {"a": "paul", "b": "feyd", "cutoff": 10193, "shortLabel": "宿敌", "tag": "双生镜像 · 皇座厅的生死对决", "quote": "\"May thy knife chip and shatter.\"", "blurbA": "两人都流着姐妹会精心筛选的血脉，却一个在雨雾与仁政中成长，一个在黑太阳与角斗场里淬毒。", "blurbB": "菲德-罗萨一生都在寻找配得上自己的对手，直到皇座厅里遇上穆阿迪布。", "timeline": [{"when": "10193 北方清剿", "text": "菲德-罗萨以重炮摧毁北方穴窟，间接逼迫保罗南下饮用生命之水。"}, {"when": "10193 厄拉奇恩皇座厅", "text": "二人展开无护盾晶牙匕生死决斗，菲德多次占得先机，最终被保罗反手贯穿胸膛。"}], "viewA": "保罗在菲德身上看到了如果自己彻底放弃克制会变成什么模样，这一战也是他对自己体内哈克南血脉的清算。", "viewB": "菲德并不恨保罗，相反他在刀锋相交的那一刻感到了前所未有的亢奋——哪怕代价是死亡。"}, {"a": "paul", "b": "baron", "cutoff": 10191, "shortLabel": "死敌", "tag": "灭族血仇与讽刺的祖孙血脉", "quote": "\"Hello, Grandfather.\"", "blurbA": "男爵毁了保罗的家园、杀了他的父亲，而最残酷的讽刺在于，男爵正是保罗的亲外祖父。", "blurbB": "男爵一生算尽大宗族，却到死那一秒才惊觉眼前的沙漠之王流着自己的血。", "timeline": [{"when": "10191 厄拉奇恩陷落", "text": "男爵派兵血洗厄崔迪，误以为保罗母子已葬身科里奥利沙暴。"}, {"when": "10193 皇座厅清算", "text": "保罗在生命之水记忆中看穿血脉真相，于决战日当面称其“外祖父”并终结其性命。"}], "viewA": "发现体内流着哈克南男爵的血，让保罗彻底明白自己能动用的手段远比父亲更冷酷，也更危险。", "viewB": "男爵轻视沙丘、轻视少年，最终把整个哈克南家族百年基业输了个精光。"}, {"a": "paul", "b": "irulan", "cutoff": 10193, "shortLabel": "契约夫妻", "tag": "无爱皇权联姻与千年史笔", "quote": "\"You will have my name, Princess, and nothing else.\"", "blurbA": "保罗用一纸婚约稳住了柯瑞诺王朝的法理过渡，却也把伊如兰推向了长达十二年的冷宫与阴谋。", "blurbB": "她得不到丈夫一丝爱意，最终却成了最懂穆阿迪布悲剧、也最忠实记录他一生的史官。", "timeline": [{"when": "10193 厄拉奇恩封帝", "text": "伊如兰自请联姻保全父皇性命，保罗当众言明契妮才是心中唯一所爱。"}, {"when": "10207 瓦拉赫九号密谋", "text": "伊如兰暗中向契妮下药并参与四方阴谋，却在终局关头良心震动，选择留下来抚养保罗的双胞胎。"}], "viewA": "保罗起初只把伊如兰视作政治棋子与姐妹会眼线，直到终局才承认她终究有着属于皇室的体面与担当。", "viewB": "从怨恨、背叛到最终替保罗写下传世史书、守护他的儿女，伊如兰走完了全书最漫长的救赎之路。"}, {"a": "paul", "b": "mohiam", "cutoff": 10191, "shortLabel": "试炼者", "tag": "造物主与失控先知的终极对峙", "quote": "\"Silence!\"", "blurbA": "莫希阿姆曾用戈姆刺抵住十五岁保罗的咽喉，两年后保罗用一声魅音让她在皇座厅彻底失语。", "blurbB": "保罗是姐妹会九十代基因工程的结晶，也是她们永远无法套上项圈的噩梦。", "timeline": [{"when": "10191 卡拉丹", "text": "莫希阿姆以痛感盒试炼保罗，震惊于少年的意志强度。"}, {"when": "10193 厄拉奇恩皇座厅", "text": "保罗以压倒性魅音喝令老圣母闭嘴，宣告姐妹会彻底失去控制权。"}, {"when": "10207 救世主终局", "text": "莫希阿姆发动瓦拉赫九号密谋企图夺回血脉，最终事败伏诛。"}], "viewA": "保罗憎恨姐妹会把人类当成牲畜配种的傲慢，从卡拉丹那一夜起就拒绝当她们的提线木偶。", "viewB": "莫希阿姆至死都认为，一个不受姐妹会约束的魁萨茨·哈德拉克是宇宙最大的灾难。"}, {"a": "paul", "b": "alia", "cutoff": 10193, "shortLabel": "兄妹", "tag": "共享血脉诅咒的先知与圣女", "quote": "\"We are both prisoners of what we know.\"", "blurbA": "全宇宙只有厄莉亚能真正听懂保罗脑海里千百代先祖的喧嚣，也只有她接得住兄长留下的残局。", "blurbB": "兄长是厄莉亚对抗体内群魂噪音的唯一灯塔，可保罗终究还是独自走进了沙漠。", "timeline": [{"when": "10193 生命之水", "text": "保罗在灵视中与尚未出生的妹妹跨时空对话，感知到她的早慧与孤独。"}, {"when": "10207 帝国摄政", "text": "兄妹携手对抗瓦拉赫九号密谋；保罗盲眼离去后，厄莉亚接过阿特雷迪斯帝国摄政权。"}], "viewA": "保罗极度怜惜妹妹从未拥有过童年，离去前最放不下的除了双胞胎便是独撑神殿的厄莉亚。", "viewB": "厄莉亚崇拜兄长，却也在他步入深漠后彻底失去了抵御先祖反噬的最后屏障。"}, {"a": "paul", "b": "jamis", "cutoff": 10191, "shortLabel": "考官", "tag": "幻象里的导师，现实里的血色成人礼", "quote": "\"I was a friend of Jamis.\"", "blurbA": "在保罗的预知幻象里，詹米斯曾温柔地教他沙漠之道；在现实里，他却成了保罗亲手杀死的第一个人。", "blurbB": "詹米斯以弗雷曼最古老的决斗法典，逼着外来少年脱胎换骨。", "timeline": [{"when": "10191 塔布尔穴窟", "text": "詹米斯援引阿姆拉尔法则挑战保罗，最终倒在晶牙匕下，保罗在葬礼上为他流下珍贵的泪水。"}], "viewA": "詹米斯的死让保罗明白，预知并不是单向剧本，每一个选择都在杀死无数条温柔的平行未来。", "viewB": "作为骄傲的深漠战士，詹米斯以死守住了部落法典的尊严。"}, {"a": "paul", "b": "shaddam", "cutoff": 10193, "shortLabel": "政敌", "tag": "新旧两代帝国皇帝的权力更迭", "quote": "\"You have no more pieces to move, Majesty.\"", "blurbA": "沙达姆四世用一场阴谋夺走了保罗的父亲，保罗用一场沙暴夺走了柯瑞诺家族一万年的皇位。", "blurbB": "皇帝以为自己碾死了一只蚂蚁，回头却看见整颗沙丘化作了扑向王座的巨虫。", "timeline": [{"when": "10191 厄拉奇恩密谋", "text": "沙达姆四世暗遣萨多卡助哈克南覆灭厄崔迪。"}, {"when": "10193 厄拉奇恩决战", "text": "保罗击溃萨多卡大营，当众逼迫沙达姆四世退位流放。"}], "viewA": "保罗看透了柯瑞诺王朝的虚弱本质：皇帝看似至高无上，实则不过是宇航公会与香料的看门人。", "viewB": "直到看见保罗手握毁灭香料的扳机，沙达姆四世才意识到旧帝国的时代已经彻底终结。"}, {"a": "paul", "b": "fenring", "cutoff": 10193, "shortLabel": "镜像", "tag": "先知看不见的影子与一念慈悲", "quote": "\"I could not see him—and he chose not to strike.\"", "blurbA": "芬伦是皇座厅里唯一能让保罗灵视失明、真正一刀取他性命的人，却在最后关头收了手。", "blurbB": "在保罗眼里，芬伦看到了与自己同源的基因孤独，于是违抗了皇帝的死令。", "timeline": [{"when": "10193 厄拉奇恩皇座厅", "text": "沙达姆四世命芬伦刺杀疲惫的保罗，芬伦直视保罗双眼后平静拒绝，转身随旧主流放。"}], "viewA": "保罗一生难得遇见真正的同类——那一瞬的无声对视，比千言万语都更沉重。", "viewB": "芬伦忠于沙达姆四世一辈子，唯独不愿为了旧主的气急败坏去抹杀世上另一个自己。"}, {"a": "paul", "b": "scytale", "cutoff": 10207, "shortLabel": "死敌", "tag": "盲眼先知与变脸者大师的心理绝杀", "quote": "\"Do not bargain with a man who has already lost everything.\"", "blurbA": "赛泰尔算准了保罗对契妮的深爱，却没算到盲眼先知能借刚出生的儿子双眼完成飞刀绝杀。", "blurbB": "赛泰尔企图用复活契妮的诱饵买下先知的灵魂，最终倒在自己的傲慢之下。", "timeline": [{"when": "10207 瓦拉赫九号密谋", "text": "赛泰尔策划死灵海特与石燃器袭击，令保罗双目失明。"}, {"when": "10207 终局对峙", "text": "赛泰尔挟持刚出生的双胞胎威胁保罗，被盲眼保罗一记晶牙匕贯穿眉心。"}], "viewA": "赛泰尔的诱惑是保罗一生最难顶住的考验，但他绝不允许挚爱沦为特莱拉克斯再生槽里的提线木偶。", "viewB": "赛泰尔精于算计人性弱点，却永远无法理解先知宁可走入荒漠也不肯交出尊严的决绝。"}, {"a": "jessica", "b": "leto", "cutoff": 10191, "shortLabel": "伴侣", "tag": "超越姐妹会铁律的深爱", "quote": "\"I should have wed you.\"", "blurbA": "为了雷托想要一个儿子的心愿，杰西卡甘愿背叛抚养自己长大的贝尼·杰瑟里特。", "blurbB": "雷托为维持大宗族政治联姻弹性终生未娶，却把毕生唯一的情意都给了杰西卡。", "timeline": [{"when": "10175 卡拉丹", "text": "杰西卡违抗姐妹会命令诞下保罗，奠定厄崔迪命运转折。"}, {"when": "10191 厄拉奇恩前夜", "text": "哈瓦特怀疑杰西卡是内鬼，雷托却从未真正动摇对她的信任。"}], "viewA": "即便面对全家族的猜忌与姐妹会的问责，杰西卡从未后悔过爱上雷托公爵。", "viewB": "雷托深知自己亏欠她一个公爵夫人的名分，直至临终前仍牵挂着母子二人的安危。"}, {"a": "jessica", "b": "mohiam", "cutoff": 10191, "shortLabel": "师徒", "tag": "铁血教母与叛逆门徒", "quote": "\"You were told to bear only daughters!\"", "blurbA": "莫希阿姆一手把杰西卡培养成最出色的姐妹会成员，却没想到她会为了爱情掀翻九十代棋盘。", "blurbB": "杰西卡既敬畏恩师的铁腕，又在成为弗雷曼圣母后彻底走出了她的阴影。", "timeline": [{"when": "10191 卡拉丹夜谈", "text": "莫希阿姆严厉斥责杰西卡违命生子，并强行对保罗实施戈姆刺试炼。"}, {"when": "10193 厄拉奇恩重逢", "text": "昔日高高在上的真言师沦为阶下囚，而叛逆的杰西卡已成帝国幕后圣母。"}], "viewA": "杰西卡一生都在证明：她可以是母亲，也可以比任何圣母都更懂政治与生存。", "viewB": "莫希阿姆最痛恨的不是杰西卡的软弱，而是她竟用姐妹会的本事造出了姐妹会管不住的神。"}, {"a": "leto", "b": "yueh", "cutoff": 10191, "shortLabel": "主仆", "tag": "苏克破戒与毒牙救赎", "quote": "\"Remember the tooth... the tooth!\"", "blurbA": "雷托把全家性命托付给了最不可能背叛的苏克医生，换来的却是一支麻痹镖与一颗复仇毒牙。", "blurbB": "岳医生在极度愧疚中交出公爵，却倾尽最后心血为他留下反杀男爵与保全保罗的后手。", "timeline": [{"when": "10191 厄拉奇恩之夜", "text": "岳医生关闭护盾并麻痹雷托，临别前替他装上剧毒假牙并承诺护送保罗母子逃生。"}], "viewA": "得知岳医生暗中救下了保罗与杰西卡后，垂死的雷托选择带着最后的体面原谅了这位可怜人。", "viewB": "岳医生知道自己万死难辞其咎，唯有借公爵之口咬死男爵才能勉强慰藉良心。"}, {"a": "leto", "b": "thufir", "cutoff": 10191, "shortLabel": "君臣", "tag": "三代老臣与一生唯一的致命误判", "quote": "\"I have failed you, my Lord.\"", "blurbA": "哈瓦特护佑了厄崔迪三代人，却因错疑杰西卡、漏掉岳医生，眼睁睁看着公爵惨死。", "blurbB": "雷托从未责怪老门泰特的谨慎，只可惜两人面对的是皇帝与哈克南联手的降维打击。", "timeline": [{"when": "10191 厄拉奇恩", "text": "哈瓦特因情报误导怀疑杰西卡并请辞，雷托安抚老臣继续留任，当夜城破人亡。"}], "viewA": "雷托把哈瓦特当成家族的定海神针，至死都信任老门泰特的忠心。", "viewB": "未能识破苏克破戒成为哈瓦特余生最深的梦魇，直到临死前拥抱保罗才终于释怀。"}, {"a": "baron", "b": "feyd", "cutoff": 10193, "shortLabel": "叔侄", "tag": "毒蛇教父与最得意的血刃继承人", "quote": "\"You will rule Arrakis, Feyd. And one day, the Imperium.\"", "blurbA": "男爵把拉班当消耗品，把所有野心、心计与王位美梦全押在了聪慧嗜血的菲德-罗萨身上。", "blurbB": "菲德-罗萨敬畏叔叔的手段，却也时刻准备着亲手取代老男爵的位置。", "timeline": [{"when": "10193 杰迪主星", "text": "男爵在菲德成年礼角斗场上满意验收他的杀戮天赋，随即派他接替拉班出征沙丘。"}, {"when": "10193 厄拉奇恩决战", "text": "男爵遇刺后，菲德冷静踏入皇座厅代表帝国出战保罗，最终战死。"}], "viewA": "在男爵眼里，菲德是哈克南血脉最完美的进化形态——英俊、残忍且足够狡猾。", "viewB": "哈克南家族没有温情，只有强者吞噬弱者的丛林法则，菲德对此心知肚明。"}, {"a": "baron", "b": "rabban", "cutoff": 10191, "shortLabel": "叔侄", "tag": "随时可弃的铁锤与暴躁恶犬", "quote": "\"Squeeze them until they beg for a savior.\"", "blurbA": "男爵故意放纵拉班在厄拉科斯烧杀抢掠，只为给日后登场的菲德-罗萨做嫁衣。", "blurbB": "拉班拼命想证明自己配得上哈克南之名，却在叔叔眼里永远只是个没脑子的蠢货。", "timeline": [{"when": "10191 接管沙丘", "text": "男爵命拉班以最残暴手段榨取香料，替自己背负所有骂名。"}, {"when": "10193 撤职羞辱", "text": "因屡遭弗雷曼重创，拉班被男爵当众剥夺兵权，改由菲德接管北方。"}], "viewA": "男爵从第一天起就没打算把家族交给他，拉班唯一的价值就是替菲德拉满仇恨。", "viewB": "对叔叔的恐惧与嫉妒菲德的怒火，最终把拉班逼成了毫无章法的困兽。"}, {"a": "baron", "b": "piter", "cutoff": 10191, "shortLabel": "主仆", "tag": "扭曲门泰特与贪婪暴君的致命搭档", "quote": "\"You promised me the Lady Jessica, Baron.\"", "blurbA": "彼得替男爵算出了攻破厄拉奇恩的完美毒计，却也因过于得意站在了雷托公爵毒牙的正前方。", "blurbB": "在男爵眼里，彼得不过是一件昂贵、好用、坏了就找特莱拉克斯换新的精密工具。", "timeline": [{"when": "10191 厄拉奇恩陷落", "text": "彼得成功策划岳医生背叛，却在审讯雷托公爵时吸入毒牙剧毒当场毙命。"}], "viewA": "男爵欣赏彼得的狠毒算力，却时刻提防着这台扭曲大脑过于膨胀的欲望。", "viewB": "彼得自诩算无遗策，却忘了暴君从不会真正兑现给工具的奖赏。"}, {"a": "gurney", "b": "rabban", "cutoff": 10191, "shortLabel": "死敌", "tag": "半生鞭疤与一刀了结的血仇", "quote": "\"For my sister. For Duke Leto.\"", "blurbA": "哥尼脸上的墨藤鞭疤刻着妹妹的惨死，追了半辈子终于在厄拉奇恩沙场上亲手手刃拉班。", "blurbB": "拉班早已忘了自己抽过多少奴隶，直到哥尼的利刃抵住咽喉才想起这张脸。", "timeline": [{"when": "早年 杰迪主星", "text": "拉班在奴隶营害死哥尼妹妹并在他脸上留下永久鞭疤。"}, {"when": "10193 厄拉奇恩决战", "text": "哥尼率军冲锋拦截溃逃的拉班，干脆利落一刀复仇。"}], "viewA": "对哥尼而言，杀掉拉班不是战争任务，而是撑着他活过无数黑夜的执念。", "viewB": "欺软怕硬的“野兽”在真正绝望的复仇剑客面前不堪一击。"}, {"a": "chani", "b": "shishakli", "cutoff": 10193, "shortLabel": "挚友", "tag": "北方穴窟并肩作战的自由姐妹", "quote": "\"Fight for the desert, never for a throne.\"", "blurbA": "希沙克利是契妮最信赖的战友，她的惨死成为契妮对圣战与仇恨循环最深痛的伤口。", "blurbB": "希沙克利把钩矛借给了契妮心爱的男孩，也用生命护住了北方的尊严。", "timeline": [{"when": "10192 沙虫试炼", "text": "希沙克利在契妮身边见证保罗首次成功驾驭巨型沙虫。"}, {"when": "10193 北方大清剿", "text": "希沙克利为掩护撤离落入菲德-罗萨之手并宁死不屈就义。"}], "viewA": "希沙克利代表了契妮深爱的纯粹弗雷曼精神——只为自由而战，不为任何外星皇帝。", "viewB": "只要契妮与族人能活下去，希沙克利面对哈克南屠刀从未眨过一次眼。"}, {"a": "shaddam", "b": "irulan", "cutoff": 10193, "shortLabel": "父女", "tag": "衰退王朝的守成帝王与清醒长女", "quote": "\"You should have made peace with Duke Leto, Father.\"", "blurbA": "伊如兰早就看穿父皇暗算厄崔迪的致命失策，最终却仍挺身而出用自己的婚姻保住了父亲性命。", "blurbB": "沙达姆四世疼爱长女，却因姐妹会干预膝下无子，把她当成了王朝最后的政治筹码。", "timeline": [{"when": "10193 凯坦星宫廷", "text": "伊如兰提醒父亲厄崔迪覆灭后兰兹拉德与姐妹会的暗流涌动。"}, {"when": "10193 厄拉奇恩皇座厅", "text": "沙达姆兵败被俘，伊如兰主动提出嫁给保罗以换取父皇免于一死。"}], "viewA": "沙达姆四世在退位流放后才真正意识到，女儿的政治眼光远比自己清醒。", "viewB": "伊如兰深爱父亲，却也清楚柯瑞诺王朝的落日早在厄拉奇恩陷落那一夜便已注定。"}, {"a": "feyd", "b": "margot", "cutoff": 10193, "shortLabel": "试炼者", "tag": "黑太阳下的痛感盒与血脉回收", "quote": "\"He is psychotic—and utterly focused.\"", "blurbA": "玛戈特夫人用姐妹会的冷静与印记术驯服了嗜血的菲德，在不知不觉中取走了哈克南最珍贵的基因。", "blurbB": "菲德第一次遇见面对自己毫无惧色的女人，反而激起了他近乎着迷的服从。", "timeline": [{"when": "10193 杰迪主星", "text": "角斗场大胜之夜，玛戈特夫人以痛感盒验试菲德-罗萨并成功怀上他的女儿，保全了姐妹会备选血脉。"}], "viewA": "在菲德眼里，玛戈特是一场比角斗场更令人战栗的危险游戏。", "viewB": "玛戈特看透了菲德骨子里的虚荣与野兽本能，干净利落地完成了姐妹会最危险的外勤任务。"}, {"a": "duncan", "b": "alia", "cutoff": 10207, "shortLabel": "恋人", "tag": "跨世死灵与孤独圣女的彼此救赎", "quote": "\"You are not an abomination to me.\"", "blurbA": "当全宇宙都把厄莉亚视作可怖的异端或神明，只有死灵海特把她当成一个需要被拥抱的少女。", "blurbB": "邓肯在死灵身份的迷茫里，从厄莉亚身上重新找到了活着的锚点。", "timeline": [{"when": "10207 厄拉奇恩皇宫", "text": "死灵海特以门泰特式的冷静陪伴被群魂困扰的厄莉亚，二人渐生情愫并在保罗离去后共同守望帝国。"}], "viewA": "经历过死亡与重塑的邓肯，最懂得灵魂被撕裂的滋味，因此能毫无畏惧地靠近厄莉亚。", "viewB": "在兄长步入深漠的黑暗岁月里，邓肯是厄莉亚唯一还能抓住的人间真实。"}, {"a": "edric", "b": "scytale", "cutoff": 10207, "shortLabel": "同谋", "tag": "瓦拉赫九号反先知同盟的脑与盾", "quote": "\"Your presence hides us; my craft breaks him.\"", "blurbA": "埃德里克提供屏蔽保罗灵视的盲区护盾，赛泰尔设计摧毁保罗意志的死灵与石燃器毒计。", "blurbB": "两人彼此猜忌却又不得不绑定在一起——因为单凭任何一方都不可能撼动穆阿迪布。", "timeline": [{"when": "10207 瓦拉赫九号", "text": "宇航公会、特莱拉克斯与姐妹会秘密结盟，启动死灵海特计划并向厄拉奇恩渗透。"}], "viewA": "埃德里克厌恶变脸者的狡诈，却只能依赖赛泰尔的心理战去夺回宇航公会的独立地位。", "viewB": "赛泰尔瞧不起领航员的胆小怕事，却必须把埃德里克的香料槽摆在会议室中央防备先知窥探。"}]};
+const ICONS = {"paul": "\u003ccircle r=\"34\" fill=\"#2c3e2e\" opacity=\".35\"/>\u003cpath d=\"M0-28 L16 6 L0 26 L-16 6 Z\" fill=\"none\" stroke=\"#d89b48\" stroke-width=\"2.6\"/>\u003ccircle cy=\"-4\" r=\"7\" fill=\"#4b9ce8\"/>\u003ccircle cy=\"-4\" r=\"3\" fill=\"#e6f4ff\"/>\u003cpath d=\"M-24 14 Q0 4 24 14\" fill=\"none\" stroke=\"#d89b48\" stroke-width=\"2\"/>", "jessica": "\u003ccircle r=\"32\" fill=\"#3a2842\" opacity=\".32\"/>\u003cpath d=\"M-28 0 Q0-24 28 0 Q0 24 -28 0 Z\" fill=\"none\" stroke=\"#c89b6e\" stroke-width=\"2.4\"/>\u003ccircle r=\"9\" fill=\"#4b9ce8\"/>\u003ccircle r=\"4\" fill=\"#15110d\"/>\u003cline x1=\"0\" y1=\"-26\" x2=\"0\" y2=\"-14\" stroke=\"#d89b48\" stroke-width=\"2\"/>\u003cline x1=\"0\" y1=\"14\" x2=\"0\" y2=\"26\" stroke=\"#d89b48\" stroke-width=\"2\"/>", "leto": "\u003cpath d=\"M-26-14 L0-30 L26-14 L18 14 L0 30 L-18 14 Z\" fill=\"none\" stroke=\"#6f9a78\" stroke-width=\"2.5\"/>\u003cpath d=\"M-16 0 L0-16 L16 0 L0 10 Z\" fill=\"#6f9a78\" opacity=\".85\"/>\u003cline x1=\"0\" y1=\"-22\" x2=\"0\" y2=\"22\" stroke=\"#d89b48\" stroke-width=\"1.8\"/>", "duncan": "\u003cline x1=\"-22\" y1=\"22\" x2=\"22\" y2=\"-22\" stroke=\"#8fb39a\" stroke-width=\"3.2\"/>\u003cline x1=\"-22\" y1=\"-22\" x2=\"22\" y2=\"22\" stroke=\"#d89b48\" stroke-width=\"2.2\"/>\u003ccircle r=\"10\" fill=\"#15110d\" stroke=\"#8fb39a\" stroke-width=\"2.2\"/>\u003ccircle r=\"3.5\" fill=\"#d89b48\"/>", "gurney": "\u003ccircle r=\"28\" fill=\"none\" stroke=\"#8a9a6e\" stroke-width=\"2.2\"/>\u003cpath d=\"M-14 22 L-14-20 M-5 24 L-5-22 M5 24 L5-22 M14 22 L14-20\" stroke=\"#d89b48\" stroke-width=\"1.8\"/>\u003cpath d=\"M-22 10 Q0 22 22 10\" fill=\"none\" stroke=\"#8a9a6e\" stroke-width=\"2.6\"/>", "thufir": "\u003cpolygon points=\"0,-28 24,-14 24,14 0,28 -24,14 -24,-14\" fill=\"none\" stroke=\"#8d9986\" stroke-width=\"2.4\"/>\u003crect x=\"-10\" y=\"-10\" width=\"20\" height=\"20\" transform=\"rotate(45)\" fill=\"none\" stroke=\"#d89b48\" stroke-width=\"2\"/>\u003ccircle r=\"4\" fill=\"#d89b48\"/>", "yueh": "\u003cpolygon points=\"0,-24 18,0 0,24 -18,0\" fill=\"#9c4a3a\" opacity=\".85\" stroke=\"#e2b47c\" stroke-width=\"2\"/>\u003ccircle cy=\"0\" r=\"5\" fill=\"#15110d\"/>", "alia": "\u003ccircle r=\"30\" fill=\"none\" stroke=\"#4b9ce8\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/>\u003cpath d=\"M0-24 L10 0 L0 26 L-10 0 Z\" fill=\"#d89b48\" opacity=\".85\"/>\u003ccircle cy=\"-4\" r=\"5\" fill=\"#4b9ce8\"/>", "chani": "\u003cpath d=\"M-26 16 Q0-2 26 16\" fill=\"none\" stroke=\"#d4844a\" stroke-width=\"2.6\"/>\u003cpath d=\"M-4 24 L2-26 L8 20 Z\" fill=\"#e8cfa8\" opacity=\".9\"/>\u003ccircle cy=\"-14\" r=\"5.5\" fill=\"#4b9ce8\"/>", "stilgar": "\u003ccircle r=\"28\" fill=\"none\" stroke=\"#c97a3d\" stroke-width=\"2.5\"/>\u003ccircle r=\"19\" fill=\"none\" stroke=\"#c97a3d\" stroke-width=\"1.8\" stroke-dasharray=\"8 4\"/>\u003ccircle r=\"10\" fill=\"none\" stroke=\"#4b9ce8\" stroke-width=\"2.2\"/>\u003ccircle r=\"4\" fill=\"#d89b48\"/>", "liet": "\u003ccircle r=\"28\" fill=\"none\" stroke=\"#5b9a8b\" stroke-width=\"2.2\"/>\u003cpath d=\"M0-24 C14-6 14 14 0 24 C-14 14 -14-6 0-24 Z\" fill=\"#4b9ce8\" opacity=\".75\"/>\u003cline x1=\"-26\" y1=\"14\" x2=\"26\" y2=\"14\" stroke=\"#d89b48\" stroke-width=\"2\"/>", "jamis": "\u003cpath d=\"M-22 20 L18-22 L22-14 L-12 24 Z\" fill=\"#c76e38\"/>\u003cpath d=\"M-16-18 L18 18\" stroke=\"#e2b47c\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>", "shishakli": "\u003cpath d=\"M-24 12 L0-24 L24 12 Z\" fill=\"none\" stroke=\"#d28848\" stroke-width=\"2.4\"/>\u003cpath d=\"M-12 12 L0-8 L12 12 Z\" fill=\"#4b9ce8\" opacity=\".8\"/>", "baron": "\u003ccircle r=\"28\" fill=\"#2a2422\" stroke=\"#9e4332\" stroke-width=\"3\"/>\u003ccircle cx=\"7\" cy=\"-5\" r=\"18\" fill=\"#0c0a08\"/>\u003ccircle r=\"32\" fill=\"none\" stroke=\"#6c5d57\" stroke-width=\"1.2\" stroke-dasharray=\"3 5\"/>", "feyd": "\u003cpath d=\"M-24-18 L0 26 L24-18 L0-6 Z\" fill=\"#b34936\" opacity=\".88\" stroke=\"#e4d6c8\" stroke-width=\"1.8\"/>\u003cline x1=\"0\" y1=\"-26\" x2=\"0\" y2=\"26\" stroke=\"#e4d6c8\" stroke-width=\"1.6\"/>", "rabban": "\u003cpolygon points=\"-24,-18 24,-18 18,22 -18,22\" fill=\"none\" stroke=\"#a64b37\" stroke-width=\"2.8\"/>\u003cline x1=\"-18\" y1=\"-12\" x2=\"18\" y2=\"16\" stroke=\"#a64b37\" stroke-width=\"3\"/>\u003cline x1=\"18\" y1=\"-12\" x2=\"-18\" y2=\"16\" stroke=\"#a64b37\" stroke-width=\"3\"/>", "piter": "\u003cpolygon points=\"0,-28 24,20 -24,20\" fill=\"none\" stroke=\"#8c5864\" stroke-width=\"2.4\"/>\u003ccircle cy=\"4\" r=\"7\" fill=\"#a84355\"/>\u003cline x1=\"-18\" y1=\"-8\" x2=\"18\" y2=\"-8\" stroke=\"#d89b48\" stroke-width=\"1.6\"/>", "shaddam": "\u003cpath d=\"M-26 14 L-20-16 L-6 2 L0-24 L6 2 L20-16 L26 14 Z\" fill=\"none\" stroke=\"#dfc07a\" stroke-width=\"2.5\"/>\u003cline x1=\"-26\" y1=\"22\" x2=\"26\" y2=\"22\" stroke=\"#dfc07a\" stroke-width=\"2.5\"/>", "irulan": "\u003ccircle r=\"28\" fill=\"none\" stroke=\"#e2c278\" stroke-width=\"2\"/>\u003crect x=\"-12\" y=\"-18\" width=\"24\" height=\"36\" rx=\"3\" fill=\"none\" stroke=\"#e2c278\" stroke-width=\"2\"/>\u003cline x1=\"-6\" y1=\"-8\" x2=\"6\" y2=\"-8\" stroke=\"#d89b48\" stroke-width=\"1.8\"/>\u003cline x1=\"-6\" y1=\"0\" x2=\"6\" y2=\"0\" stroke=\"#d89b48\" stroke-width=\"1.8\"/>\u003cline x1=\"-6\" y1=\"8\" x2=\"4\" y2=\"8\" stroke=\"#d89b48\" stroke-width=\"1.8\"/>", "fenring": "\u003ccircle r=\"26\" fill=\"none\" stroke=\"#b39a68\" stroke-width=\"2\" stroke-dasharray=\"10 5\"/>\u003cpath d=\"M0-24 L14 0 L0 24 L-14 0 Z\" fill=\"none\" stroke=\"#e2c278\" stroke-width=\"2.2\"/>\u003ccircle r=\"4\" fill=\"#b39a68\"/>", "mohiam": "\u003cpath d=\"M-26 0 Q0-22 26 0 Q0 22 -26 0 Z\" fill=\"none\" stroke=\"#a67db8\" stroke-width=\"2.4\"/>\u003ccircle r=\"8\" fill=\"#a67db8\" opacity=\".8\"/>\u003cline x1=\"-22\" y1=\"-22\" x2=\"22\" y2=\"22\" stroke=\"#d89b48\" stroke-width=\"1.8\"/>", "margot": "\u003ccircle r=\"26\" fill=\"none\" stroke=\"#b583a8\" stroke-width=\"2\"/>\u003cpath d=\"M-18-6 Q0-24 18-6 Q0 24 -18-6 Z\" fill=\"#b583a8\" opacity=\".32\" stroke=\"#e2c278\" stroke-width=\"1.8\"/>\u003ccircle cy=\"-2\" r=\"4.5\" fill=\"#e2c278\"/>", "edric": "\u003ccircle r=\"29\" fill=\"none\" stroke=\"#5ca4c8\" stroke-width=\"2\"/>\u003cellipse rx=\"28\" ry=\"11\" fill=\"none\" stroke=\"#d89b48\" stroke-width=\"1.8\"/>\u003cellipse rx=\"11\" ry=\"28\" fill=\"none\" stroke=\"#5ca4c8\" stroke-width=\"1.8\"/>\u003ccircle r=\"5\" fill=\"#d89b48\"/>", "scytale": "\u003cpolygon points=\"0,-28 24,0 0,28 -24,0\" fill=\"none\" stroke=\"#7d8c9e\" stroke-width=\"2.2\"/>\u003cpolygon points=\"0,-16 14,0 0,16 -14,0\" fill=\"#7d8c9e\" opacity=\".4\"/>\u003ccircle cx=\"-7\" cy=\"0\" r=\"2.5\" fill=\"#e2c278\"/>\u003ccircle cx=\"7\" cy=\"0\" r=\"2.5\" fill=\"#e2c278\"/>"};
+const state = {
+  section: 'people', // 'people' | 'timeline' | 'cases' | 'lore' | 'compare'
+  id: 'paul',
+  group: 'all',
+  query: '',
+  cutoff: 10207,
+  charTab: 'profile', // 'profile' | 'relations'
+  eraIdx: {},
+  peerId: 'chani',
+  caseId: 'case-arrakeen-battle',
+  arrStage: 'before',
+  tlSaga: 'all', // 'all' | 'pre_imperial' | 'dune_saga' | 'messiah_era'
+  loreCat: 'all',
+  cmpLeft: 'paul-2',
+  cmpRight: 'feyd-0',
+  filterOpen: false,
+  _scrollRoster: false
+};
+
+const by = id => DB.people.find(p => p.id === id);
+const pic = (id, cls='pic') => `<svg class="${cls}" viewBox="-48 -48 96 96" aria-hidden="true">${ICONS[id]||''}</svg>`;
+const getEra = p => {
+  const avail = p.eras.filter(e => e.year <= state.cutoff);
+  const list = avail.length ? avail : [p.eras[0]];
+  const idx = Math.min(state.eraIdx[p.id] ?? list.length - 1, list.length - 1);
+  return { list, idx, cur: list[idx] };
+};
+
+function heroArt(p){
+  return `<svg class="hero-art" viewBox="-100 -100 200 200" aria-hidden="true">
+    <circle r="92" fill="none" stroke="var(--tone)" opacity=".3" stroke-dasharray="2 5"/>
+    <circle r="76" fill="none" stroke="var(--tone)" opacity=".45" stroke-width="1.3" stroke-dasharray="48 18"/>
+    <circle r="60" fill="var(--tone)" opacity=".15"/>
+    <g transform="scale(1.24)">${ICONS[p.id]||''}</g>
+  </svg>`;
+}
+
+function radarCard(p, era){
+  const xy = (i, r) => [140 + Math.sin(i*Math.PI/3)*r, 124 - Math.cos(i*Math.PI/3)*r];
+  const ring = r => DB.dims.map((_,i) => xy(i, r).join(',')).join(' ');
+  const avg = (era.scores.reduce((a,b)=>a+b,0)/6).toFixed(1);
+  return `<div class="card pad">
+    <div class="row"><h2>六维能力评估</h2><div><span class="score-big">${avg}</span> <span class="sub">/ 7</span></div></div>
+    <div class="sub">${era.label}</div>
+    <svg class="radar" viewBox="0 0 280 250" role="img" aria-label="${p.name}六维能力">
+      ${[1,2,3,4,5,6,7].map(r=>`<polygon points="${ring(r*11.5)}" fill="none" stroke="#362a1f"/>`).join('')}
+      ${DB.dims.map((_,i)=>`<line x1="140" y1="124" x2="${xy(i,80.5)[0]}" y2="${xy(i,80.5)[1]}" stroke="#362a1f"/>`).join('')}
+      <polygon points="${era.scores.map((v,i)=>xy(i,v*11.5).join(',')).join(' ')}" fill="var(--tone)" fill-opacity=".26" stroke="var(--tone)" stroke-width="2"/>
+      ${DB.dims.map((d,i)=>{
+        const [tx,ty] = xy(i, 106), [px,py] = xy(i, era.scores[i]*11.5);
+        return `<circle cx="${px}" cy="${py}" r="3.5" fill="var(--tone)"/>
+          <text x="${tx}" y="${ty}" text-anchor="middle" fill="#e5dacb" font-size="12.5">${d}<tspan x="${tx}" dy="15" fill="var(--tone)" font-weight="700">${era.scores[i]}</tspan></text>`;
+      }).join('')}
+    </svg>
+    <p class="sub" style="margin:6px 0 0">${era.summary}</p>
+  </div>`;
+}
+
+function alignAndChronicle(p, era){
+  const al = era.align ?? p.align;
+  return `<div class="card pad">
+    <div class="row"><h2>行为阵营</h2><span class="badge">${DB.alignments[al]}</span></div>
+    <div class="align-grid">${DB.alignments.map((n,i)=>`<span class="${i===al?'hit':''}">${n}</span>`).join('')}</div>
+    <p class="sub" style="margin:0">${p.alignDesc}</p>
+  </div>
+  <div class="card pad chronicle">
+    <div class="row"><h3>伊如兰公主史官手记</h3><span class="badge">帝国密录</span></div>
+    <p>${p.chronicleNote}</p>
+  </div>`;
+}
+
+function filterRelTimeline(tl, cutoff){
+  const vis = tl.filter(t => {
+    const m = String(t.when || '').match(/(10\d\d\d)/);
+    return !m || (+m[1] <= cutoff);
+  });
+  return vis.length ? vis : [tl[0]];
+}
+
+function profileView(p, eraObj){
+  const era = eraObj.cur;
+  const relCases = DB.cases.filter(c => c.cutoff <= state.cutoff && c.involved.includes(p.id));
+  const relLore = DB.lore.filter(l => l.people.includes(p.id));
+  const relMine = DB.relations.filter(r => r.cutoff <= state.cutoff && (r.a === p.id || r.b === p.id));
+  const otherOf = r => r.a === p.id ? r.b : r.a;
+  const blurbOf = r => (r.a === p.id ? r.blurbA : r.blurbB) || r.quote;
+  const topRels = relMine.slice(0, 4);
+
+  return `<div class="stack">
+    ${topRels.length ? `<div class="card pad">
+      <div class="row">
+        <h2>牵动${p.name}命运的关键关系</h2>
+        <button class="btn-accent" data-act="charTab" data-val="relations">全部关系星图 →</button>
+      </div>
+      <div class="rel-preview-grid">
+        ${topRels.map(r => {
+          const oid = otherOf(r), op = by(oid);
+          return `<button class="rel-mini" data-act="openRelPeer" data-val="${oid}" style="--peer-tone:${op.color}">
+            <div class="rel-mini-head">
+              ${pic(oid)}
+              <div style="min-width:0"><b>${op.name}</b><span>${r.tag}</span></div>
+              ${r.shortLabel ? `<span class="rel-mini-tag">${r.shortLabel}</span>` : ''}
+            </div>
+            <div class="rel-mini-quote">${blurbOf(r)}</div>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>` : ''}
+
+    <div class="mobile-only stack">${radarCard(p, era)}</div>
+
+    <div class="card pad">
+      <div class="row"><h2>完整人物弧光</h2></div>
+      <div class="timeline">
+        ${p.arc.map(a => `<div class="tl-item">
+          <div class="tl-head"><strong>${a.title}</strong><span class="tl-year">${a.year} · ${a.work}</span></div>
+          <div class="tl-story">${a.story}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card pad">
+      <h2>器物、武备与能力演进</h2>
+      <div class="gear-list">
+        ${p.gear.map(g => `<div class="gear-item"><b>${g.stage}</b><div class="sub" style="color:#dfd4c5">${g.desc}</div></div>`).join('')}
+      </div>
+      <div class="two-col">
+        <div class="box"><h3>决定性瞬间</h3><ul>${p.feats.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+        <div class="box"><h3>死穴与代价</h3><ul>${p.weaknesses.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      </div>
+    </div>
+
+    <div class="card pad">
+      <div class="row"><h2>盟友与宿敌眼中的${p.name}</h2></div>
+      <div class="peer-list">
+        ${p.peerNotes.map(n => `<div class="peer-card"><strong>${n.by} 评价：</strong>${n.text}</div>`).join('')}
+      </div>
+    </div>
+
+    ${(relCases.length || relLore.length) ? `<div class="card pad">
+      <div class="row"><h2>跨档案关联</h2></div>
+      ${relCases.length ? `<div style="margin-top:10px"><div class="sub" style="margin-bottom:6px">涉案记录</div>
+        <div class="links-row" style="margin:0">${relCases.map(c => `<button class="chip" data-act="openCase" data-val="${c.id}">${c.code} · ${c.title} →</button>`).join('')}</div></div>` : ''}
+      ${relLore.length ? `<div style="margin-top:12px"><div class="sub" style="margin-bottom:6px">关联世界观设定</div>
+        <div class="links-row" style="margin:0">${relLore.map(l => `<button class="chip" data-act="openLore" data-val="${l.id}">${l.catLabel} · ${l.name} →</button>`).join('')}</div></div>` : ''}
+    </div>` : ''}
+
+    <div class="mobile-only stack">${alignAndChronicle(p, era)}</div>
+  </div>`;
+}
+
+function relationsView(p){
+  const allVis = DB.relations.filter(r => r.cutoff <= state.cutoff);
+  const mine = allVis.filter(r => r.a === p.id || r.b === p.id);
+  const otherOf = r => r.a === p.id ? r.b : r.a;
+  let cur = mine.find(r => otherOf(r) === state.peerId) || mine[0];
+  if (cur) state.peerId = otherOf(cur);
+
+  const directIds = mine.map(otherOf);
+  let squadFallback = [];
+  if (directIds.length < 3) {
+    squadFallback = DB.people
+      .filter(x => x.id !== p.id && !directIds.includes(x.id) && x.groups.some(g => p.groups.includes(g)))
+      .slice(0, 6 - directIds.length)
+      .map(x => x.id);
+  }
+  const neighborIds = Array.from(new Set([p.id, ...directIds, ...squadFallback]));
+  const netPeople = neighborIds.map(by).filter(Boolean);
+  const netEdges = [
+    ...allVis.filter(r => neighborIds.includes(r.a) && neighborIds.includes(r.b)).map(r => ({ a: r.a, b: r.b, kind: 'direct', label: r.shortLabel || '' })),
+    ...squadFallback.map(oid => ({ a: p.id, b: oid, kind: 'squad', label: '' }))
+  ];
+
+  const pts = netPeople.map(q => {
+    if (q.id === p.id) return [260, 210];
+    const others = netPeople.filter(x => x.id !== p.id);
+    const k = others.findIndex(x => x.id === q.id);
+    const ang = (k / Math.max(others.length, 1)) * Math.PI * 2 - Math.PI / 2;
+    return [260 + Math.cos(ang) * 172, 210 + Math.sin(ang) * 144];
+  });
+  const idxMap = Object.fromEntries(netPeople.map((x,i)=>[x.id, i]));
+
+  return `<div class="stack">
+    <div class="card pad">
+      <div class="row">
+        <h2>${p.name}的深度关系演变轴</h2>
+        <button class="chip" data-act="charTab" data-val="profile">← 返回${p.name}档案</button>
+      </div>
+      ${mine.length ? `
+        <div class="links-row">
+          ${mine.map(r => {
+            const oid = otherOf(r), op = by(oid);
+            return `<button class="link-pill ${oid===state.peerId?'on':''}" data-act="peer" data-val="${oid}">${pic(oid)}<span>${op.name}</span></button>`;
+          }).join('')}
+        </div>
+        ${(() => {
+          const op = by(otherOf(cur));
+          const myView = cur.a === p.id ? cur.viewA : cur.viewB;
+          const theirView = cur.a === p.id ? cur.viewB : cur.viewA;
+          const myBlurb = (cur.a === p.id ? cur.blurbA : cur.blurbB) || '';
+          const visTl = filterRelTimeline(cur.timeline, state.cutoff);
+          return `<div class="box">
+            <div class="row">
+              <div><h3>${p.name} × ${op.name}</h3><div class="sub">${cur.tag}</div></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="chip" data-act="swapPeer" data-val="${op.id}">⇄ 切换至${op.name}视角</button>
+                <button class="chip" data-act="jumpPerson" data-val="${op.id}">进入档案 →</button>
+              </div>
+            </div>
+            ${myBlurb ? `<p style="margin:10px 0 0;font-size:14px;color:#f5eee4;line-height:1.65">${myBlurb}</p>` : ''}
+            ${cur.quote ? `<div class="quote-bar">${cur.quote}</div>` : ''}
+            <div class="timeline">
+              ${visTl.map(t => `<div class="tl-item"><div class="tl-head"><strong>${t.when}</strong></div><div style="font-size:13.5px;color:#e3d9cc">${t.text}</div></div>`).join('')}
+            </div>
+            <div class="two-col">
+              <div class="box" style="background:var(--panel)"><h3>${p.name}的视角</h3><p class="sub" style="margin:6px 0 0;color:#dfd4c5">${myView}</p></div>
+              <div class="box" style="background:var(--panel)"><h3>${op.name}的视角</h3><p class="sub" style="margin:6px 0 0;color:#dfd4c5">${theirView}</p></div>
+            </div>
+          </div>`;
+        })()}
+      ` : `<p class="sub" style="margin:10px 0 0">当前剧情截断节点前暂无 1v1 关系记录，下方星图已自动呈现同阵营人物。</p>`}
+    </div>
+
+    <div class="card pad">
+      <div class="row">
+        <h2>${p.name} · 聚焦关系星图</h2>
+        <span class="sub">蓝金实线：深度羁绊 · 虚线：同阵营</span>
+      </div>
+      <svg class="star-svg" viewBox="0 0 520 420">
+        ${netEdges.map(r => {
+          const [x1,y1] = pts[idxMap[r.a]], [x2,y2] = pts[idxMap[r.b]];
+          const isDir = r.kind === 'direct';
+          const hi = isDir && (r.a === p.id || r.b === p.id);
+          return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${hi?'var(--ibad)':'#4d3d2e'}" stroke-width="${hi?2.1:1.2}" ${isDir?'':'stroke-dasharray="5 4"'} opacity="${hi?.88:.55}"/>`;
+        }).join('')}
+        ${netEdges.filter(r => r.kind === 'direct' && r.label && (r.a === p.id || r.b === p.id)).map(r => {
+          const oid = r.a === p.id ? r.b : r.a;
+          const [cx, cy] = pts[idxMap[p.id]];
+          const [ox, oy] = pts[idxMap[oid]];
+          const mx = cx + (ox - cx) * 0.56;
+          const my = cy + (oy - cy) * 0.56;
+          const w = Math.max(48, r.label.length * 13 + 16);
+          return `<g transform="translate(${mx.toFixed(1)},${my.toFixed(1)})" data-act="peer" data-val="${oid}" style="cursor:pointer">
+            <rect x="${(-w/2).toFixed(1)}" y="-10.5" width="${w.toFixed(1)}" height="21" rx="10.5" fill="#14100c" stroke="var(--ibad)" stroke-opacity=".8" stroke-width="1.1"/>
+            <text y="0.5" text-anchor="middle" dominant-baseline="central" fill="#e6f2ff" font-size="11.5">${r.label}</text>
+          </g>`;
+        }).join('')}
+        ${netPeople.map((q,i) => {
+          const [x,y] = pts[i], on = q.id === p.id;
+          return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})" data-act="jumpPerson" data-val="${q.id}" style="cursor:pointer">
+            <circle r="${on?24:20}" fill="${q.color}" stroke="${on?'#fbf5ec':'#15110d'}" stroke-width="${on?2.8:2}"/>
+            <g transform="scale(${on?.36:.30})">${ICONS[q.id]||''}</g>
+            <text y="${on?39:35}" text-anchor="middle" fill="${on?'#fbf5ec':'#dfd4c5'}" font-size="${on?14:12.5}" font-weight="${on?700:500}">${q.name}</text>
+          </g>`;
+        }).join('')}
+      </svg>
+    </div>
+  </div>`;
+}
+
+function peopleSection(){
+  const q = state.query.trim().toLowerCase();
+  const filtered = DB.people.filter(p => {
+    if (!q && state.group !== 'all' && !p.groups.includes(state.group)) return false;
+    if (!q) return true;
+    const hay = [p.name, p.real, p.en, p.groupLabel, p.faction, p.homeworld, p.role, p.discipline, p.mbti, p.shortStatus, p.tagline, p.quote, ...p.arc.map(a=>a.title+a.work), ...p.gear.map(g=>g.stage)].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+
+  let p = by(state.id) || DB.people[0];
+  if (filtered.length && !filtered.some(x => x.id === p.id)) {
+    p = filtered[0];
+    state.id = p.id;
+  }
+  const eraObj = getEra(p);
+  const era = eraObj.cur;
+  document.documentElement.style.setProperty('--tone', p.color);
+
+  const countInGroup = gid => gid === 'all' ? DB.people.length : DB.people.filter(x => x.groups.includes(gid)).length;
+
+  return `<div class="layout-3">
+    <aside class="sidebar">
+      <div class="filter-box">
+        <div style="min-width:0">
+          <div class="filter-sec-label">
+            <span>大宗族与势力体系</span>
+            <button class="filter-toggle" data-act="toggleFilter" aria-expanded="${state.filterOpen?'true':'false'}">${(DB.groupMeta.find(g=>g.id===state.group)||DB.groupMeta[0]).label} ${state.filterOpen?'▴':'▾'}</button>
+          </div>
+          <div class="group-list ${state.filterOpen?'open':''}" style="margin-top:6px">
+            ${DB.groupMeta.map(g => {
+              const cnt = countInGroup(g.id);
+              if (cnt === 0 && g.id !== 'all') return '';
+              return `<button class="group-btn ${state.group===g.id?'on':''}" data-act="group" data-val="${g.id}" title="${g.desc}">
+                <span>${g.label}</span>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="roster" id="rosterList">
+        ${filtered.length ? filtered.map(x => `<button class="unit ${x.id===p.id?'on':''}" data-act="selectPerson" data-val="${x.id}" style="--tone:${x.color}">
+          ${pic(x.id)}
+          <div><b>${x.name}</b><small>${x.groupLabel}</small></div>
+        </button>`).join('') : '<div class="sub pad">没有匹配的角色</div>'}
+      </div>
+    </aside>
+
+    <main>
+      <section class="card hero">
+        ${heroArt(p)}
+        <div class="hero-content">
+          <div class="eyebrow">IMPERIAL FILE ${String(DB.people.indexOf(p)+1).padStart(2,'0')} / ${p.en} · ${p.groupLabel}</div>
+          <h1>${p.name}</h1>
+          <div class="sub">${p.real} · 首登 ${p.debut}</div>
+          <p class="tagline">${p.tagline}</p>
+          <div class="quote-bar">${p.quote}</div>
+          <div class="row" style="justify-content:flex-start;gap:8px">
+            <select id="eraSelect" aria-label="切换时期">
+              ${eraObj.list.map((e,i)=>`<option value="${i}" ${i===eraObj.idx?'selected':''}>${e.label}</option>`).join('')}
+            </select>
+            <button class="chip" data-act="quickCompare" data-val="${p.id}">发起双人对比 ⇄</button>
+          </div>
+        </div>
+        <div class="dossier-grid">
+          <div class="dossier-item"><span class="dossier-k">所属家族 / 体系</span><span class="dossier-v" title="${p.faction}">${p.faction}</span></div>
+          <div class="dossier-item"><span class="dossier-k">出身星球</span><span class="dossier-v" title="${p.homeworld}">${p.homeworld}</span></div>
+          <div class="dossier-item"><span class="dossier-k">身份 / 职阶</span><span class="dossier-v" title="${p.role}">${p.role}</span></div>
+          <div class="dossier-item"><span class="dossier-k">流派 / 天赋</span><span class="dossier-v" title="${p.discipline}">${p.discipline}</span></div>
+          <div class="dossier-item"><span class="dossier-k">MBTI</span><span class="dossier-v" title="${p.mbti}">${p.mbti}</span></div>
+          <div class="dossier-item"><span class="dossier-k">状态</span><span class="dossier-v" title="${p.shortStatus}">${p.shortStatus}</span></div>
+        </div>
+      </section>
+
+      <div class="subnav">
+        <button class="${state.charTab==='profile'?'active':''}" data-act="charTab" data-val="profile">完整档案</button>
+        <button class="${state.charTab==='relations'?'active':''}" data-act="charTab" data-val="relations">人物关系星图</button>
+      </div>
+
+      ${state.charTab==='profile' ? profileView(p, eraObj) : relationsView(p)}
+    </main>
+
+    <aside class="rail">
+      ${radarCard(p, era)}
+      ${alignAndChronicle(p, era)}
+    </aside>
+  </div>`;
+}
+
+function timelineSection(){
+  document.documentElement.style.setProperty('--tone', '#d89b48');
+  const q = state.query.trim().toLowerCase();
+  const items = DB.timeline.filter(t => {
+    if (t.cutoff > state.cutoff) return false;
+    if (!q && state.tlSaga !== 'all' && t.saga !== state.tlSaga) return false;
+    if (!q) return true;
+    return [t.year, t.title, t.works, t.summary, t.sagaLabel, ...t.people.map(pid => by(pid)?.name || '')].join(' ').toLowerCase().includes(q);
+  });
+
+  return `<div class="layout-1">
+    <div class="row" style="margin-bottom:14px">
+      <div>
+        <h1 style="font-size:24px;margin:0">帝国编年总览（巴特勒圣战 — 10207 AG）</h1>
+        <div class="sub" style="margin-top:2px">从思维机器覆灭、宇航公会垄断到厄拉科斯圣战与盲眼先知，一条编年轴贯通全部人物与案卷</div>
+      </div>
+      <div class="lore-cats">
+        <button class="${state.tlSaga==='all'?'on':''}" data-act="tlSaga" data-val="all">全帝国纪元</button>
+        <button class="${state.tlSaga==='pre_imperial'?'on':''}" data-act="tlSaga" data-val="pre_imperial">上古奠基</button>
+        <button class="${state.tlSaga==='dune_saga'?'on':''}" data-act="tlSaga" data-val="dune_saga">沙丘正传</button>
+        <button class="${state.tlSaga==='messiah_era'?'on':''}" data-act="tlSaga" data-val="messiah_era">圣战与救世主</button>
+      </div>
+    </div>
+
+    <div class="master-tl">
+      ${items.length ? items.map(t => `<article class="mtl-card" style="--tone:${t.saga==='pre_imperial'?'#b8682c':t.saga==='dune_saga'?'#d89b48':'#4b9ce8'}">
+        <div class="row">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span class="mtl-year">${t.year}</span>
+            <span class="badge">${t.sagaLabel}</span>
+            <span class="sub">${t.works}</span>
+          </div>
+          ${t.caseId ? `<button class="btn-solid" data-act="openCase" data-val="${t.caseId}">调阅完整案卷 →</button>` : ''}
+        </div>
+        <h2 style="font-size:19px;margin:8px 0 6px">${t.title}</h2>
+        <p style="margin:0 0 12px;color:#e3d9cc">${t.summary}</p>
+        <div class="links-row" style="margin:0">
+          ${t.people.map(pid => `<button class="link-pill" data-act="jumpPerson" data-val="${pid}">${pic(pid)}<span>${by(pid).name}</span></button>`).join('')}
+          ${t.lore.map(lid => {
+            const lo = DB.lore.find(x => x.id === lid);
+            return lo ? `<button class="chip" data-act="openLore" data-val="${lid}">设定 · ${lo.name} →</button>` : '';
+          }).join('')}
+        </div>
+      </article>`).join('') : '<div class="card pad sub">没有匹配的编年节点</div>'}
+    </div>
+  </div>`;
+}
+
+function casesSection(){
+  document.documentElement.style.setProperty('--tone', '#d89b48');
+  const q = state.query.trim().toLowerCase();
+  const vis = DB.cases.filter(c => {
+    if (c.cutoff > state.cutoff) return false;
+    if (!q) return true;
+    const hay = [c.code, c.title, c.work, c.summary, c.nextReason, ...c.perspectives.map(x=>x.stance)].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+  if (!vis.length) {
+    return `<div class="layout-2">
+      <aside class="sidebar">
+        <div class="filter-box">
+          <div class="filter-sec-label"><span>帝国重大因果案卷</span></div>
+          <div class="sub" style="font-size:12px">按阵营对峙复盘每一次密谋如何撬动整个已知宇宙的权力天平。</div>
+        </div>
+        <div class="sub pad">没有匹配的案卷</div>
+      </aside>
+      <main class="stack"><div class="card pad sub">未找到与「${state.query.replace(/</g,'&lt;')}」匹配的案卷，可清空搜索词或调整剧情截断节点。</div></main>
+    </div>`;
+  }
+  let cur = vis.find(c => c.id === state.caseId) || vis[vis.length - 1];
+  state.caseId = cur.id;
+  const nextC = cur.nextCase ? DB.cases.find(c => c.id === cur.nextCase) : null;
+  const relLore = DB.lore.filter(l => l.cases.includes(cur.id));
+
+  return `<div class="layout-2">
+    <aside class="sidebar">
+      <div class="filter-box">
+        <div class="filter-sec-label"><span>帝国重大因果案卷</span></div>
+        <div class="sub" style="font-size:12px">按阵营对峙复盘每一次密谋、决斗与圣战如何改写帝国秩序。</div>
+      </div>
+      <div class="roster case-roster" style="gap:8px">
+        ${vis.map(c => `<button class="case-nav-item ${c.id===cur.id?'on':''}" data-act="selectCase" data-val="${c.id}">
+          <div class="c-code"><span>${c.code}</span><span>${c.year}</span></div>
+          <div class="c-title">${c.title}</div>
+          <div class="c-film">${c.work}</div>
+        </button>`).join('')}
+      </div>
+    </aside>
+
+    <main class="stack">
+      <div class="card pad">
+        <div class="eyebrow">${cur.code} / ${cur.year} · ${cur.work}</div>
+        <h1 style="font-size:clamp(22px,2.5vw,32px);margin:6px 0 10px">${cur.title}</h1>
+        <p style="margin:0 0 16px;color:#e9dfd2;font-size:15px">${cur.summary}</p>
+
+        <div class="row"><h3>本案阵营对峙格局与关键动作</h3></div>
+        <div class="standoff-grid">
+          ${cur.factions.map(grp => `<div class="side-card" style="--tone:${grp.color}">
+            <div class="side-title"><span>${grp.side}</span></div>
+            ${grp.members.map(([pid, role]) => {
+              const mp = by(pid);
+              return `<button class="side-member" data-act="jumpPerson" data-val="${pid}">
+                ${pic(pid)}
+                <div><b>${mp.name}</b><span>${role}</span></div>
+              </button>`;
+            }).join('')}
+          </div>`).join('')}
+        </div>
+
+        <h3 style="margin-top:20px">核心当事人立场与转折</h3>
+        <div class="peer-list">
+          ${cur.perspectives.map(pr => `<div class="peer-card" style="border-left-color:${by(pr.person).color}">
+            <strong>${by(pr.person).name}（${by(pr.person).real}）</strong>${pr.stance}
+          </div>`).join('')}
+        </div>
+
+        ${cur.hasArrakeenMatrix ? (() => {
+          const st = DB.arrakeenMatrix.stages.find(x => x.id === state.arrStage) || DB.arrakeenMatrix.stages[0];
+          return `<div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--line)">
+            <div class="row">
+              <h3>关键信息差：护盾下线前后谁知道什么？</h3>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                ${DB.arrakeenMatrix.stages.map(x => `<button class="chip ${x.id===st.id?'badge-accent':''}" data-act="arrStage" data-val="${x.id}">${x.label}</button>`).join('')}
+              </div>
+            </div>
+            <p class="sub" style="margin:6px 0 0">${st.scene}</p>
+            <div class="matrix">
+              <div class="m-head"><span>当事人</span><span>${DB.arrakeenMatrix.claims[0]}</span><span>${DB.arrakeenMatrix.claims[1]}</span></div>
+              ${st.rows.map(r => `<div class="m-row">
+                <strong>${by(r.person).name}</strong><span>${r.a}</span><span>${r.b}</span>
+                <div class="m-note">${r.note}</div>
+              </div>`).join('')}
+            </div>
+          </div>`;
+        })() : ''}
+
+        ${relLore.length ? `<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+          <div class="sub" style="margin-bottom:8px">本案牵涉的核心世界观设定</div>
+          <div class="links-row" style="margin:0">${relLore.map(l => `<button class="chip" data-act="openLore" data-val="${l.id}">${l.catLabel} · ${l.name} →</button>`).join('')}</div>
+        </div>` : ''}
+
+        <div class="causal">
+          <div>
+            <div class="eyebrow">沙丘回响 · 因果链条</div>
+            <div style="font-size:13.5px;margin-top:4px;color:#eadcc7">${cur.nextReason}</div>
+          </div>
+          ${nextC && nextC.cutoff <= state.cutoff ? `<button class="btn-solid" data-act="selectCase" data-val="${nextC.id}">追踪下一案卷：${nextC.code} →</button>` : ''}
+        </div>
+      </div>
+    </main>
+  </div>`;
+}
+
+function loreSection(){
+  document.documentElement.style.setProperty('--tone', '#4b9ce8');
+  const q = state.query.trim().toLowerCase();
+  const list = DB.lore.filter(item => {
+    if (!q && state.loreCat !== 'all' && item.cat !== state.loreCat) return false;
+    if (!q) return true;
+    const hay = [item.name, item.en, item.catLabel, item.tagline, item.mechanism, item.history].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+
+  return `<div class="layout-1">
+    <div class="row" style="margin-bottom:14px">
+      <div>
+        <h1 style="font-size:24px;margin:0">厄拉科斯与帝国世界观法典</h1>
+        <div class="sub" style="margin-top:2px">香料生态、大宗族政体、姐妹会灵视、巴特勒科技禁令与宗教工程——五大正交维度解构《沙丘》底座</div>
+      </div>
+      <div class="lore-cats">
+        ${DB.loreCategories.map(c => `<button class="${state.loreCat===c.id?'on':''}" data-act="loreCat" data-val="${c.id}">${c.label}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="lore-grid">
+      ${list.length ? list.map(item => `<article class="lore-card" id="lore-${item.id}" style="--tone:${item.color}">
+        <div>
+          <div class="row">
+            <span class="eyebrow" style="color:${item.color}">${item.catLabel} · ${item.en}</span>
+            <span class="badge">${item.era}</span>
+          </div>
+          <h3>${item.name}</h3>
+          <p class="sub" style="margin:6px 0 0;color:#e9dfd2">${item.tagline}</p>
+        </div>
+        <div class="lore-block"><b>运作机制 / 法则</b>${item.mechanism}</div>
+        <div class="lore-block"><b>帝国史与关键转折</b>${item.history}</div>
+        <div>
+          <div class="sub" style="font-size:12px;margin-bottom:6px">关联人物与案卷</div>
+          <div class="links-row" style="margin:0">
+            ${item.people.map(pid => `<button class="link-pill" data-act="jumpPerson" data-val="${pid}">${pic(pid)}<span>${by(pid).name}</span></button>`).join('')}
+            ${item.cases.map(cid => {
+              const cs = DB.cases.find(x => x.id === cid);
+              return cs && cs.cutoff <= state.cutoff ? `<button class="chip" data-act="openCase" data-val="${cid}">${cs.code} →</button>` : '';
+            }).join('')}
+          </div>
+        </div>
+      </article>`).join('') : '<div class="card pad sub">没有匹配的世界观设定</div>'}
+    </div>
+  </div>`;
+}
+
+function compareSection(){
+  const allOptions = DB.people.flatMap(q => q.eras.filter(e => e.year <= state.cutoff).map((e, i) => ({ q, e, key: `${q.id}-${i}` })));
+  const left = allOptions.find(o => o.key === state.cmpLeft) || allOptions[0];
+  const right = allOptions.find(o => o.key === state.cmpRight && o.key !== left.key) || allOptions.find(o => o.q.id !== left.q.id) || allOptions[0];
+  state.cmpLeft = left.key;
+  state.cmpRight = right.key;
+  document.documentElement.style.setProperty('--tone', left.q.color);
+
+  const xy = (i, r) => [150 + Math.sin(i*Math.PI/3)*r, 132 - Math.cos(i*Math.PI/3)*r];
+  const ring = r => DB.dims.map((_,i) => xy(i, r).join(',')).join(' ');
+  const avgA = (left.e.scores.reduce((a,b)=>a+b,0)/6).toFixed(1);
+  const avgB = (right.e.scores.reduce((a,b)=>a+b,0)/6).toFixed(1);
+
+  return `<div class="layout-1 stack">
+    <div class="card pad">
+      <div class="row" style="margin-bottom:14px">
+        <div>
+          <h1 style="font-size:22px;margin:0">双人跨时期六维对比</h1>
+          <div class="sub">任选两位角色与所处时代，在谋略、武技、灵视、权势、意志与沙漠生存六维同图对照</div>
+        </div>
+      </div>
+
+      <div class="cmp-bar">
+        <select id="cmpLeftSelect" aria-label="左侧角色">
+          ${DB.groupMeta.filter(g => g.id !== 'all').map(g => {
+            const opts = allOptions.filter(o => o.q.group === g.id);
+            return opts.length ? `<optgroup label="── ${g.label} ──">${opts.map(o => `<option value="${o.key}" ${o.key===left.key?'selected':''}>● ${o.q.name} · ${o.e.label}</option>`).join('')}</optgroup>` : '';
+          }).join('')}
+        </select>
+        <span class="cmp-vs">VS</span>
+        <select id="cmpRightSelect" aria-label="右侧角色">
+          ${DB.groupMeta.filter(g => g.id !== 'all').map(g => {
+            const opts = allOptions.filter(o => o.q.group === g.id);
+            return opts.length ? `<optgroup label="── ${g.label} ──">${opts.map(o => `<option value="${o.key}" ${o.key===right.key?'selected':''}>◌ ${o.q.name} · ${o.e.label}</option>`).join('')}</optgroup>` : '';
+          }).join('')}
+        </select>
+      </div>
+
+      <div class="two-col" style="align-items:center">
+        <svg viewBox="0 0 300 264" style="width:100%;max-width:310px;margin:auto;display:block">
+          ${[1,2,3,4,5,6,7].map(r=>`<polygon points="${ring(r*12)}" fill="none" stroke="#362a1f"/>`).join('')}
+          ${DB.dims.map((_,i)=>`<line x1="150" y1="132" x2="${xy(i,84)[0]}" y2="${xy(i,84)[1]}" stroke="#362a1f"/>`).join('')}
+          <polygon points="${right.e.scores.map((v,i)=>xy(i,v*12).join(',')).join(' ')}" fill="${right.q.color}" fill-opacity=".2" stroke="${right.q.color}" stroke-width="2" stroke-dasharray="4 3"/>
+          <polygon points="${left.e.scores.map((v,i)=>xy(i,v*12).join(',')).join(' ')}" fill="${left.q.color}" fill-opacity=".28" stroke="${left.q.color}" stroke-width="2.2"/>
+          ${DB.dims.map((d,i)=>{
+            const [tx,ty] = xy(i, 108);
+            return `<text x="${tx}" y="${ty}" text-anchor="middle" fill="#e5dacb" font-size="12">${d}</text>`;
+          }).join('')}
+        </svg>
+        <div>
+          <div class="badges" style="margin-bottom:10px">
+            <span class="badge" style="border-color:${left.q.color};color:#fff">● ${left.q.name}（均分 ${avgA}）</span>
+            <span class="badge" style="border-color:${right.q.color};color:#fff">◌ ${right.q.name}（均分 ${avgB}）</span>
+          </div>
+          <div class="cmp-table">
+            <span class="sub">维度</span><strong style="color:${left.q.color}">${left.q.name}</strong><strong style="color:${right.q.color}">${right.q.name}</strong>
+            ${DB.dims.map((d,i)=>`<span>${d}</span>
+              <span style="background:linear-gradient(90deg,${left.q.color}33 ${left.e.scores[i]*100/7}%,var(--panel2) 0)"><b>${left.e.scores[i]}</b> / 7</span>
+              <span style="background:linear-gradient(90deg,${right.q.color}33 ${right.e.scores[i]*100/7}%,var(--panel2) 0)"><b>${right.e.scores[i]}</b> / 7</span>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-top:16px">
+        <div class="box">
+          <div class="row"><h3>${left.q.name} · ${left.e.label}</h3><button class="chip" data-act="jumpPerson" data-val="${left.q.id}">看完整档案 →</button></div>
+          <p class="sub" style="margin:6px 0 8px;color:#dfd4c5">${left.e.summary}</p>
+          <ul>${left.q.feats.slice(0,2).map(x=>`<li>${x}</li>`).join('')}</ul>
+        </div>
+        <div class="box">
+          <div class="row"><h3>${right.q.name} · ${right.e.label}</h3><button class="chip" data-act="jumpPerson" data-val="${right.q.id}">看完整档案 →</button></div>
+          <p class="sub" style="margin:6px 0 8px;color:#dfd4c5">${right.e.summary}</p>
+          <ul>${right.q.feats.slice(0,2).map(x=>`<li>${x}</li>`).join('')}</ul>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+let shellMounted = false;
+let isComposing = false;
+
+function mountShell(){
+  if (shellMounted) return;
+  document.querySelector('#app').innerHTML = `
+    <header>
+      <div class="brand-wrap">
+        <svg width="32" height="32" viewBox="0 0 44 44" aria-hidden="true">
+          <circle cx="22" cy="22" r="19" fill="none" stroke="#d89b48" stroke-width="1.6"/>
+          <circle cx="22" cy="22" r="11" fill="none" stroke="#4b9ce8" stroke-width="1.4" stroke-dasharray="3 3"/>
+          <path d="M8 28 Q22 16 36 28" fill="none" stroke="#d89b48" stroke-width="2"/>
+          <circle cx="22" cy="14" r="3" fill="#d89b48"/>
+        </svg>
+        <div class="brand">沙丘宇宙档案馆<small>IMPERIAL ARCHIVE // ARRAKIS</small></div>
+      </div>
+
+      <nav class="top-nav" aria-label="主模块导航">
+        <button data-act="section" data-val="people">人物档案</button>
+        <button data-act="section" data-val="timeline">帝国编年</button>
+        <button data-act="section" data-val="cases">重大案卷</button>
+        <button data-act="section" data-val="lore">世界观法典</button>
+        <button data-act="section" data-val="compare">双人对比</button>
+      </nav>
+
+      <div class="controls">
+        <input id="searchInput" class="search" type="search" autocomplete="off" spellcheck="false" placeholder="搜角色 / 星球 / 器物 / 台词...">
+        <select id="cutoffSelect" aria-label="剧情防剧透范围">
+          <option value="10207">全史 · 含《沙丘救世主》</option>
+          <option value="10193">沙丘终局 · 至电影第二部</option>
+          <option value="10191">厄拉奇恩陷落 · 至电影第一部</option>
+        </select>
+      </div>
+    </header>
+
+    <div id="viewRoot"></div>
+
+    <footer>
+      <span>沙丘宇宙档案馆 · IMPERIAL ARCHIVE // ARRAKIS</span>
+      <button class="btn-accent" data-act="methodology">档案口径与评分标尺 ↗</button>
+    </footer>
+  `;
+
+  const si = document.querySelector('#searchInput');
+  const applySearch = val => {
+    state.query = val;
+    if (val.trim() && state.section === 'compare') state.section = 'people';
+    render();
+  };
+  si.addEventListener('compositionstart', () => { isComposing = true; });
+  si.addEventListener('compositionend', e => {
+    isComposing = false;
+    applySearch(e.target.value);
+  });
+  si.addEventListener('input', e => {
+    if (isComposing || e.isComposing) return;
+    applySearch(e.target.value);
+  });
+  shellMounted = true;
+}
+
+function render(){
+  mountShell();
+  const searchPh = state.section === 'people' ? '搜角色 / 星球 / 器物 / 台词...'
+                 : state.section === 'timeline' ? '搜纪元 / 作品 / 人物 / 大事件...'
+                 : state.section === 'cases' ? '搜案卷 / 家族 / 立场...'
+                 : state.section === 'lore' ? '搜香料 / 组织 / 帝国法则...'
+                 : '搜角色直达人物档案...';
+
+  document.querySelectorAll('.top-nav button[data-act="section"]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.val === state.section);
+  });
+  const cs = document.querySelector('#cutoffSelect');
+  if (cs && +cs.value !== state.cutoff) cs.value = String(state.cutoff);
+  const si = document.querySelector('#searchInput');
+  if (si) {
+    si.placeholder = searchPh;
+    if (document.activeElement !== si && si.value !== state.query) si.value = state.query;
+  }
+
+  const prevRoster = document.querySelector('#rosterList');
+  const savedRosterScroll = prevRoster ? { top: prevRoster.scrollTop, left: prevRoster.scrollLeft } : null;
+
+  document.querySelector('#viewRoot').innerHTML =
+    state.section==='people' ? peopleSection()
+    : state.section==='timeline' ? timelineSection()
+    : state.section==='cases' ? casesSection()
+    : state.section==='lore' ? loreSection()
+    : compareSection();
+
+  const nextRoster = document.querySelector('#rosterList');
+  if (nextRoster && savedRosterScroll) {
+    nextRoster.scrollTop = savedRosterScroll.top;
+    nextRoster.scrollLeft = savedRosterScroll.left;
+  }
+
+  syncHash();
+  if (state._scrollRoster) {
+    state._scrollRoster = false;
+    const activeUnit = nextRoster?.querySelector('.unit.on');
+    if (nextRoster && activeUnit) {
+      const rRect = nextRoster.getBoundingClientRect();
+      const uRect = activeUnit.getBoundingClientRect();
+      const outY = nextRoster.scrollHeight > nextRoster.clientHeight + 1 && (uRect.top < rRect.top - 1 || uRect.bottom > rRect.bottom + 1);
+      const outX = nextRoster.scrollWidth > nextRoster.clientWidth + 1 && (uRect.left < rRect.left - 1 || uRect.right > rRect.right + 1);
+      if (outY || outX) {
+        nextRoster.scrollTo({
+          top: outY ? Math.max(0, nextRoster.scrollTop + (uRect.top - rRect.top) - (rRect.height - uRect.height) / 2) : nextRoster.scrollTop,
+          left: outX ? Math.max(0, nextRoster.scrollLeft + (uRect.left - rRect.left) - (rRect.width - uRect.width) / 2) : nextRoster.scrollLeft,
+          behavior: 'smooth'
+        });
+      }
+    }
+  }
+}
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const { act, val } = btn.dataset;
+  if (act === 'section') { state.section = val; state.query = ''; window.scrollTo({top:0, behavior:'smooth'}); }
+  else if (act === 'selectPerson') {
+    state.id = val;
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  else if (act === 'toggleFilter') { state.filterOpen = !state.filterOpen; }
+  else if (act === 'scrollTop') { window.scrollTo({top:0, behavior:'smooth'}); return; }
+  else if (act === 'jumpPerson') {
+    const target = by(val);
+    state.section = 'people';
+    state.id = val;
+    state.charTab = 'profile';
+    state.query = '';
+    if (target && state.group !== 'all' && !target.groups.includes(state.group)) {
+      state.group = target.group;
+    }
+    state._scrollRoster = true;
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  else if (act === 'group') { state.group = val; state.filterOpen = false; state._scrollRoster = true; }
+  else if (act === 'charTab') { state.charTab = val; }
+  else if (act === 'peer') { state.peerId = val; }
+  else if (act === 'openRelPeer') { state.charTab = 'relations'; state.peerId = val; window.scrollTo({top:0, behavior:'smooth'}); }
+  else if (act === 'swapPeer') {
+    const prev = state.id;
+    const target = by(val);
+    state.id = val;
+    state.peerId = prev;
+    if (target && state.group !== 'all' && !target.groups.includes(state.group)) state.group = 'all';
+    state._scrollRoster = true;
+  }
+  else if (act === 'openCase') { state.section = 'cases'; state.caseId = val; state.query = ''; window.scrollTo({top:0, behavior:'smooth'}); }
+  else if (act === 'selectCase') { state.caseId = val; window.scrollTo({top:0, behavior:'smooth'}); }
+  else if (act === 'arrStage') { state.arrStage = val; }
+  else if (act === 'tlSaga') { state.tlSaga = val; }
+  else if (act === 'loreCat') { state.loreCat = val; }
+  else if (act === 'openLore') {
+    state.section = 'lore'; state.loreCat = 'all'; state.query = '';
+    render();
+    setTimeout(() => document.getElementById('lore-' + val)?.scrollIntoView({behavior:'smooth', block:'center'}), 40);
+    return;
+  }
+  else if (act === 'quickCompare') {
+    const p = by(val);
+    const eraObj = getEra(p);
+    state.cmpLeft = `${p.id}-${eraObj.idx}`;
+    if (state.cmpRight.startsWith(p.id + '-')) state.cmpRight = p.id === 'paul' ? 'feyd-0' : 'paul-0';
+    state.section = 'compare';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  else if (act === 'methodology') {
+    const m = document.querySelector('#modal');
+    m.innerHTML = `<div class="row" style="margin-bottom:12px"><h2>帝国档案口径与评分标尺</h2><button class="chip" onclick="this.closest('dialog').close()">关闭 ×</button></div>
+      <div class="stack">
+        ${DB.meta.methodology.map(x=>`<p style="margin:0;font-size:13.5px;color:#e3d9cc">• ${x}</p>`).join('')}
+        <div class="box"><h3>六维 1–7 级标尺</h3><ul>${DB.dims.map((d,i)=>`<li><b>${d}</b>：${DB.anchors[i]}</li>`).join('')}</ul></div>
+      </div>`;
+    m.showModal();
+    return;
+  }
+  render();
+});
+
+document.addEventListener('change', e => {
+  if (e.target.id === 'cutoffSelect') { state.cutoff = +e.target.value; render(); }
+  else if (e.target.id === 'eraSelect') { state.eraIdx[state.id] = +e.target.value; render(); }
+  else if (e.target.id === 'cmpLeftSelect') { state.cmpLeft = e.target.value; render(); }
+  else if (e.target.id === 'cmpRightSelect') { state.cmpRight = e.target.value; render(); }
+});
+
+function syncHash(){
+  let h = '#/people/' + state.id;
+  if (state.section === 'timeline') h = '#/timeline';
+  else if (state.section === 'cases') h = '#/cases/' + state.caseId;
+  else if (state.section === 'lore') h = '#/lore/' + (state.loreCat === 'all' ? 'all' : state.loreCat);
+  else if (state.section === 'compare') h = '#/compare/' + state.cmpLeft + '/' + state.cmpRight;
+  if (location.hash !== h) history.replaceState(null, '', h);
+}
+
+function applyHash(){
+  const raw = (location.hash || '').replace(/^#\/?/, '');
+  if (!raw) return;
+  const [sec, a, b] = raw.split('/');
+  if (sec === 'people' && a && by(a)) {
+    state.section = 'people'; state.id = a; state.charTab = 'profile';
+  } else if (sec === 'timeline') {
+    state.section = 'timeline';
+  } else if (sec === 'cases') {
+    state.section = 'cases';
+    if (a && DB.cases.some(c => c.id === a)) state.caseId = a;
+  } else if (sec === 'lore') {
+    state.section = 'lore';
+    if (a && DB.loreCategories.some(c => c.id === a)) state.loreCat = a;
+  } else if (sec === 'compare') {
+    state.section = 'compare';
+    if (a) state.cmpLeft = a;
+    if (b) state.cmpRight = b;
+  }
+}
+
+window.addEventListener('hashchange', () => { applyHash(); render(); });
+window.addEventListener('scroll', () => {
+  const fab = document.getElementById('fabTop');
+  if (fab) fab.classList.toggle('show', window.scrollY > 360);
+}, { passive: true });
+
+applyHash();
+render();
+
+</script>
+</body>
+</html>
